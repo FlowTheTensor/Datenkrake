@@ -15,7 +15,7 @@ Für den Unterricht wäre daher sinnvoll:
         Die aktuelle Architektur ist also eher eine gemeinsame Demonstrations- und Analyseumgebung, nicht eine isolierte Mehrbenutzerumgebung.
 
 
-Human-in-the-loop für die Safety-Fence-Bestätigung im Orchestrator-Graph ergänzen (aktuell automatisch bestätigt, siehe Agentensystem/README.md "Bekannte Vereinfachungen").
+Erledigt (Dezember 2026): Human-in-the-loop für die Safety-Fence-Bestätigung gibt es jetzt im Orchestrator-Workflow in n8n (Einstellung freigabe: mensch, Formular). Die Python-Agenten sind durch n8n-Workflows ersetzt.
 
 
 

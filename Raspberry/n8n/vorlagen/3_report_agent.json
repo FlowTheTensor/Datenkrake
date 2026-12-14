@@ -3,8 +3,8 @@
   "nodes": [
     {
       "parameters": {
-        "content": "# 3 Report-Agent (A2A)\nBekommt ein Ereignis als Text (vom Orchestrator) und macht daraus eine Produktionsmeldung.\n\n- **Sprachmodell an** (`llm_nutzen` im Knoten *Einstellungen*): das LLM formuliert.\n- **Aus oder LLM nicht erreichbar**: feste Vorlage mit Zeitstempel.\n\nGleiche Logik wie `Agentensystem/report_agent/graph.py`. Die Meldungen landen in der Ausführungsliste.",
-        "height": 280,
+        "content": "# 3 Report-Agent (A2A)\nBekommt ein Ereignis als Text (vom Orchestrator) und macht daraus eine Produktionsmeldung.\n\n- **Sprachmodell an** (`llm_nutzen` im Knoten *Einstellungen*): das LLM formuliert.\n- **Aus oder LLM nicht erreichbar**: feste Vorlage mit Zeitstempel.\n\nDie Meldungen landen in der Ausführungsliste.\n\n**A2A:** Andere Agenten schicken eine JSON-RPC-Nachricht (`message/send`) an `POST …/dk/report`, die Agent Card steht unter `…/dk/report/agent-card`. Einfaches JSON `{\"text\": \"…\"}` geht auch.",
+        "height": 320,
         "width": 900,
         "color": 5
       },
@@ -14,7 +14,7 @@
       "typeVersion": 1,
       "position": [
         -60,
-        -380
+        -620
       ]
     },
     {
@@ -35,42 +35,12 @@
     },
     {
       "parameters": {
-        "httpMethod": "GET",
-        "path": "dk/report/agent-card",
-        "responseMode": "responseNode",
-        "options": {}
-      },
-      "id": "7ea48c09-e7e7-5bea-bd8a-f60bc5dbf01e",
-      "name": "GET agent-card",
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2.1,
-      "position": [
-        0,
-        -60
-      ],
-      "webhookId": "074eca5e-4e6d-5973-8eaf-cbaee8936426"
-    },
-    {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ { name: 'Report-Agent', description: 'Formuliert Produktionsmeldungen aus Ereignissen.', skills: [{ id: 'bericht_formulieren', name: 'Bericht formulieren', input: { text: 'Ereignis als Text' } }] } }}",
-        "options": {}
-      },
-      "id": "933da24e-972a-5cf0-b8f0-fe3f8f073168",
-      "name": "Agent-Card senden",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
-      "position": [
-        260,
-        -60
-      ]
-    },
-    {
-      "parameters": {
         "httpMethod": "POST",
         "path": "dk/report",
         "responseMode": "responseNode",
-        "options": {}
+        "options": {
+          "allowedOrigins": "*"
+        }
       },
       "id": "ff30ca03-8b85-5bd3-9e7f-1b54fe950172",
       "name": "POST report",
@@ -95,7 +65,7 @@
             {
               "id": "6178ff6c-e141-4930-95ed-dc347d392c7a",
               "name": "ereignis",
-              "value": "={{ $json.body.text }}",
+              "value": "={{ $json.body?.params?.message?.parts?.find(p => p.text)?.text ?? $json.body?.text ?? '' }}",
               "type": "string"
             }
           ]
@@ -243,13 +213,92 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ { meldung: $json.meldung, quelle: $json.quelle } }}",
+        "responseBody": "={{ $json }}",
         "options": {}
       },
       "id": "92c19d75-5ab2-5732-b318-70871aec274a",
       "name": "Meldung senden",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
+      "position": [
+        1720,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "dk/report/agent-card",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "50ee7a7a-e854-5c93-9b49-f3bf6c8a5eb6",
+      "name": "GET agent-card",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        -280
+      ],
+      "webhookId": "dd39420d-f973-5fca-a309-e15239003da5"
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "dk/report/.well-known/agent-card.json",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "0b0046fa-8866-54f3-b600-95afe02b3cdd",
+      "name": "GET .well-known",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        -100
+      ],
+      "webhookId": "6db41959-3f34-59ba-b4a2-ad8a1e350f17"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Die Agent Card beschreibt nach dem A2A-Protokoll, wer dieser Agent ist\n// und welche Fähigkeiten (skills) er anbietet.\nreturn [{ json: {\n  \"protocolVersion\": \"0.3.0\",\n  \"name\": \"Report-Agent\",\n  \"description\": \"Formuliert aus Ereignissen der Datenkrake kurze Produktionsmeldungen.\",\n  \"url\": \"http://datenkrake.local:5678/webhook/dk/report\",\n  \"preferredTransport\": \"JSONRPC\",\n  \"version\": \"2.0.0\",\n  \"provider\": {\n    \"organization\": \"Datenkrake (n8n)\",\n    \"url\": \"http://datenkrake.local:5678\"\n  },\n  \"capabilities\": {\n    \"streaming\": false,\n    \"pushNotifications\": false\n  },\n  \"defaultInputModes\": [\n    \"text/plain\"\n  ],\n  \"defaultOutputModes\": [\n    \"text/plain\"\n  ],\n  \"skills\": [\n    {\n      \"id\": \"bericht_erstellen\",\n      \"name\": \"Bericht erstellen\",\n      \"description\": \"Macht aus einem Ereignis (Text) eine kurze Produktionsmeldung, per LLM oder feste Vorlage.\",\n      \"tags\": [\n        \"bericht\",\n        \"produktion\"\n      ],\n      \"examples\": [\n        \"Schmierzyklus an Station 3 ausgeführt.\"\n      ]\n    }\n  ]\n} }];\n"
+      },
+      "id": "74f20323-4359-544e-93eb-d35d2e99c48a",
+      "name": "Agent Card",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        -190
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "5fd1e745-e7be-52d7-8672-9e25267a6fe2",
+      "name": "Agent Card senden",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        520,
+        -190
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// A2A: Kam die Anfrage als JSON-RPC (method \"message/send\")? Dann antworten wir\n// im A2A-Format mit einer Nachricht der Rolle \"agent\". Sonst einfaches JSON.\nconst ergebnis = $input.first().json;\nconst anfrage = $('POST report').isExecuted ? ($('POST report').first().json.body || {}) : {};\nif (anfrage.jsonrpc !== '2.0') {\n  return [{ json: { meldung: ergebnis.meldung, quelle: ergebnis.quelle } }];\n}\nif (anfrage.method !== 'message/send') {\n  return [{ json: { jsonrpc: '2.0', id: anfrage.id ?? null,\n    error: { code: -32601, message: `Methode ${anfrage.method} gibt es hier nicht. Unterstützt: message/send` } } }];\n}\nreturn [{ json: {\n  jsonrpc: '2.0',\n  id: anfrage.id ?? null,\n  result: {\n    kind: 'message',\n    role: 'agent',\n    messageId: `${$execution.id}-antwort`,\n    contextId: anfrage.params?.message?.contextId,\n    parts: [{ kind: 'text', text: String(ergebnis.meldung ?? '') }],\n  },\n} }];\n"
+      },
+      "id": "262a2ee0-aae5-551c-9385-80ddd3313622",
+      "name": "A2A-Antwort bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         1460,
         160
@@ -261,7 +310,7 @@
       "main": [
         [
           {
-            "node": "Agent-Card senden",
+            "node": "Agent Card",
             "type": "main",
             "index": 0
           }
@@ -341,7 +390,7 @@
       "main": [
         [
           {
-            "node": "Meldung senden",
+            "node": "A2A-Antwort bauen",
             "type": "main",
             "index": 0
           }
@@ -349,6 +398,39 @@
       ]
     },
     "Vorlage ausfüllen": {
+      "main": [
+        [
+          {
+            "node": "A2A-Antwort bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET .well-known": {
+      "main": [
+        [
+          {
+            "node": "Agent Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent Card": {
+      "main": [
+        [
+          {
+            "node": "Agent Card senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A2A-Antwort bauen": {
       "main": [
         [
           {

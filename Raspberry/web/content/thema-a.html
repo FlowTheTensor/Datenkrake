@@ -2,7 +2,7 @@
   <div class="theme-head">
     <div class="theme-letter bg-accent">H</div>
     <div><h2 id="thema-a-heading">Agentensysteme &amp; KI-Integration</h2>
-    <div class="eyebrow">Agentensystem/</div></div>
+    <div class="eyebrow">Raspberry/n8n/, n8n-werkstatt/, MCPLokalClaudeDesktop/</div></div>
   </div>
   <div class="info-box">
     Drei Protokolle verbinden hier unterschiedliche Dinge — und genau diese Unterscheidung ist der Kern
@@ -11,12 +11,15 @@
     Agenten miteinander (die „horizontale" Kante) — der Orchestrator delegiert Aufgaben an den DB- und
     Report-Agenten. <b>LAP</b> verbindet einen Agenten mit einem physischen Gerät — hier ein
     Diagnosegerät, das der Wartungs-Agent erst nach einer expliziten Sicherheitsbestätigung ansteuern
-    darf. Jeder dieser Agenten ist dabei bereits sein eigener <b>Harness</b>: die Schleife aus
-    LLM-Aufruf, Tool-Ausführung und Gedächtnis, die aus einem rohen Sprachmodell überhaupt erst
-    etwas macht, das Werkzeuge selbstständig benutzen kann — genau das lässt sich auf der Seite
-    <a href="werkzeuge.html#chatConsolePanel">Werkzeuge</a> in der „Agenten-Konsole" gegen die echten A2A-Agenten ausprobieren. Orchestrator-, DB- und
-    Report-Agent bilden diesen internen Ablauf als <b>LangGraph</b>-Graph ab und sprechen dafür
-    optional ein lokales LLM (LM Studio) an — sichtbar dort im Tab „Agenten-Graphen". Die Architektur aller Agenten steht in
+    darf. Gebaut sind alle Agenten als <b>Workflows in n8n</b>: Jeder Schritt ist ein Kästchen,
+    jede Entscheidung eine sichtbare Verzweigung. So wird der <b>Harness</b> greifbar, also das
+    Gerüst aus Auslöser, Werkzeugaufrufen, Entscheidungen und (optional) einem Sprachmodell, das aus
+    einem rohen LLM erst einen Agenten macht. DB-, Report- und Orchestrator-Agent sprechen
+    untereinander und mit dieser Website echtes A2A (JSON-RPC <code>message/send</code>, Agent Cards).
+    Ausprobieren lässt sich das auf der Seite
+    <a href="werkzeuge.html#chatConsolePanel">Werkzeuge</a> in der „Agenten-Konsole“, die Abläufe
+    zeigt dort der Tab „Agenten-Graphen“. Ein lokales LLM (LM Studio) ist optional und formuliert nur,
+    entscheiden tun Regeln und Menschen. Die Architektur aller Agenten steht in
     <a href="kapitel.html#C">Kapitel C</a>.
   </div>
 
@@ -30,12 +33,20 @@
       </div>
       <div class="ki-card">
         <div class="name">Was dort zu sehen ist</div>
-        <div class="chart-note">Dieselben Agenten als Workflows: <b>0</b> Überblick, <b>1</b> Anomalie-Poller,
-        <b>2</b> Wartungs-Agent (LAP), <b>3</b> Report-Agent, <b>4</b> DB-Agent mit Chat,
-        <b>5</b> Orchestrator mit Freigabe durch einen Menschen, <b>6</b> Testsignal ohne Arduino.
+        <div class="chart-note">Die Agenten als Workflows: <b>0</b> Überblick, <b>1</b> Anomalie-Poller,
+        <b>2</b> Wartungs-Agent (LAP), <b>3</b> Report-Agent (A2A), <b>4</b> DB-Agent (A2A, mit Chat),
+        <b>5</b> Orchestrator mit Freigabe durch einen Menschen, <b>6</b> Testsignal ohne Arduino,
+        <b>7</b> und <b>8</b> Modelle trainieren (<a href="kapitel.html#G">Kapitel G</a>).
         Jede Ausführung zeigt Schritt für Schritt, welchen Weg sie genommen hat.
         Anmeldung mit dem Lehrkraft-Konto, gedacht zum Vorführen am Beamer
         (Einrichtung: <code>Raspberry/n8n/README.md</code>).</div>
+      </div>
+      <div class="ki-card">
+        <div class="name">🛠️ n8n-Werkstatt für Schüler</div>
+        <div class="chart-note">Eigene Agentenabläufe bauen, im eigenen n8n auf dem Laptop (Docker oder Node.js):
+        Freigabe-Ablauf mit Szenarien und ein Ablauf, der wirklich auf einen Menschen wartet.
+        Nichts davon berührt die echte Anlage.</div>
+        <a class="open-btn" href="https://github.com/FlowTheTensor/Datenkrake/tree/main/n8n-werkstatt" target="_blank" rel="noopener">Werkstatt-Anleitung ↗</a>
       </div>
     </div>
   </section>

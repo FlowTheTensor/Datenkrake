@@ -129,6 +129,13 @@
           "titel": "Taugt die Regel?",
           "aufgabe": "Lest, wie der Anomalie-Poller entscheidet. Denkt euch zwei Situationen aus, in denen er falschen Alarm gibt, und eine, die er übersieht.",
           "aktion": { "text": "Poller-Erklärung öffnen", "klick": "pollerOverlayBtn" }
+        },
+        {
+          "kapitel": "G",
+          "titel": "Die Maschine lernt",
+          "aufgabe": "Seht zu, wie in n8n ein Isolation Forest auf den gut-Messungen trainiert wird (Workflow 7), und schaltet ihn im Poller ein. Wie viele schlecht-Messungen erkennt das Modell? Meldet es mehr oder weniger als die Faustregel?",
+          "link": "werkzeuge.html#chatConsolePanel",
+          "linkText": "Abläufe als Diagramm"
         }
       ]
     },
@@ -149,7 +156,7 @@
         {
           "kapitel": "G",
           "titel": "Der Auslöser",
-          "aufgabe": "Lest den Übergang vom Anomalie-Detektor zum Agentensystem. Was muss passieren, damit die Agenten überhaupt aktiv werden?"
+          "aufgabe": "Lest den Übergang vom Anomalie-Detektor zu den Agenten. Was muss passieren, damit die Agenten überhaupt aktiv werden?"
         },
         {
           "kapitel": "H",
@@ -163,16 +170,16 @@
         },
         {
           "titel": "Selbst einen Ablauf bauen",
-          "aufgabe": "Ladet die LangGraph-Werkstatt herunter und verändert einen Agentenablauf. Lasst euch den Graphen anzeigen und erklärt ihn eurem Nachbarteam.",
-          "link": "https://github.com/FlowTheTensor/Datenkrake/tree/main/Agentensystem/langgraph-werkstatt",
-          "linkText": "LangGraph-Werkstatt"
+          "aufgabe": "Startet n8n auf eurem Laptop, ladet die n8n-Werkstatt und verändert den Freigabe-Ablauf. Erklärt eurem Nachbarteam, welchen Weg jedes Szenario nimmt.",
+          "link": "https://github.com/FlowTheTensor/Datenkrake/tree/main/n8n-werkstatt",
+          "linkText": "n8n-Werkstatt"
         },
         {
           "kapitel": "H",
           "link": "werkzeuge.html#chatConsolePanel",
           "linkText": "Zur Agenten-Konsole",
           "titel": "Die echten Agenten fragen",
-          "aufgabe": "Sprecht in der Agenten-Konsole (nur im Schulnetz) mit dem Orchestrator. Vergleicht seinen Graphen mit eurem aus der Werkstatt."
+          "aufgabe": "Fragt in der Agenten-Konsole (nur im Schulnetz) den DB-Agent und den Orchestrator. Schaut euch die A2A-Nachricht an und vergleicht den Ablauf des Orchestrators (Tab Agenten-Graphen) mit eurem aus der Werkstatt."
         }
       ]
     }

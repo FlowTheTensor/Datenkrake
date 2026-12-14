@@ -22,6 +22,8 @@ COPY Raspberry/web/lernpfade.js /var/www/html/lernpfade.js
 COPY Raspberry/web/kapitel.js /var/www/html/kapitel.js
 COPY Raspberry/web/content /var/www/html/content
 COPY Raspberry/web/vendor /var/www/html/vendor
+# n8n-Vorlagen der Agenten, für den Reiter "Agenten-Graphen" auf der Werkzeuge-Seite
+COPY Raspberry/n8n/vorlagen /var/www/html/n8n-vorlagen
 COPY Images/DatenbankAkustik.jpg /var/www/html/DatenbankAkustik.jpg
 COPY Images/DatenbankPLC.jpg /var/www/html/DatenbankPLC.jpg
 COPY Images/krake_klein.jpg /var/www/html/krake_klein.jpg

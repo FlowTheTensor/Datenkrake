@@ -1,0 +1,300 @@
+{
+  "name": "Werkstatt 1: Freigabe-Ablauf",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Werkstatt 1: Freigabe-Ablauf\nEine Anomalie wurde erkannt. Vor der Diagnose muss ein Mensch entscheiden, ob das Diagnosegerät genutzt werden darf. Danach entsteht ein Report.\n\n**So geht's:** unten *Execute workflow* klicken. Jedes Szenario aus dem Knoten **Szenarien** läuft als eigenes *Item* durch den Ablauf. An den Pfeilen steht, wie viele Items dort entlang gekommen sind. Klick auf einen Knoten, links steht seine Eingabe, rechts seine Ausgabe.\n\nDas Feld `weg` zeigt, durch welche Knoten ein Szenario gelaufen ist. Den kompletten **Endstatus** siehst du in der Ausgabe von **Report** bzw. **Abbruch**.\n\nNichts hier spricht mit der echten Anlage: alle Werte sind Beispiele.",
+        "height": 340,
+        "width": 1500,
+        "color": 5
+      },
+      "id": "4e22a52c-b02e-58e2-aa5d-51756ee93520",
+      "name": "Erklärung",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Startstatus\nJedes Objekt in der Liste ist ein Durchlauf. Felder, die ein Szenario nicht nennt, fehlen einfach (`undefined`).",
+        "height": 380,
+        "width": 300,
+        "color": 7
+      },
+      "id": "ccba8b84-abcd-5d32-9140-cc9a768d4530",
+      "name": "Hinweis Szenarien",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Verzweigung\nDer IF-Knoten hat **zwei Ausgänge**: oben `true`, unten `false`. Die Bedingung steht im Knoten selbst.",
+        "height": 380,
+        "width": 280,
+        "color": 1
+      },
+      "id": "fd2e7141-9151-5862-a5ef-d31d48d64181",
+      "name": "Hinweis Verzweigung",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "38218fb1-07aa-57fb-9814-0b079a8cf2f0",
+      "name": "Ausführen-Knopf",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Jedes Objekt ist ein Szenario (ein Durchlauf). Ergänze eigene!\nreturn [\n  { json: { name: 'Normal, freigegeben', schwere: 'normal', freigabe: 'freigeben' } },\n  { json: { name: 'Normal, abgelehnt',   schwere: 'normal', freigabe: 'ablehnen' } },\n];\n"
+      },
+      "id": "cf295e1e-544f-54cf-b23a-7643eb6a8eb4",
+      "name": "Szenarien",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "221c7f4c-1104-5a0d-8ad9-fff8645ebd5c",
+              "name": "anomalie",
+              "value": "Lager an Station 3 ist lauter als sonst",
+              "type": "string"
+            },
+            {
+              "id": "f60e0e12-fc76-5b43-a386-3737938d9058",
+              "name": "weg",
+              "value": "={{ ($json.weg ? $json.weg + ' → ' : '') + 'anomalie' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "18897fb8-b865-5a7a-b4f8-69cfe9a1628a",
+      "name": "Anomalie erkennen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        500,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b07ac23b-06c1-553c-bb5f-103a0a87603f",
+              "leftValue": "={{ $json.freigabe }}",
+              "rightValue": "freigeben",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2494e556-2f9f-5e75-ad43-22f5487df792",
+      "name": "Freigabe erteilt?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        760,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6992e7d5-0acb-536d-b4f6-3fffd271e2d9",
+              "name": "diagnose",
+              "value": "Vibration 1,4 mm/s, im Normalbereich",
+              "type": "string"
+            },
+            {
+              "id": "0e55f9e4-6100-5faf-9bf5-ad558d8f7bab",
+              "name": "weg",
+              "value": "={{ ($json.weg ? $json.weg + ' → ' : '') + 'diagnose' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "25431e1b-d82e-54f8-8ecc-2aa3587afcdd",
+      "name": "Diagnose",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1020,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "87c14dd2-e079-58c0-99bb-95c12a9d8947",
+              "name": "report",
+              "value": "={{ 'Anomalie: ' + $json.anomalie + '. Diagnose: ' + $json.diagnose }}",
+              "type": "string"
+            },
+            {
+              "id": "d2c19ffc-8fbe-5e73-834a-fddd79629585",
+              "name": "weg",
+              "value": "={{ ($json.weg ? $json.weg + ' → ' : '') + 'report' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "b6397517-144f-520d-8f64-38512a2a131b",
+      "name": "Report",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1260,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "101ea59b-044e-5f2b-a050-474831424d05",
+              "name": "report",
+              "value": "Keine Diagnose: die Freigabe wurde nicht erteilt.",
+              "type": "string"
+            },
+            {
+              "id": "a8ad8a3d-c259-5b30-b008-af36447bcb53",
+              "name": "weg",
+              "value": "={{ ($json.weg ? $json.weg + ' → ' : '') + 'abbruch' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "ddc341ec-0d7b-5071-a5ec-8a791c36bc7d",
+      "name": "Abbruch",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1020,
+        260
+      ]
+    }
+  ],
+  "connections": {
+    "Ausführen-Knopf": {
+      "main": [
+        [
+          {
+            "node": "Szenarien",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Szenarien": {
+      "main": [
+        [
+          {
+            "node": "Anomalie erkennen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anomalie erkennen": {
+      "main": [
+        [
+          {
+            "node": "Freigabe erteilt?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Freigabe erteilt?": {
+      "main": [
+        [
+          {
+            "node": "Diagnose",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Abbruch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Diagnose": {
+      "main": [
+        [
+          {
+            "node": "Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  },
+  "pinData": {},
+  "meta": {}
+}

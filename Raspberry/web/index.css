@@ -747,3 +747,12 @@
   /* ---------- Werkzeuge ---------- */
   .werkzeuge-aktionen{margin-left:auto; display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
   #werkzeuge #settingsDrawer{margin:0;}
+
+/* Werkzeuge: n8n-Workflows als Diagramm, A2A-Rohdaten */
+.graph-info{white-space:pre-line;font-size:13px;line-height:1.5;color:var(--ink-soft,#555);margin:8px 0;max-height:9.5em;overflow:auto}
+.graph-info:empty{display:none}
+.a2a-roh summary{cursor:pointer;font-size:12px}
+.a2a-roh pre{white-space:pre-wrap;word-break:break-word;font-size:11px;max-height:260px;overflow:auto;margin:6px 0 0}
+#tab-graphs.active{grid-template-columns:1fr;}
+#tab-graphs .graph-container{overflow:auto; max-height:640px; border:1px solid var(--line,#e5e0d8); border-radius:8px; padding:10px; background:#fff;}
+#tab-graphs .graph-container svg{max-width:none !important; height:auto;}

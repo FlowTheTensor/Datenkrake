@@ -9,14 +9,18 @@ der Kern des Kapitels:
 
 - **MCP** verbindet ein Sprachmodell mit Werkzeugen und Daten. So bekommt Claude
   Desktop lesenden Zugriff auf die MariaDB.
-- **A2A** verbindet eigenständige Agenten miteinander. Der Orchestrator
-  delegiert an DB- und Report-Agent.
+- **A2A** verbindet eigenständige Agenten miteinander. Der Orchestrator meldet
+  Ergebnisse an den Report-Agent, DB- und Report-Agent beantworten Anfragen
+  anderer Agenten und der Agenten-Konsole.
 - **LAP** verbindet einen Agenten mit einem physischen Gerät. Der Wartungs-Agent
   steuert sein Diagnosegerät erst nach einer ausdrücklichen Bestätigung.
 
-Jeder Agent ist dabei sein eigener **Harness**: die Schleife aus LLM-Aufruf,
-Werkzeug-Ausführung und Gedächtnis. Den Ablauf beschreiben die Agenten als
-LangGraph-Graph.
+Gebaut sind alle Agenten als **Workflows in n8n** auf dem Raspberry. Jeder
+Schritt ist ein Knoten, jede Entscheidung eine sichtbare Verzweigung, und jede
+Ausführung lässt sich am Beamer Knoten für Knoten aufklappen. So wird der
+**Harness** greifbar: die Schleife aus LLM-Aufruf, Werkzeug-Ausführung und
+Gedächtnis steckt im Knoten *KI-Agent* des DB-Agents, die Werkzeuge hängen als
+eigene Knoten daran.
 
 ## Lernziele
 
@@ -26,13 +30,14 @@ Die Schülerinnen und Schüler können …
 - erklären, was einen Agenten von einem einfachen Chatbot unterscheidet (Harness: Werkzeuge, Schleife, Gedächtnis),
 - die Kette von der Anomalie bis zum Bericht beschreiben,
 - begründen, warum physische Aktionen eine menschliche Bestätigung brauchen,
-- einen einfachen Agentenablauf als Graph modellieren (LangGraph-Werkstatt).
+- einen einfachen Agentenablauf in n8n bauen und verändern (n8n-Werkstatt).
 
 ## Voraussetzungen
 
-Ausbaustufe 0 für Theorie und LangGraph-Werkstatt (Python auf den
-Schülerrechnern). Die echten Agenten ab Ausbaustufe 4, sinnvoll zusammen mit
-Stufe 2, damit es Anomalien gibt.
+Ausbaustufe 0 für Theorie und n8n-Werkstatt (Docker Desktop oder Node.js auf
+den Schülerrechnern). Die echten Agenten ab Ausbaustufe 4 (n8n auf dem Pi
+eingerichtet), sinnvoll zusammen mit Stufe 2, damit es Anomalien gibt. Ohne
+Arduino erzeugt Workflow 6 Testsignale.
 
 ## Zeitbedarf und Ablauf
 
@@ -42,8 +47,8 @@ Stufe 2, damit es Anomalien gibt.
 | --- | --- | --- |
 | Einstieg | 20 min | Architektur: Wer redet mit wem? (siehe [Kapitel C](kapitel-c-infrastruktur.md)) |
 | Protokolle | 40 min | MCP-Werkzeuge, A2A und LAP am Beispiel der Datenkrake |
-| Werkstatt | 60–90 min | LangGraph-Werkstatt: Ablauf verändern, Graph erklären |
-| Live | 30 min | Agenten-Konsole (nur mit Stufe 4): Orchestrator befragen, Graph ansehen |
+| Werkstatt | 60–90 min | n8n-Werkstatt: Freigabe-Ablauf verändern, Wege der Szenarien erklären, Mensch entscheiden lassen |
+| Live | 30 min | Stufe 4: Kette am Beamer in n8n vorführen (Testsignal → Poller → Orchestrator), Agenten-Konsole befragen |
 | Diskussion | 20 min | Sicherheit und Verantwortung bei KI mit Zugriff auf Geräte |
 | Sicherung | 15 min | Quiz Kapitel H |
 
@@ -67,9 +72,9 @@ Stufe 2, damit es Anomalien gibt.
 
 1. Der Arduino nimmt auf (Aufnahme gestartet) und sendet einmal pro Sekunde eine Messung.
 2. Die Messung landet in der Datenbank.
-3. Der **Anomalie-Poller** prüft alle 15 Sekunden und findet eine auffällige Messung.
+3. Der **Anomalie-Poller** (n8n-Workflow 1) prüft alle 15 Sekunden und findet eine auffällige Messung.
 4. Er schreibt einen Eintrag in die Tabelle `audio_anomalien`.
-5. Der **Orchestrator** schaut alle 20 Sekunden nach offenen Anomalien und beginnt mit der Bearbeitung.
+5. Der **Orchestrator** (n8n-Workflow 5) schaut alle 20 Sekunden nach offenen Anomalien und beginnt mit der Bearbeitung.
 
 **Stufe 4:** Die Agenten reagieren nicht auf das Geräusch selbst, sondern auf
 einen **Datenbankeintrag**. Der Poller ist eine Übergangslösung und könnte
@@ -114,52 +119,64 @@ deshalb genauso wichtig wie das Werkzeug.
   Datenzugriff über MCP ist nur lesend.
 
 Diese Sicherheitsentscheidung ist **bewusst regelbasiert** und nicht dem LLM
-überlassen.
+überlassen. Im Orchestrator (Workflow 5) lässt sie sich mit `freigabe: mensch`
+sogar an ein Formular für die Aufsicht übergeben. Der Wartungs-Agent kann sein
+Messergebnis per LLM kommentieren lassen, aber erst **nach** der Aktion.
 
 ### Lernpfad „KI-Agenten-Bauer“, Schritt 5: Selbst einen Ablauf bauen
 
-> Verändert in der LangGraph-Werkstatt einen Agentenablauf, lasst euch den Graphen anzeigen und erklärt ihn eurem Nachbarteam.
+> Startet n8n auf eurem Laptop, ladet die n8n-Werkstatt und verändert den Freigabe-Ablauf. Erklärt eurem Nachbarteam, welchen Weg jedes Szenario nimmt.
 
 **Erwartung:** Es gibt keine feste Lösung. Gute Ergebnisse:
 
-- verändern den Ablauf sinnvoll, etwa mit einem zusätzlichen Prüfschritt, einer
-  neuen Verzweigung oder einer menschlichen Freigabe über die
-  `interrupt()`-Zusatzaufgabe,
-- zeigen den Graphen und erklären jeden Knoten und jede Bedingung,
-- können vorhersagen, welchen Weg ein bestimmtes Szenario nimmt, und prüfen das
-  im simulierten Durchlauf.
+- verändern den Ablauf sinnvoll, etwa mit einem zusätzlichen Knoten
+  **Bewertung**, einer zweiten Freigabe für kritische Anomalien oder einer
+  echten menschlichen Freigabe per Formular (Werkstatt 2),
+- erklären jeden Knoten und jede Bedingung, auch die zwei Ausgänge des
+  IF-Knotens,
+- sagen vorher, welchen Weg ein Szenario nimmt (Feld `weg`), und prüfen das in
+  der Ausführung.
+
+Musterlösung zur zweiten Freigabe: hinter **Freigabe erteilt?** (Ausgang
+`true`) ein IF-Knoten „Kritisch?“ auf `schwere = kritisch`. Bei `true` folgt ein
+zweiter IF-Knoten auf `freigabe2 = freigeben`, dessen `false`-Ausgang zum
+Abbruch führt. Bei `false` geht es direkt zur Diagnose.
 
 ### Lernpfad „KI-Agenten-Bauer“, Schritt 6: Die echten Agenten fragen
 
-> Sprecht in der Agenten-Konsole mit dem Orchestrator. Vergleicht seinen Graphen mit eurem aus der Werkstatt.
+> Fragt in der Agenten-Konsole den DB-Agent und den Orchestrator. Schaut euch die A2A-Nachricht an und vergleicht den Ablauf des Orchestrators mit eurem aus der Werkstatt.
 
-**Der Graph des Orchestrators:**
+**Der Ablauf des Orchestrators (Workflow 5):**
 
 ```text
-START → anomalien_lesen → (offene Anomalien?)
-          nein → ENDE
-          ja   → naechste_anomalie → wartung_ausloesen → anomalie_abschliessen
-                 → bericht_melden → (weitere offen?) ja → naechste_anomalie
-                                                     nein → ENDE
+alle 20 s → Einstellungen → offene Anomalien lesen → jede einzeln (Schleife):
+   LAP reservieren → belegt? → später nochmal
+                   → frei    → Schmierzyklus anfragen → Freigabe nötig?
+                                 → automatisch oder Mensch (Formular) → bestätigen
+                   → Gerät freigeben → Anomalie abschließen
+                   → Report-Agent per A2A benachrichtigen → nächste Anomalie
 ```
 
-Erwartete Beobachtungen: eine **Schleife**, die alle offenen Anomalien
-nacheinander abarbeitet, eine **Verzweigung** am Anfang und nach jedem Bericht.
-In `wartung_ausloesen` fordert der Orchestrator per LAP einen Schmierzyklus an,
-in `bericht_melden` geht der Bericht per A2A an den Report-Agenten.
+Erwartete Beobachtungen: eine **Schleife** über alle offenen Anomalien,
+**Verzweigungen** bei Reservierung und Freigabe, ein **Wartepunkt** für den
+Menschen wie in Werkstatt 2. In der A2A-Nachricht sehen die Schüler das
+JSON-RPC-Format: `method: "message/send"` mit einer Nachricht aus `parts`,
+die Antwort kommt mit `role: "agent"` zurück.
 
 ## Typische Schwierigkeiten
 
 - **MCP und A2A verwechseln.** Merkhilfe: MCP ist „Modell ↔ Werkzeug“, A2A ist
   „Agent ↔ Agent“.
 - **„Die KI macht das selbst.“** Vieles ist feste Logik: der Poller, die
-  Sicherheitsabfrage, der Graph. Das Sprachmodell formuliert und wählt
+  Sicherheitsabfrage, der Workflow. Das Sprachmodell formuliert und wählt
   Werkzeuge, wenn es eingeschaltet ist. Ohne LLM laufen die Agenten mit
   festen Regeln weiter.
-- **Agenten-Konsole zeigt „demo“ oder einen Fehler.** Die Agenten laufen nicht,
-  oder der Browser darf sie nicht erreichen (CORS). Das betrifft nur die Live-Phase.
-- **Python auf Schülergeräten.** Für die Werkstatt vorher klären, ob Python
-  installiert oder freigegeben ist.
+- **Agenten-Konsole zeigt „demo“ oder einen Fehler.** Die Workflows sind in
+  n8n nicht veröffentlicht (*Publish*), oder der Laptop ist nicht im Schulnetz.
+  Der Orchestrator ist erst erreichbar, wenn Workflow 5 läuft. Das betrifft nur
+  die Live-Phase.
+- **Docker oder Node.js auf Schülergeräten.** Für die Werkstatt vorher klären,
+  ob eines davon installiert oder freigegeben ist.
 
 ## Bewertung
 
@@ -167,13 +184,13 @@ Woran man Verständnis erkennt:
 
 - Stufe 2: Die drei Protokolle werden richtig zugeordnet.
 - Stufe 3: Die Kette von der Anomalie bis zum Bericht wird vollständig beschrieben.
-- Stufe 4: Sicherheitsentscheidungen werden begründet (warum regelbasiert, warum getrennt), und der eigene Graph wird mit dem echten verglichen.
+- Stufe 4: Sicherheitsentscheidungen werden begründet (warum regelbasiert, warum getrennt), und der eigene Workflow wird mit dem echten verglichen.
 
 ## Material im Repo
 
-- [`Agentensystem/`](../Agentensystem): alle Agenten, Einrichtung und Start
-- [`Agentensystem/langgraph-werkstatt/`](../Agentensystem/langgraph-werkstatt): Werkstatt für Schülerlaptops
-- [`Raspberry/n8n/`](../Raspberry/n8n): dieselben Agenten als n8n-Workflows zum Vorführen am Beamer, mit sichtbarem Ablauf jeder Ausführung und optionaler menschlicher Freigabe per Formular
+- [`Raspberry/n8n/`](../Raspberry/n8n): alle Agenten als n8n-Workflows, Einrichtung und Vorführung am Beamer
+- [`n8n-werkstatt/`](../n8n-werkstatt): Werkstatt für Schülerlaptops
+- Seite *Werkzeuge*: Agenten-Konsole (A2A) und jeder Workflow als Diagramm
 - [`MCPLokalClaudeDesktop/`](../MCPLokalClaudeDesktop): MCP-Server für Claude Desktop
 - „Reise einer Akustikmessung“, Halte 5 und 6
 - Quiz Kapitel H auf der Hauptseite

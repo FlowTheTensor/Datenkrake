@@ -89,7 +89,8 @@ apply_schema_updates() {
   log "Applying MariaDB schema updates"
   for migration in \
     "${SCRIPT_DIR}/mariadb/init/01-agentensystem.sql" \
-    "${SCRIPT_DIR}/mariadb/init/02-plc-telemetry.sql"; do
+    "${SCRIPT_DIR}/mariadb/init/02-plc-telemetry.sql" \
+    "${SCRIPT_DIR}/mariadb/init/03-ml-modelle.sql"; do
     log "Applying $(basename "${migration}")"
     compose exec -T db mariadb \
       --user=root --password=changeMeRoot telemetry < "${migration}"

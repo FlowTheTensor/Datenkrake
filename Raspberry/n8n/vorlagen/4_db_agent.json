@@ -3,8 +3,8 @@
   "nodes": [
     {
       "parameters": {
-        "content": "# 4 DB-Agent (A2A)\nBeantwortet Fragen zu den Daten. Dafür hat er drei **Werkzeuge** (nur lesend):\n`offene_anomalien`, `statistik` und `stationsstatus` (letzte Werte der Anlage aus `plc_telemetry`).\n\n- **Mit Sprachmodell**: Der KI-Agent wählt das Werkzeug selbst (Tool-Calling) und formuliert die Antwort.\n- **Ohne**: Stichwörter entscheiden (`anomalie`/`wartung`, `statistik`, `station`).\n\nAusprobieren: unten auf **Open chat** klicken und z. B. *Gibt es offene Anomalien?* schreiben.",
-        "height": 330,
+        "content": "# 4 DB-Agent (A2A)\nBeantwortet Fragen zu den Daten. Dafür hat er drei **Werkzeuge** (nur lesend):\n`offene_anomalien`, `statistik` und `stationsstatus` (letzte Werte der Anlage aus `plc_telemetry`).\n\n- **Mit Sprachmodell**: Der KI-Agent wählt das Werkzeug selbst (Tool-Calling) und formuliert die Antwort.\n- **Ohne**: Stichwörter entscheiden (`anomalie`/`wartung`, `statistik`, `station`).\n\nAusprobieren: unten auf **Open chat** klicken und z. B. *Gibt es offene Anomalien?* schreiben.\n\n**A2A:** `POST …/dk/db-agent` nimmt JSON-RPC (`message/send`) oder `{\"text\": \"…\"}` an. Agent Card: `…/dk/db-agent/agent-card`.",
+        "height": 400,
         "width": 1000,
         "color": 5
       },
@@ -14,7 +14,7 @@
       "typeVersion": 1,
       "position": [
         -60,
-        -560
+        -820
       ]
     },
     {
@@ -68,7 +68,9 @@
         "httpMethod": "POST",
         "path": "dk/db-agent",
         "responseMode": "responseNode",
-        "options": {}
+        "options": {
+          "allowedOrigins": "*"
+        }
       },
       "id": "fbe965d2-84b1-57e1-bd07-03ce711f80ae",
       "name": "POST db-agent",
@@ -79,38 +81,6 @@
         280
       ],
       "webhookId": "183c3a22-1994-5071-bfbb-658f48121b45"
-    },
-    {
-      "parameters": {
-        "httpMethod": "GET",
-        "path": "dk/db-agent/agent-card",
-        "responseMode": "responseNode",
-        "options": {}
-      },
-      "id": "59692b8e-f9a8-5a88-a691-f2cb743762db",
-      "name": "GET agent-card",
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2.1,
-      "position": [
-        0,
-        -120
-      ],
-      "webhookId": "0308484d-d048-5de9-9eb3-955363f81adc"
-    },
-    {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ { name: 'DB-Agent', description: 'Beantwortet Fragen zur Telemetrie der Datenkrake.', skills: [{ id: 'offene_anomalien' }, { id: 'statistik' }, { id: 'stationsstatus' }] } }}",
-        "options": {}
-      },
-      "id": "ac857b90-3b65-5517-aa3f-431ed32ba987",
-      "name": "Agent-Card senden",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
-      "position": [
-        260,
-        -120
-      ]
     },
     {
       "parameters": {
@@ -125,7 +95,7 @@
             {
               "id": "30f58994-ea32-48bf-b3ed-c11be34cf3c5",
               "name": "anfrage",
-              "value": "={{ $json.chatInput ?? $json.body?.text ?? '' }}",
+              "value": "={{ $json.chatInput ?? $json.body?.params?.message?.parts?.find(p => p.text)?.text ?? $json.body?.text ?? '' }}",
               "type": "string"
             },
             {
@@ -636,6 +606,85 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
+        2400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "dk/db-agent/agent-card",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "1bc483e1-f274-588c-a8cd-044a52406d14",
+      "name": "GET agent-card",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        -400
+      ],
+      "webhookId": "8d6c3f50-f7fd-59e0-8e46-69db4de53656"
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "dk/db-agent/.well-known/agent-card.json",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "9f8e83e7-b951-5c5e-bc88-5b986df9013e",
+      "name": "GET .well-known",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        -220
+      ],
+      "webhookId": "969e99c5-74da-5457-9738-a833621ab987"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Die Agent Card beschreibt nach dem A2A-Protokoll, wer dieser Agent ist\n// und welche Fähigkeiten (skills) er anbietet.\nreturn [{ json: {\n  \"protocolVersion\": \"0.3.0\",\n  \"name\": \"DB-Agent\",\n  \"description\": \"Beantwortet Fragen zur Telemetrie der Datenkrake (Anomalien, Statistik, Stationen).\",\n  \"url\": \"http://datenkrake.local:5678/webhook/dk/db-agent\",\n  \"preferredTransport\": \"JSONRPC\",\n  \"version\": \"2.0.0\",\n  \"provider\": {\n    \"organization\": \"Datenkrake (n8n)\",\n    \"url\": \"http://datenkrake.local:5678\"\n  },\n  \"capabilities\": {\n    \"streaming\": false,\n    \"pushNotifications\": false\n  },\n  \"defaultInputModes\": [\n    \"text/plain\"\n  ],\n  \"defaultOutputModes\": [\n    \"text/plain\"\n  ],\n  \"skills\": [\n    {\n      \"id\": \"telemetrie_abfragen\",\n      \"name\": \"Telemetrie abfragen\",\n      \"description\": \"Offene Anomalien, Statistik je Label oder letzte Werte der Stationen. Mit LLM wählt ein KI-Agent das Werkzeug, sonst entscheiden Stichwörter.\",\n      \"tags\": [\n        \"telemetrie\",\n        \"datenbank\"\n      ],\n      \"examples\": [\n        \"Welche Anomalien sind offen?\",\n        \"statistik\",\n        \"Was meldet die Anlage?\"\n      ]\n    }\n  ]\n} }];\n"
+      },
+      "id": "98e01398-cb93-5c57-862c-1e4b57f1387d",
+      "name": "Agent Card",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        -310
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "2f4584f0-2857-5d4f-9bb8-e7a877e18c93",
+      "name": "Agent Card senden",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        520,
+        -310
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// A2A: Kam die Anfrage als JSON-RPC (method \"message/send\")? Dann antworten wir\n// im A2A-Format mit einer Nachricht der Rolle \"agent\". Sonst einfaches JSON.\nconst ergebnis = $input.first().json;\nconst anfrage = $('POST db-agent').isExecuted ? ($('POST db-agent').first().json.body || {}) : {};\nif (anfrage.jsonrpc !== '2.0') {\n  return [{ json: ergebnis }];\n}\nif (anfrage.method !== 'message/send') {\n  return [{ json: { jsonrpc: '2.0', id: anfrage.id ?? null,\n    error: { code: -32601, message: `Methode ${anfrage.method} gibt es hier nicht. Unterstützt: message/send` } } }];\n}\nreturn [{ json: {\n  jsonrpc: '2.0',\n  id: anfrage.id ?? null,\n  result: {\n    kind: 'message',\n    role: 'agent',\n    messageId: `${$execution.id}-antwort`,\n    contextId: anfrage.params?.message?.contextId,\n    parts: [{ kind: 'text', text: String(ergebnis.antwort ?? '') }],\n  },\n} }];\n"
+      },
+      "id": "6c821ba6-108f-5571-826d-3765133cd1e4",
+      "name": "A2A-Antwort bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
         2140,
         300
       ]
@@ -646,7 +695,7 @@
       "main": [
         [
           {
-            "node": "Agent-Card senden",
+            "node": "Agent Card",
             "type": "main",
             "index": 0
           }
@@ -701,7 +750,7 @@
       "main": [
         [
           {
-            "node": "Antwort senden",
+            "node": "A2A-Antwort bauen",
             "type": "main",
             "index": 0
           }
@@ -902,6 +951,39 @@
         [
           {
             "node": "Antwort zusammenstellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET .well-known": {
+      "main": [
+        [
+          {
+            "node": "Agent Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent Card": {
+      "main": [
+        [
+          {
+            "node": "Agent Card senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A2A-Antwort bauen": {
+      "main": [
+        [
+          {
+            "node": "Antwort senden",
             "type": "main",
             "index": 0
           }

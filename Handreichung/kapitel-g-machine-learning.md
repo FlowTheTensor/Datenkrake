@@ -7,8 +7,9 @@
 Aus den Akustikdaten soll ein **Anomalie-Detektor** entstehen. Die Schüler
 vergleichen klassische ML-Verfahren an den eigenen Daten und lernen, wie der
 **Anomalie-Poller** heute entscheidet: mit einer einfachen statistischen Regel
-oder optional mit einem selbst trainierten Isolation Forest. Der Poller ist die
-Brücke zum Agentensystem in Kapitel H.
+oder mit einem selbst trainierten Isolation Forest. Poller und Training laufen
+als Workflows in n8n auf dem Raspberry. Der Poller ist die Brücke zu den Agenten
+in Kapitel H.
 
 ## Lernziele
 
@@ -18,13 +19,15 @@ Die Schülerinnen und Schüler können …
 - Features und Labels in den Akustikdaten benennen,
 - fünf Verfahren (lineare und logistische Regression, Entscheidungsbaum, Naiver Bayes, kNN) nach Vor- und Nachteilen für die eigene Datenlage bewerten,
 - die Entscheidungsregel des Anomalie-Pollers erklären und ihre Schwächen benennen,
+- beschreiben, wie ein Isolation Forest Ausreißer findet, und ihn mit der Faustregel vergleichen,
 - erklären, warum man Modelle mit Daten prüft, die sie beim Training nicht gesehen haben.
 
 ## Voraussetzungen
 
-Ausbaustufe 1 für die Theorie und das LSTM-Training mit synthetischen Daten.
-Für eigene Akustikdaten Ausbaustufe 2. Zum Auswerten Python mit pandas und
-scikit-learn oder Jupyter.
+Ausbaustufe 1 für die Theorie und das LSTM-Training mit synthetischen Daten
+(n8n-Workflow 8, nach der Einrichtung aus Stufe 4). Für eigene Akustikdaten und
+den Isolation Forest (Workflow 7) Ausbaustufe 2. Zum Vergleich der Verfahren
+auf den CSV-Daten Python mit pandas und scikit-learn oder Jupyter.
 
 ## Zeitbedarf und Ablauf
 
@@ -37,6 +40,7 @@ scikit-learn oder Jupyter.
 | Verfahren | 2 × 45 min | Arbeitsauftrag „Verfahren vergleichen“ in Gruppen, je Gruppe ein bis zwei Verfahren |
 | Präsentation | 30 min | Gruppen stellen vor: Wann taugt unser Verfahren, wann nicht? |
 | Poller | 30 min | Entscheidungsregel des Pollers, Aufgabe „Taugt die Regel?“ |
+| Modell | 30 min | Isolation Forest in n8n trainieren und im Poller einschalten (Vorführung, Stufe 2 + 4), Aufgabe „Die Maschine lernt“ |
 | Sicherung | 15 min | Quiz Kapitel G |
 
 ## Aufgaben und Musterlösungen
@@ -80,9 +84,8 @@ Verfahren, wann es für unsere Datenlage sinnvoll ist und wann nicht.*
 
 - **Schlechte Beispiele sind selten.** Eine intakte Anlage liefert fast nur
   „gut“. Klassifikatoren brauchen aber Beispiele beider Klassen. Hier passt die
-  **Anomalie-Erkennung** besser: Der Isolation Forest in
-  `Agentensystem/ml_training/` lernt nur aus „gut“ und meldet alles, was davon
-  abweicht.
+  **Anomalie-Erkennung** besser: Der Isolation Forest (n8n-Workflow 7) lernt
+  nur aus „gut“ und meldet alles, was davon abweicht.
 - **Prüfen mit fremden Daten.** Ein Modell auf denselben Daten zu testen, mit
   denen es trainiert wurde, sagt nichts aus. Also die Daten aufteilen, z. B.
   80 % Training und 20 % Test.
@@ -116,6 +119,29 @@ Standardabweichung vom Mittelwert ab, gilt die Messung als auffällig.
 
 Die Aufgabe passt zur **Evaluation-Phase** von CRISP-DM (Kapitel B).
 
+### Lernpfad „Datenanalyst“, Schritt 7: Die Maschine lernt
+
+> Seht zu, wie in n8n ein Isolation Forest auf den gut-Messungen trainiert wird (Workflow 7), und schaltet ihn im Poller ein. Wie viele schlecht-Messungen erkennt das Modell? Meldet es mehr oder weniger als die Faustregel?
+
+**Vorführung:** Workflow 7 öffnen und *Execute workflow* klicken. Der letzte
+Knoten **Ergebnis anzeigen** nennt die Trainingsdaten, die gelernte Schwelle
+und die Validierung, z. B. „5 von 5 'schlecht'-Messungen als Anomalie
+erkannt“. Danach im **1 Anomalie-Poller** im Knoten *Einstellungen*
+`methode: isolation_forest` setzen und mit Workflow 6 Testsignale schicken.
+
+**Erwartete Beobachtungen:**
+
+- Der Isolation Forest betrachtet **zwei** Merkmale (`peak_freq` und `peak_db`).
+  Ein neues Pfeifen bei gleichem Pegel kann er erkennen, die Faustregel nicht.
+- Er braucht vorher **gelabelte** gut-Daten (mindestens 30). Die Faustregel
+  braucht nur die letzten 20 Messungen.
+- Er vergleicht mit dem **gelernten** Normalzustand, nicht mit einem
+  mitwandernden Fenster. Schleichender Verschleiß fällt ihm deshalb eher auf,
+  solange das Modell nicht auf schon verschlissenen Daten trainiert wurde.
+- Wie viele Fälle er meldet, hängt vom gewählten Anteil `ANTEIL_AUSREISSER`
+  (5 %) ab. Mehr Meldungen heißt nicht besser: Jeder Fehlalarm kostet einen
+  Wartungseinsatz.
+
 ## Typische Schwierigkeiten
 
 - **Zu wenige Daten.** Für einen Vergleich lohnen sich einige hundert gelabelte
@@ -137,8 +163,7 @@ Woran man Verständnis erkennt:
 
 ## Material im Repo
 
-- [`Agentensystem/ml_training/`](../Agentensystem/ml_training): Isolation Forest (Akustik) und LSTM (Zykluszeit)
-- [`Agentensystem/anomalie_poller/`](../Agentensystem/anomalie_poller): Poller
+- [`Raspberry/n8n/`](../Raspberry/n8n): Workflow 7 Isolation Forest (Akustik), Workflow 8 LSTM (Zykluszeit), Workflow 1 Anomalie-Poller. Die Verfahren stehen vollständig in den Code-Knoten.
 - [`DataLake/notebooks/`](../DataLake/notebooks): Notebook für Auswertungen
 - CSV-Download der Audio- und PLC-Daten in Kapitel G der Hauptseite
 - „Reise einer Akustikmessung“

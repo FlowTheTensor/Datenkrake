@@ -21,7 +21,7 @@
     </div>
     <svg viewBox="0 0 1210 660" width="100%" role="img" class="svg-responsive">
       <title>Systemarchitektur: Datenerhebung, Verarbeitung und Bereitstellung auf der Datenkrake (Raspberry Pi 5), Analyse und Arbeitsplätze</title>
-      <desc>Links erheben die Akustik-KI (Arduino UNO Q, per MQTT), eine geplante Objekterkennung (zweiter Arduino UNO Q) und die Modellanlage mit zehn SPSen (per OPC-UA) Rohdaten. In der Mitte bündelt die Datenkrake auf einem Raspberry Pi 5 als Docker-Stack: Mosquitto als MQTT-Broker, Node-RED als Brücke von OPC-UA nach MQTT, einen OPC-UA-Demo-Server als Ersatz für die Anlage, den Subscriber, der MQTT-Nachrichten in die MariaDB schreibt, die Historian-Bridge, die dieselben Nachrichten in InfluxDB schreibt, Grafana als Live-Dashboard auf InfluxDB, den Webserver mit dieser Hauptseite, Forgejo für Backlog und Deploy-Verlauf aus Node-RED, den Anomalie-Poller, das Agentensystem aus Orchestrator-, DB-, Wartungs- und Report-Agent (A2A, LAP zu einem Diagnosegerät) und n8n mit denselben Abläufen als Workflows. Eine Datensicherung schreibt alles auf einen USB-Stick. Rechts lädt ein eigener Data-Lake-Server periodisch Daten aus der MariaDB, auf dem PC der Lehrkraft fragt ein MCP-Server die MariaDB ab und reicht die Daten an Claude Desktop weiter, LM Studio stellt das Sprachmodell für Agenten, n8n und Chat bereit, und ein Browser öffnet alle Oberflächen über ihren Port.</desc>
+      <desc>Links erheben die Akustik-KI (Arduino UNO Q, per MQTT), eine geplante Objekterkennung (zweiter Arduino UNO Q) und die Modellanlage mit zehn SPSen (per OPC-UA) Rohdaten. In der Mitte bündelt die Datenkrake auf einem Raspberry Pi 5 als Docker-Stack: Mosquitto als MQTT-Broker, Node-RED als Brücke von OPC-UA nach MQTT, einen OPC-UA-Demo-Server als Ersatz für die Anlage, den Subscriber, der MQTT-Nachrichten in die MariaDB schreibt, die Historian-Bridge, die dieselben Nachrichten in InfluxDB schreibt, Grafana als Live-Dashboard auf InfluxDB, den Webserver mit dieser Hauptseite, Forgejo für Backlog und Deploy-Verlauf aus Node-RED, und n8n, in dem alle Agenten als Workflows laufen: der Anomalie-Poller sowie Orchestrator-, DB-, Wartungs- und Report-Agent (A2A, LAP zu einem Diagnosegerät). Eine Datensicherung schreibt alles auf einen USB-Stick. Rechts lädt ein eigener Data-Lake-Server periodisch Daten aus der MariaDB, auf dem PC der Lehrkraft fragt ein MCP-Server die MariaDB ab und reicht die Daten an Claude Desktop weiter, LM Studio stellt das Sprachmodell für Agenten und Chat bereit, und ein Browser öffnet alle Oberflächen über ihren Port.</desc>
       <defs>
         <marker id="arMcp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1L8 5L1 9Z" fill="var(--accent)"/></marker>
         <marker id="arA2a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1L8 5L1 9Z" fill="var(--ink-soft)"/></marker>
@@ -79,12 +79,10 @@
       <path d="M982,548 L952,548" fill="none" stroke="var(--ink-faint)" stroke-width="1.6" marker-end="url(#arFeed)"/>
       <text x="1085" y="596" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="var(--ink-faint)">öffnet jede Box mit Port-Schild</text>
       <rect x="265" y="330" width="670" height="208" rx="12" fill="var(--surface)" fill-opacity="0.55" stroke="var(--accent)" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="5 4"/>
-      <text x="280" y="348" text-anchor="start" font-family="JetBrains Mono" font-size="10" fill="var(--accent)">Agentensystem · Python, LangGraph</text>
-      <text x="920" y="348" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="var(--accent)">n8n zeigt dieselben Abläufe</text>
-      <path d="M560,406 L380,446" fill="none" stroke="var(--ink-soft)" stroke-width="1.6" marker-end="url(#arA2a)"/>
-      <text x="458" y="418" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="var(--ink-soft)">A2A</text>
-      <path d="M600,406 L600,446" fill="none" stroke="var(--ink-soft)" stroke-width="1.6" marker-end="url(#arA2a)"/>
-      <text x="608" y="432" text-anchor="start" font-family="JetBrains Mono" font-size="9.5" fill="var(--ink-soft)">A2A</text>
+      <text x="280" y="348" text-anchor="start" font-family="JetBrains Mono" font-size="10" fill="var(--accent)">Agenten · Workflows in n8n</text>
+      <text x="920" y="348" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="var(--accent)">A2A und LAP über Webhooks</text>
+      <path d="M600,406 L600,446" fill="none" stroke="var(--accent-bright)" stroke-width="1.8" marker-end="url(#arLap)"/>
+      <text x="608" y="432" text-anchor="start" font-family="JetBrains Mono" font-size="9.5" fill="var(--accent-bright)">LAP</text>
       <path d="M640,406 L820,446" fill="none" stroke="var(--ink-soft)" stroke-width="1.6" marker-end="url(#arA2a)"/>
       <text x="745" y="418" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="var(--ink-soft)">A2A</text>
       <path d="M600,500 L600,512" fill="none" stroke="var(--accent-bright)" stroke-width="1.8" marker-end="url(#arLap)"/>
@@ -147,11 +145,11 @@
       </g>
       <g><rect x="615" y="250" width="145" height="54" rx="10" fill="var(--surface)" stroke="var(--accent-2)" stroke-width="1.4"/>
       <text x="687.5" y="272" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12.5" fill="var(--ink)">Anomalie-Poller</text>
-      <text x="687.5" y="289" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">prüft Messwerte</text>
+      <text x="687.5" y="289" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">n8n · Statistik oder ML</text>
       </g>
       <g><rect x="790" y="250" width="145" height="54" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4"/>
       <text x="862.5" y="272" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">n8n</text>
-      <text x="862.5" y="289" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">Agenten als Workflows</text>
+      <text x="862.5" y="289" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">führt alle Agenten aus</text>
       <rect x="891.0" y="242" width="38.0" height="15" rx="7.5" fill="var(--ink)"/>
       <text x="910.0" y="253" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#fff">:5678</text>
       </g>
@@ -161,15 +159,15 @@
       </g>
       <g><rect x="300" y="446" width="160" height="54" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4"/>
       <text x="380.0" y="468" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">DB-Agent</text>
-      <text x="380.0" y="485" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">A2A · SQL</text>
+      <text x="380.0" y="485" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">A2A · SQL · Chat</text>
       </g>
       <g><rect x="520" y="446" width="160" height="54" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4"/>
       <text x="600.0" y="468" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Wartungs-Agent</text>
-      <text x="600.0" y="485" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">A2A · LAP</text>
+      <text x="600.0" y="485" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">LAP-Instrument</text>
       </g>
       <g><rect x="740" y="446" width="160" height="54" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4"/>
       <text x="820.0" y="468" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Report-Agent</text>
-      <text x="820.0" y="485" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">A2A · SQL</text>
+      <text x="820.0" y="485" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">A2A · LLM optional</text>
       </g>
       <g><rect x="520" y="512" width="160" height="20" rx="6" fill="var(--surface)" stroke="var(--accent-bright)" stroke-width="1.2" stroke-dasharray="3 3"/>
       <text x="600" y="526" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-soft)">Zusatzgerät (Diagnose)</text>
@@ -222,7 +220,7 @@
       <rect x="1138.0" y="342" width="38.0" height="15" rx="7.5" fill="var(--ink)"/>
       <text x="1157.0" y="353" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#fff">:1234</text>
       </g>
-      <text x="1085" y="424" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="var(--ink-faint)">für Agenten, n8n und Chat</text>
+      <text x="1085" y="424" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="var(--ink-faint)">für Agenten und Chat</text>
       <g><rect x="982" y="522" width="206" height="54" rx="10" fill="var(--surface)" stroke="var(--ink-soft)" stroke-width="1.4"/>
       <text x="1085.0" y="544" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Browser</text>
       <text x="1085.0" y="561" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">Laptop im Schulnetz</text>
@@ -343,31 +341,32 @@
           </div>
           <div class="arch-card">
             <h4>Anomalie-Poller</h4>
-            <div class="arch-desc">Prüft neue Messwerte, legt offene Anomalien an</div>
+            <div class="arch-desc">n8n-Workflow 1: prüft neue Messwerte mit Faustregel oder Isolation Forest, legt offene Anomalien an</div>
             <div class="arch-conn"><span class="arrow">↔</span><span class="target">MariaDB</span><span class="badge badge-feed">SQL</span></div>
             <div class="arch-conn"><span class="arrow">←</span><span class="target">InfluxDB</span><span class="badge badge-feed">Flux-Query</span></div>
             <div class="arch-conn"><span class="arrow">→</span><span class="target">Orchestrator-Agent</span><span class="badge badge-feed">Trigger</span><span class="dir">offene Fälle</span></div>
           </div>
           <div class="arch-card">
             <h4>Orchestrator-Agent</h4>
-            <div class="arch-desc">A2A-Server + -Client, delegiert Aufgaben</div>
-            <div class="arch-conn"><span class="arrow">→</span><span class="target">DB-, Wartungs-, Report-Agent</span><span class="badge badge-a2a">A2A</span></div>
+            <div class="arch-desc">n8n-Workflow 5: A2A-Server + -Client, arbeitet offene Fälle ab</div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">Wartungs-Agent</span><span class="badge badge-lap">LAP</span><span class="dir">reservieren, anfragen, bestätigen</span></div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">Report-Agent</span><span class="badge badge-a2a">A2A</span><span class="dir">message/send</span></div>
             <div class="arch-conn"><span class="arrow">→</span><span class="target">LM Studio</span><span class="badge badge-feed">HTTP</span><span class="dir">optional</span></div>
           </div>
           <div class="arch-card">
             <h4>DB-Agent</h4>
-            <div class="arch-desc">A2A-Server</div>
+            <div class="arch-desc">n8n-Workflow 4: A2A-Server, Chat, drei SQL-Werkzeuge</div>
             <div class="arch-conn"><span class="arrow">↔</span><span class="target">MariaDB</span><span class="badge badge-feed">SQL</span></div>
           </div>
           <div class="arch-card">
             <h4>Wartungs-Agent</h4>
-            <div class="arch-desc">A2A-Server, LAP-Instrument</div>
+            <div class="arch-desc">n8n-Workflow 2: LAP-Instrument mit Sicherheitsfreigabe (Token)</div>
             <div class="arch-conn"><span class="arrow">→</span><span class="target">Zusatzgerät (Diagnose)</span><span class="badge badge-lap">LAP</span><span class="dir">nie Modellanlage</span></div>
           </div>
           <div class="arch-card">
             <h4>Report-Agent</h4>
-            <div class="arch-desc">A2A-Server</div>
-            <div class="arch-conn"><span class="arrow">↔</span><span class="target">MariaDB</span><span class="badge badge-feed">SQL</span></div>
+            <div class="arch-desc">n8n-Workflow 3: A2A-Server, formuliert Meldungen</div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">LM Studio</span><span class="badge badge-feed">HTTP</span><span class="dir">optional</span></div>
             <div class="arch-conn"><span class="arrow">←</span><span class="target">Browser</span><span class="badge badge-feed">HTTP</span><span class="dir">Agenten-Konsole</span></div>
           </div>
           <div class="arch-card">
@@ -377,10 +376,11 @@
           </div>
           <div class="arch-card">
             <h4>n8n</h4>
-            <div class="arch-desc">Dieselben Agenten als Workflows zum Vorführen · Port 5678</div>
-            <div class="arch-conn"><span class="arrow">↔</span><span class="target">MariaDB</span><span class="badge badge-feed">SQL</span></div>
-            <div class="arch-conn"><span class="arrow">←</span><span class="target">Mosquitto</span><span class="badge badge-net">MQTT</span></div>
-            <div class="arch-conn"><span class="arrow">→</span><span class="target">LM Studio</span><span class="badge badge-feed">HTTP</span></div>
+            <div class="arch-desc">Führt alle Agenten als Workflows aus (0–8), Editor nur für die Lehrkraft · Port 5678</div>
+            <div class="arch-conn"><span class="arrow">↔</span><span class="target">MariaDB</span><span class="badge badge-feed">SQL</span><span class="dir">Messwerte, Anomalien, Modelle</span></div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">InfluxDB</span><span class="badge badge-feed">Flux-Query</span></div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">Mosquitto</span><span class="badge badge-net">MQTT</span><span class="dir">Testsignal</span></div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">LM Studio</span><span class="badge badge-feed">HTTP</span><span class="dir">optional</span></div>
           </div>
           <div class="arch-card">
             <h4>Datensicherung</h4>
@@ -412,13 +412,13 @@
           <div class="arch-card">
             <h4>LM Studio</h4>
             <div class="arch-desc">Lokales Sprachmodell auf dem PC (OpenAI-kompatibel) · Port 1234</div>
-            <div class="arch-conn"><span class="arrow">←</span><span class="target">Agenten, n8n, LLM-Chat</span><span class="badge badge-feed">HTTP</span></div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">Agenten in n8n, LLM-Chat</span><span class="badge badge-feed">HTTP</span></div>
           </div>
           <div class="arch-card">
             <h4>Browser</h4>
             <div class="arch-desc">Laptop im Schulnetz</div>
             <div class="arch-conn"><span class="arrow">→</span><span class="target">Webserver, Grafana, Node-RED, Forgejo, n8n</span><span class="badge badge-feed">HTTP</span><span class="dir">über Port</span></div>
-            <div class="arch-conn"><span class="arrow">→</span><span class="target">Report-Agent</span><span class="badge badge-feed">HTTP</span><span class="dir">Agent Card direkt</span></div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">DB-, Report-, Orchestrator-Agent</span><span class="badge badge-a2a">A2A</span><span class="dir">Agenten-Konsole, Agent Cards</span></div>
           </div>
         </div>
       </div>

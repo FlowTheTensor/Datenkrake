@@ -164,7 +164,7 @@ def get_table_info() -> str:
 
 
 # ============================================================
-# Agentensystem-Erweiterung (MCP/A2A/LAP, siehe Agentensystem/README.md)
+# Erweiterung für die Agenten (laufen als n8n-Workflows, siehe Raspberry/n8n/README.md)
 # ============================================================
 @mcp.tool()
 def pruefe_akustik_anomalie(fenster: int = 20) -> str:
@@ -173,8 +173,8 @@ def pruefe_akustik_anomalie(fenster: int = 20) -> str:
     (Mittelwert + Standardabweichung). Bewusst kein trainiertes Modell -
     das ist laut "Naechste Schritte" oben noch offen ("Anomalie-Modell
     trainieren", "Echtzeit-Inferenz"). Dient als nachvollziehbarer
-    Platzhalter, bis dieses Modell steht - dieselbe Funktion nutzt auch
-    Agentensystem/anomalie_poller/poller.py.
+    Platzhalter - dieselbe Faustregel (2,5 Standardabweichungen) nutzt der
+    Anomalie-Poller in n8n (Workflow 1, methode: zscore).
 
     Args:
         fenster: wie viele der letzten Messwerte betrachtet werden (Standard: 20)

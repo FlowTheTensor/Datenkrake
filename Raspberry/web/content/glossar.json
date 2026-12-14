@@ -642,6 +642,26 @@
       "siehe": ["klassifikation"]
     },
     {
+      "id": "isolation-forest",
+      "begriff": "Isolation Forest",
+      "kategorie": "Machine Learning",
+      "kurz": "Verfahren zur Anomalie-Erkennung: Viele Zufallsbäume schneiden die Daten zufällig auf. Ausreißer sind nach wenigen Schnitten allein, normale Punkte erst nach vielen.",
+      "datenkrake": "Workflow 7 in n8n trainiert ihn auf den gut-Messungen, der Anomalie-Poller kann ihn statt der Faustregel nutzen.",
+      "treffer": ["Isolation Forest"],
+      "kapitel": ["G"],
+      "siehe": ["anomalie-poller", "entscheidungsbaum"]
+    },
+    {
+      "id": "lstm",
+      "begriff": "LSTM",
+      "kategorie": "Machine Learning",
+      "kurz": "Long Short-Term Memory: neuronales Netz mit Gedächtnis für Folgen. Es merkt sich, was in den letzten Schritten passiert ist.",
+      "datenkrake": "Workflow 8 sagt aus den letzten 10 Zykluszeiten die nächste voraus. Große Abweichungen deuten auf Verschleiß.",
+      "treffer": ["LSTM"],
+      "kapitel": ["G"],
+      "siehe": ["neuronales-netz"]
+    },
+    {
       "id": "neuronales-netz",
       "begriff": "Neuronales Netz",
       "kategorie": "Machine Learning",
@@ -666,7 +686,7 @@
       "begriff": "KI-Agent",
       "kategorie": "KI & Agenten",
       "kurz": "Programm, das mit einem Sprachmodell selbstständig entscheidet, welche Werkzeuge es nutzt, um ein Ziel zu erreichen.",
-      "datenkrake": "Es gibt Orchestrator-, DB-, Report- und Wartungs-Agent, die über MCP, A2A und LAP zusammenarbeiten.",
+      "datenkrake": "Es gibt Orchestrator-, DB-, Report- und Wartungs-Agent, gebaut als n8n-Workflows. Sie arbeiten über A2A und LAP zusammen, Claude Desktop kommt per MCP an die Daten.",
       "treffer": ["KI-Agenten", "KI-Agent", "Agentensystem", "Agentenkette"],
       "kapitel": ["H"],
       "siehe": ["harness", "orchestrator", "llm"]
@@ -696,7 +716,7 @@
       "begriff": "Harness",
       "kategorie": "KI & Agenten",
       "kurz": "Die Schleife um ein Sprachmodell: LLM aufrufen, gewünschtes Werkzeug ausführen, Ergebnis zurückgeben, merken – und wieder von vorn.",
-      "datenkrake": "Kein Extra-Baustein: Jeder unserer Agenten ist sein eigener Harness.",
+      "datenkrake": "In n8n sieht man den Harness: Auslöser, Werkzeug-Knoten, Verzweigungen und optional ein KI-Agent-Knoten mit Sprachmodell.",
       "treffer": ["Harness"],
       "kapitel": ["H"],
       "siehe": ["ki-agent", "tool"]
@@ -716,7 +736,7 @@
       "begriff": "Prompt",
       "kategorie": "KI & Agenten",
       "kurz": "Die Eingabe bzw. Anweisung an ein Sprachmodell.",
-      "datenkrake": "In der Agenten-Konsole schreibt ihr Prompts an den Orchestrator.",
+      "datenkrake": "In der Agenten-Konsole schreibt ihr Prompts an den DB-Agent. Im Workflow steht dessen Systemprompt im KI-Agent-Knoten.",
       "treffer": ["Prompts", "Prompt"],
       "kapitel": ["H"],
       "siehe": ["llm"]
@@ -736,7 +756,7 @@
       "begriff": "A2A (Agent-to-Agent)",
       "kategorie": "KI & Agenten",
       "kurz": "Protokoll, über das eigenständige Agenten miteinander sprechen und sich Aufgaben übergeben – die „horizontale“ Kante.",
-      "datenkrake": "Der Orchestrator delegiert per A2A an DB- und Report-Agent.",
+      "datenkrake": "Der Orchestrator meldet Ergebnisse per A2A (JSON-RPC message/send) an den Report-Agent. Die Agenten-Konsole spricht ebenfalls A2A.",
       "treffer": ["A2A"],
       "kapitel": ["H"],
       "siehe": ["agent-card", "orchestrator", "mcp"]
@@ -756,7 +776,7 @@
       "begriff": "Agent Card",
       "kategorie": "KI & Agenten",
       "kurz": "„Visitenkarte“ eines A2A-Agenten im JSON-Format: Name, Adresse und welche Skills er kann.",
-      "datenkrake": "Die Agenten-Konsole liest die Agent Cards direkt ab – gut zum Testen mit curl.",
+      "datenkrake": "Jeder A2A-Agent zeigt seine Card unter …/webhook/dk/<agent>/agent-card. Die Werkzeuge-Seite liest sie direkt ab – gut zum Testen mit curl.",
       "treffer": ["Agent Cards", "Agent Card"],
       "kapitel": ["H"],
       "siehe": ["a2a"]
@@ -766,27 +786,27 @@
       "begriff": "Orchestrator",
       "kategorie": "KI & Agenten",
       "kurz": "Agent, der eine Aufgabe zerlegt und die Teile an spezialisierte Agenten verteilt – wie ein Dirigent.",
-      "datenkrake": "Wird durch neue Anomalien ausgelöst und verteilt an DB-, Report- und Wartungs-Agent (Port 9200).",
+      "datenkrake": "Workflow 5 in n8n: arbeitet neue Anomalien ab, steuert das Wartungsgerät per LAP und meldet per A2A an den Report-Agent.",
       "treffer": ["Orchestrator-Agent", "Orchestrator"],
       "kapitel": ["H"],
       "siehe": ["a2a", "ki-agent"]
     },
     {
-      "id": "langgraph",
-      "begriff": "LangGraph",
+      "id": "n8n",
+      "begriff": "n8n (Workflow)",
       "kategorie": "KI & Agenten",
-      "kurz": "Bibliothek, mit der man den Ablauf eines Agenten als Graph aus Schritten und Verzweigungen beschreibt.",
-      "datenkrake": "Orchestrator, DB- und Report-Agent sind als LangGraph-Graph gebaut. In der LangGraph-Werkstatt könnt ihr das selbst ausprobieren.",
-      "treffer": ["LangGraph-Graph", "LangGraph"],
-      "kapitel": ["H"],
-      "siehe": ["ki-agent"]
+      "kurz": "Werkzeug, in dem man Abläufe aus Knoten und Pfeilen zusammenklickt. Ein Ablauf heißt Workflow, jeder Knoten ist ein Schritt, z. B. Datenbank lesen, entscheiden oder ein Sprachmodell fragen.",
+      "datenkrake": "Alle Agenten laufen als Workflows in n8n auf dem Raspberry (Port 5678). In der n8n-Werkstatt baut ihr auf dem eigenen Laptop eigene Abläufe.",
+      "treffer": ["n8n-Workflows", "n8n-Workflow", "n8n-Werkstatt", "n8n"],
+      "kapitel": ["H", "G"],
+      "siehe": ["ki-agent", "harness"]
     },
     {
       "id": "anomalie-poller",
       "begriff": "Anomalie-Poller",
       "kategorie": "KI & Agenten",
       "kurz": "Dienst, der in festen Abständen nachsieht, ob es Neues gibt („pollen“), statt auf eine Meldung zu warten.",
-      "datenkrake": "Prüft alle 15 Sekunden die Akustikdaten statistisch und schreibt Treffer in audio_anomalien – das löst die Agentenkette aus.",
+      "datenkrake": "Workflow 1 in n8n: prüft alle 15 Sekunden die Akustikdaten (Faustregel oder Isolation Forest) und schreibt Treffer in audio_anomalien – das löst die Agentenkette aus.",
       "treffer": ["Anomalie-Poller", "anomalie_poller", "Poller"],
       "kapitel": ["G", "H"],
       "siehe": ["anomalie", "orchestrator"]
