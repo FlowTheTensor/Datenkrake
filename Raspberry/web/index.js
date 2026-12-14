@@ -52,6 +52,7 @@
   setupOverlay('archOverlayBtn', 'archOverlay', 'archOverlayClose');
   setupOverlay('uaxOverlayBtn', 'uaxOverlay', 'uaxOverlayClose');
   setupOverlay('pollerOverlayBtn', 'pollerOverlay', 'pollerOverlayClose');
+  setupOverlay('diensteOverlayBtn', 'diensteOverlay', 'diensteOverlayClose');
 
   function urlOf(fieldId){ return document.getElementById(fieldId).value.replace(/\/$/,''); }
 
