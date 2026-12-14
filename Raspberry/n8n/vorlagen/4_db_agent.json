@@ -1,0 +1,922 @@
+{
+  "name": "4 DB-Agent (A2A)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# 4 DB-Agent (A2A)\nBeantwortet Fragen zu den Daten. Dafür hat er drei **Werkzeuge** (nur lesend):\n`offene_anomalien`, `statistik` und `stationsstatus` (letzte Werte der Anlage aus `plc_telemetry`).\n\n- **Mit Sprachmodell**: Der KI-Agent wählt das Werkzeug selbst (Tool-Calling) und formuliert die Antwort.\n- **Ohne**: Stichwörter entscheiden (`anomalie`/`wartung`, `statistik`, `station`).\n\nAusprobieren: unten auf **Open chat** klicken und z. B. *Gibt es offene Anomalien?* schreiben.",
+        "height": 330,
+        "width": 1000,
+        "color": 5
+      },
+      "id": "2fef5579-d1e6-5d04-aa5a-07967818dccc",
+      "name": "Erklärung",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Weg A: Sprachmodell mit Werkzeugen\nDie Werkzeuge hängen unten am Agenten. Jedes ist eine feste SQL-Abfrage, das Modell kann nichts anderes ausführen.",
+        "height": 560,
+        "width": 860,
+        "color": 6
+      },
+      "id": "e551cd0f-dff7-52ed-9460-3a235272c59c",
+      "name": "KI-Weg",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Weg B: Stichwörter (ohne Sprachmodell)",
+        "height": 640,
+        "width": 1300,
+        "color": 7
+      },
+      "id": "95294643-1f34-5dc2-b539-1cf6b17839aa",
+      "name": "Stichwort-Weg",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "f5b6de9a-7160-5d3b-9642-fff5920c49e2",
+      "name": "Chat mit dem DB-Agent",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        80
+      ],
+      "webhookId": "04e878e8-e9e5-5aef-841a-77a65018a9dd"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dk/db-agent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "fbe965d2-84b1-57e1-bd07-03ce711f80ae",
+      "name": "POST db-agent",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        280
+      ],
+      "webhookId": "183c3a22-1994-5071-bfbb-658f48121b45"
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "dk/db-agent/agent-card",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "59692b8e-f9a8-5a88-a691-f2cb743762db",
+      "name": "GET agent-card",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        -120
+      ],
+      "webhookId": "0308484d-d048-5de9-9eb3-955363f81adc"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { name: 'DB-Agent', description: 'Beantwortet Fragen zur Telemetrie der Datenkrake.', skills: [{ id: 'offene_anomalien' }, { id: 'statistik' }, { id: 'stationsstatus' }] } }}",
+        "options": {}
+      },
+      "id": "ac857b90-3b65-5517-aa3f-431ed32ba987",
+      "name": "Agent-Card senden",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        260,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9bd75df3-c48a-4b79-9079-4c32b46e9a8b",
+              "name": "llm_nutzen",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "30f58994-ea32-48bf-b3ed-c11be34cf3c5",
+              "name": "anfrage",
+              "value": "={{ $json.chatInput ?? $json.body?.text ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "9161c391-c7a8-4e55-998a-7da6a8986375",
+              "name": "sessionId",
+              "value": "={{ $json.sessionId ?? 'webhook' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "870a8d7b-fefc-56b8-a0b6-93d95c4a50c1",
+      "name": "Einstellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5a560fa2-596a-4d89-bdfc-256baa5494c4",
+              "leftValue": "={{ $json.llm_nutzen }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "154a1d98-3423-5ad5-817b-ac2c6b5ee0ad",
+      "name": "LLM nutzen?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.anfrage }}",
+        "options": {
+          "systemMessage": "Du bist der DB-Agent der Datenkrake, einer Modellfabrik in einer Schule. Beantworte Fragen zu den Messdaten kurz auf Deutsch. Nutze dafuer immer eines der Werkzeuge und erfinde keine Werte.",
+          "maxIterations": 5
+        }
+      },
+      "id": "221c28f4-208e-5c35-bbc9-bd95d2e0f248",
+      "name": "KI-Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        840,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "local-model",
+          "mode": "id"
+        },
+        "responsesApiEnabled": false,
+        "options": {
+          "temperature": 0.2,
+          "timeout": 30000,
+          "maxRetries": 1
+        }
+      },
+      "id": "83c372ea-5b2e-564c-9667-a6205456fe49",
+      "name": "LM Studio",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        760,
+        220
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "dkLmStudio000000",
+          "name": "LM Studio (lokales LLM)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Liefert die aktuell offenen (noch nicht erledigten) Akustik-Anomalien.",
+        "operation": "executeQuery",
+        "query": "SELECT id, bezug_id, peak_db, referenz_mittel, erkannt_am FROM audio_anomalien WHERE erledigt = FALSE ORDER BY erkannt_am",
+        "options": {}
+      },
+      "id": "49e4895a-57d5-578d-88fa-0275c7da85c1",
+      "name": "Werkzeug offene_anomalien",
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "position": [
+        900,
+        220
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "dkMariaDbLesen00",
+          "name": "MariaDB lesen (mcp_read)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Liefert Anzahl und Durchschnitts-dB je Label (gut/schlecht) aus der Audio-Telemetrie.",
+        "operation": "executeQuery",
+        "query": "SELECT label, COUNT(*) AS anzahl, ROUND(AVG(peak_db), 2) AS avg_peak_db FROM audio_spectrum GROUP BY label",
+        "options": {}
+      },
+      "id": "c2cafc9b-6cab-5360-8def-d215e5f5e97c",
+      "name": "Werkzeug statistik",
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "position": [
+        1080,
+        220
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "dkMariaDbLesen00",
+          "name": "MariaDB lesen (mcp_read)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Liefert je Station der Modellanlage die zuletzt gemeldeten Werte der letzten 10 Minuten.",
+        "operation": "executeQuery",
+        "query": "SELECT p.station, p.tag, COALESCE(p.wert_num, p.wert_bool, p.wert_text) AS wert, p.ts FROM plc_telemetry p JOIN (SELECT station, tag, MAX(id) AS id FROM plc_telemetry WHERE ts > NOW() - INTERVAL 10 MINUTE GROUP BY station, tag) neu ON neu.id = p.id ORDER BY p.station, p.tag LIMIT 200",
+        "options": {}
+      },
+      "id": "79a92463-f3da-5c8b-b505-f860a7ab2095",
+      "name": "Werkzeug stationsstatus",
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "position": [
+        1260,
+        220
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "dkMariaDbLesen00",
+          "name": "MariaDB lesen (mcp_read)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0e30e653-4048-4440-88e1-c0d81e269a54",
+              "name": "antwort",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "e6bdcd9d-dfc1-40e7-a404-50b1b7caac84",
+              "name": "weg",
+              "value": "llm",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "02ccf7d3-ee4f-5b41-bf4b-0e9ffb70a38f",
+      "name": "KI-Antwort übernehmen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = ($('Einstellungen').item.json.anfrage || '').toLowerCase();\nlet werkzeug = 'unbekannt';\nif (text.includes('anomalie') || text.includes('wartung')) werkzeug = 'offene_anomalien';\nelse if (text.includes('stats') || text.includes('statistik')) werkzeug = 'statistik';\nelse if (text.includes('station') || text.includes('anlage')) werkzeug = 'stationsstatus';\nreturn [{ json: { werkzeug } }];\n"
+      },
+      "id": "d3c93b30-7f2c-594c-ae8d-4134d49a12fc",
+      "name": "Werkzeug per Stichwort wählen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        840,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b379e5dc-c618-4c11-bc12-957fa8dca91e",
+                    "leftValue": "={{ $json.werkzeug }}",
+                    "rightValue": "offene_anomalien",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "offene_anomalien"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fc864453-abcb-46d2-9e1b-f1c34bf357b8",
+                    "leftValue": "={{ $json.werkzeug }}",
+                    "rightValue": "statistik",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "statistik"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0e4e54fe-2607-4057-a2c5-3488d8af1479",
+                    "leftValue": "={{ $json.werkzeug }}",
+                    "rightValue": "stationsstatus",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "stationsstatus"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "69cf5feb-5aa3-4d8c-bc9c-9d0916f373d3",
+                    "leftValue": "={{ $json.werkzeug }}",
+                    "rightValue": "unbekannt",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "unbekannt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "379618c9-0e89-5a13-8fdc-ef7c73775ee6",
+      "name": "Welches Werkzeug?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1100,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, bezug_id, peak_db, referenz_mittel, erkannt_am FROM audio_anomalien WHERE erledigt = FALSE ORDER BY erkannt_am",
+        "options": {}
+      },
+      "id": "f186c322-0400-5985-bd4d-384f70ed1378",
+      "name": "offene_anomalien",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        1360,
+        480
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "dkMariaDbLesen00",
+          "name": "MariaDB lesen (mcp_read)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT label, COUNT(*) AS anzahl, ROUND(AVG(peak_db), 2) AS avg_peak_db FROM audio_spectrum GROUP BY label",
+        "options": {}
+      },
+      "id": "0e781dd3-3443-58c9-9763-a8583964932d",
+      "name": "statistik",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        1360,
+        640
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "dkMariaDbLesen00",
+          "name": "MariaDB lesen (mcp_read)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT p.station, p.tag, COALESCE(p.wert_num, p.wert_bool, p.wert_text) AS wert, p.ts FROM plc_telemetry p JOIN (SELECT station, tag, MAX(id) AS id FROM plc_telemetry WHERE ts > NOW() - INTERVAL 10 MINUTE GROUP BY station, tag) neu ON neu.id = p.id ORDER BY p.station, p.tag LIMIT 200",
+        "options": {}
+      },
+      "id": "f0e64af2-9ca6-59d0-a5b2-d34f4b6c444c",
+      "name": "stationsstatus",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        1360,
+        800
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "dkMariaDbLesen00",
+          "name": "MariaDB lesen (mcp_read)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const zeilen = $input.all().map(i => i.json).filter(z => z.id !== undefined);\nconst antwort = zeilen.length\n  ? zeilen.map(a => `#${a.id}: ${a.peak_db} dB vs. Referenz ${a.referenz_mittel} dB (Messung #${a.bezug_id})`).join('\\n')\n  : 'Keine offenen Anomalien.';\nreturn [{ json: { antwort, weg: 'stichwort' } }];\n"
+      },
+      "id": "a2a2b204-37af-5fbb-8216-f51941d7d47b",
+      "name": "Anomalien als Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1620,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const zeilen = $input.all().map(i => i.json).filter(z => z.label !== undefined);\nconst antwort = zeilen.length\n  ? zeilen.map(z => `${z.label}: ${z.anzahl} Messungen, im Mittel ${z.avg_peak_db} dB`).join('\\n')\n  : 'Noch keine Messungen in audio_spectrum.';\nreturn [{ json: { antwort, weg: 'stichwort' } }];\n"
+      },
+      "id": "9792eeda-9411-5c2c-8414-d6ef9d5119fb",
+      "name": "Statistik als Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1620,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const zeilen = $input.all().map(i => i.json).filter(z => z.station !== undefined);\nif (!zeilen.length) return [{ json: { antwort: 'Keine Stationsdaten der letzten 10 Minuten. Läuft Node-RED (echte Anlage oder Demo-Server)?', weg: 'stichwort' } }];\nconst proStation = {};\nfor (const z of zeilen) (proStation[z.station] ??= []).push(`${z.tag}=${z.wert}`);\nconst antwort = Object.entries(proStation).map(([s, w]) => `${s}: ${w.slice(0, 6).join(', ')}`).join('\\n');\nreturn [{ json: { antwort, weg: 'stichwort' } }];\n"
+      },
+      "id": "2b78f51d-414f-5263-9d32-2c1fa588eebe",
+      "name": "Stationen als Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1620,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "75250aa8-c4f2-40bc-9628-37e8ccc7a0ff",
+              "name": "antwort",
+              "value": "Ich kenne: 'anomalie'/'wartung' (offene Fälle), 'statistik' (Messungen je Label), 'station' (letzte Werte der Anlage).",
+              "type": "string"
+            },
+            {
+              "id": "ad2720ca-1d4f-4006-8c04-7cfacdd17bc9",
+              "name": "weg",
+              "value": "stichwort",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "d82d90a2-c28b-5d13-909f-595c8726b60e",
+      "name": "Hilfetext",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1360,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1142fe9c-025c-4232-97e4-9ba23d2ccc55",
+              "name": "antwort",
+              "value": "={{ $json.antwort }}",
+              "type": "string"
+            },
+            {
+              "id": "d95a8bb5-cab0-47ea-9b5b-235a3c2654a0",
+              "name": "output",
+              "value": "={{ $json.antwort }}",
+              "type": "string"
+            },
+            {
+              "id": "e58f91c7-9eb6-44b6-a07b-82872128923f",
+              "name": "weg",
+              "value": "={{ $json.weg }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "825e152b-f3ae-513c-a6a6-f6c02ec5dbef",
+      "name": "Antwort zusammenstellen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "61fbd9d4-bc58-5bcf-88e3-2d56cf29b21d",
+      "name": "Antwort senden",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2140,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "GET agent-card": {
+      "main": [
+        [
+          {
+            "node": "Agent-Card senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LM Studio": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "KI-Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Werkzeug offene_anomalien": {
+      "ai_tool": [
+        [
+          {
+            "node": "KI-Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Werkzeug statistik": {
+      "ai_tool": [
+        [
+          {
+            "node": "KI-Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Werkzeug stationsstatus": {
+      "ai_tool": [
+        [
+          {
+            "node": "KI-Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Antwort zusammenstellen": {
+      "main": [
+        [
+          {
+            "node": "Antwort senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat mit dem DB-Agent": {
+      "main": [
+        [
+          {
+            "node": "Einstellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST db-agent": {
+      "main": [
+        [
+          {
+            "node": "Einstellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einstellungen": {
+      "main": [
+        [
+          {
+            "node": "LLM nutzen?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM nutzen?": {
+      "main": [
+        [
+          {
+            "node": "KI-Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Werkzeug per Stichwort wählen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KI-Agent": {
+      "main": [
+        [
+          {
+            "node": "KI-Antwort übernehmen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Werkzeug per Stichwort wählen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KI-Antwort übernehmen": {
+      "main": [
+        [
+          {
+            "node": "Antwort zusammenstellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Werkzeug per Stichwort wählen": {
+      "main": [
+        [
+          {
+            "node": "Welches Werkzeug?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Welches Werkzeug?": {
+      "main": [
+        [
+          {
+            "node": "offene_anomalien",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "statistik",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "stationsstatus",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hilfetext",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "offene_anomalien": {
+      "main": [
+        [
+          {
+            "node": "Anomalien als Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anomalien als Text": {
+      "main": [
+        [
+          {
+            "node": "Antwort zusammenstellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "statistik": {
+      "main": [
+        [
+          {
+            "node": "Statistik als Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Statistik als Text": {
+      "main": [
+        [
+          {
+            "node": "Antwort zusammenstellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "stationsstatus": {
+      "main": [
+        [
+          {
+            "node": "Stationen als Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stationen als Text": {
+      "main": [
+        [
+          {
+            "node": "Antwort zusammenstellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hilfetext": {
+      "main": [
+        [
+          {
+            "node": "Antwort zusammenstellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  },
+  "pinData": {},
+  "meta": {
+    "datenkrake": true,
+    "beschreibung": "Beantwortet Fragen zu Anomalien, Statistik und Stationen aus der MariaDB."
+  },
+  "tags": []
+}

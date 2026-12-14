@@ -5,7 +5,7 @@
 #       Sicherungen auf dem Stick auflisten
 #   sudo ./Raspberry/backup/wiederherstellen.sh <sicherung> [teil ...]
 #       zurückspielen, z. B. 2026-10-24_1700, ohne Teil-Angabe alles.
-#       Teile: mariadb influxdb forgejo grafana nodered verlauf
+#       Teile: mariadb influxdb forgejo grafana n8n nodered verlauf
 #
 # Ordner (Forgejo, Grafana, Node-RED, Flow-Verlauf) werden vorher nicht
 # gelöscht, sondern in <ordner>.vor-wiederherstellung-<zeit> umbenannt.
@@ -25,7 +25,7 @@ DB_ROOT_PASSWORT="${DATENKRAKE_DB_ROOT_PASSWORT:-changeMeRoot}"
 INFLUX_TOKEN="${DATENKRAKE_INFLUX_TOKEN:-changeMeHistorianToken}"
 BENUTZER="$(stat -c %U "${RASPBERRY_DIR}")"
 BENUTZER_HOME="$(getent passwd "${BENUTZER}" | cut -d: -f6)"
-ALLE_TEILE=(mariadb influxdb forgejo grafana nodered verlauf)
+ALLE_TEILE=(mariadb influxdb forgejo grafana n8n nodered verlauf)
 ZEIT="$(date +%Y%m%d-%H%M%S)"
 
 log() {
@@ -120,7 +120,7 @@ fuer_teil() {
       compose restart historian historian_bridge >/dev/null
       return "${ok}"
       ;;
-    forgejo|grafana|nodered)
+    forgejo|grafana|n8n|nodered)
       f="$(datei "${t}-data.tar.gz")" || return 1
       compose stop "${t}" >/dev/null 2>&1 || true
       ordner_ersetzen "${RASPBERRY_DIR}/${t}" data "${f}" || ok=1

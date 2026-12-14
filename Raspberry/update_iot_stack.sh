@@ -51,9 +51,11 @@ compose() {
 prepare_directories() {
   mkdir -p "${SCRIPT_DIR}/grafana/data"
   mkdir -p "${SCRIPT_DIR}/forgejo/data"
+  mkdir -p "${SCRIPT_DIR}/n8n/data"
   chown -R "${TARGET_USER}:${TARGET_USER}" "${SCRIPT_DIR}/grafana"
   chown -R "${TARGET_USER}:${TARGET_USER}" "${SCRIPT_DIR}/forgejo"
   chown -R 472:472 "${SCRIPT_DIR}/grafana/data"
+  chown -R 1000:1000 "${SCRIPT_DIR}/n8n/data"
 }
 
 repair_database_permissions() {
@@ -135,7 +137,7 @@ sync_nodered() {
 
 log "Pulling/rebuilding images and recreating services"
 prepare_directories
-compose pull historian grafana forgejo
+compose pull historian grafana forgejo n8n
 compose build --pull
 compose up -d
 repair_database_permissions

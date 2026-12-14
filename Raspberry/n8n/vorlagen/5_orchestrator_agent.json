@@ -1,0 +1,971 @@
+{
+  "name": "5 Orchestrator-Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# 5 Orchestrator-Agent\nAlle 20 Sekunden: offene Anomalien lesen und **jede einzeln** abarbeiten (Schleife):\n1. Wartungsgerät **reservieren** (LAP) 2. `schmierzyklus` **anfragen** 3. **Sicherheitsfreigabe** 4. Gerät **freigeben** 5. Fall **abschließen** 6. **Report-Agent** benachrichtigen (A2A).\n\nWer die Freigabe erteilt, steht im Knoten *Einstellungen*: `automatisch` (wie im Python-Original) oder `mensch`. Dann wartet der Ablauf auf ein **Formular**, dessen Link der Report-Agent meldet.\n\nVoraussetzung: Workflows **2** und **3** sind veröffentlicht (*Published*). Zum Starten diesen Workflow mit *Publish* veröffentlichen, zum Anhalten *Unpublish*.",
+        "height": 330,
+        "width": 1100,
+        "color": 5
+      },
+      "id": "b43540ba-be8c-5114-a0a7-c139c4280059",
+      "name": "Erklärung",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### LAP: mit dem Wartungsgerät sprechen",
+        "height": 520,
+        "width": 1080,
+        "color": 1
+      },
+      "id": "6658c3c0-3d09-529d-8f7d-2ffbbb0d8186",
+      "name": "LAP-Bereich",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        760,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Sicherheitsfreigabe (Safety-Fence)\nEin Sprachmodell darf das **nie** entscheiden. Im Modus `mensch` hält der Ablauf an, bis die Aufsicht das Formular ausfüllt (max. 10 Minuten).",
+        "height": 520,
+        "width": 1180,
+        "color": 3
+      },
+      "id": "e9f67ebd-6681-5cbc-b344-0bfe5cdef5ee",
+      "name": "Freigabe-Bereich",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1880,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Abschließen und melden",
+        "height": 520,
+        "width": 1060,
+        "color": 4
+      },
+      "id": "8dc40f3e-9857-5277-8cf9-d84d23bd99b2",
+      "name": "Abschluss",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3100,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 20
+            }
+          ]
+        }
+      },
+      "id": "1c3f2096-0847-5bba-8d2b-fb5a4efa15d8",
+      "name": "Alle 20 Sekunden",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b8d331c6-587e-40ac-9edd-a03e06cf2a38",
+              "name": "basis_url",
+              "value": "http://localhost:5678/webhook/dk",
+              "type": "string"
+            },
+            {
+              "id": "50bbe48d-3e69-419b-9fab-b04d300866da",
+              "name": "freigabe",
+              "value": "automatisch",
+              "type": "string"
+            },
+            {
+              "id": "89d84e89-bf3e-4d4d-95e0-61b2eca0f608",
+              "name": "requester",
+              "value": "orchestrator-dk",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "cf060be7-1133-5cf9-ba9e-c4f65de5b00b",
+      "name": "Einstellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, bezug_id, peak_db, referenz_mittel, erkannt_am FROM audio_anomalien WHERE erledigt = FALSE ORDER BY erkannt_am",
+        "options": {}
+      },
+      "id": "a23772b2-41e8-5fb3-b4c7-8103cfb49c3f",
+      "name": "Offene Anomalien lesen",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        520,
+        80
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "dkMariaDbLesen00",
+          "name": "MariaDB lesen (mcp_read)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "21559151-48ae-5a5e-8e48-91648561fb13",
+      "name": "Jede Anomalie einzeln",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        740,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Einstellungen').item.json.basis_url }}/wartung/reserve",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"requester\": \"{{ $('Einstellungen').item.json.requester }}\", \"duration_seconds\": {{ $('Einstellungen').item.json.freigabe === 'mensch' ? 900 : 120 }} }",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "a2e04e49-a592-5431-973c-2bb5b7a03406",
+      "name": "LAP: reservieren",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ce13d0d8-f22b-4a35-8e57-08f0258f9c44",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "cc3efce9-cc83-564a-8139-5ffd8390bb2b",
+      "name": "Reserviert?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Einstellungen').item.json.basis_url }}/wartung/request-action",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"requester\": \"{{ $('Einstellungen').item.json.requester }}\", \"action\": \"schmierzyklus\", \"params\": { \"anomalie_id\": {{ $('Jede Anomalie einzeln').item.json.id }} } }",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "eff88a22-966a-5b73-866f-cd16dd7a718b",
+      "name": "LAP: schmierzyklus anfragen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        -80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "cb96c8ec-c1ec-5eca-8ce5-7ec02b212e41",
+      "name": "Gerät belegt, später nochmal",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "93e39df7-06fd-4a41-a075-34f70054faaa",
+                    "leftValue": "={{ $json.body.status }}",
+                    "rightValue": "bestaetigung_erforderlich",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "bestaetigung_erforderlich"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cbe563f1-b7be-4beb-889e-e7e076c82c8a",
+                    "leftValue": "={{ $json.body.status }}",
+                    "rightValue": "abgeschlossen",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "abgeschlossen"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3b0e1625-c01f-5e62-b907-85fef35f6a67",
+      "name": "Freigabe nötig?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1920,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fd84b564-f087-44df-b2ba-b6f90a7432b8",
+                    "leftValue": "={{ $('Einstellungen').item.json.freigabe }}",
+                    "rightValue": "automatisch",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "automatisch"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "896085c5-c1a5-467a-9c44-eb95aec28268",
+                    "leftValue": "={{ $('Einstellungen').item.json.freigabe }}",
+                    "rightValue": "mensch",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "mensch"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "23b82d8a-cb40-56f5-b259-aa6f2c3f614a",
+      "name": "Wer gibt frei?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2180,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Einstellungen').item.json.basis_url }}/report",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { text: 'Freigabe nötig: Schmierzyklus für Anomalie #' + $('Jede Anomalie einzeln').item.json.id + '. Bitte entscheiden: ' + $execution.resumeFormUrl } }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "ad9de980-7433-5be6-8544-618b4a8ec2fd",
+      "name": "Aufsicht benachrichtigen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2440,
+        80
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resume": "form",
+        "formTitle": "Sicherheitsfreigabe Schmierzyklus",
+        "formDescription": "=Anomalie #{{ $('Jede Anomalie einzeln').item.json.id }}: {{ $('Jede Anomalie einzeln').item.json.peak_db }} dB statt etwa {{ $('Jede Anomalie einzeln').item.json.referenz_mittel }} dB. Darf das Wartungsgerät jetzt schmieren? Nur freigeben, wenn die Station im Leerlauf ist.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Entscheidung",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "freigeben"
+                  },
+                  {
+                    "option": "ablehnen"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 10,
+        "resumeUnit": "minutes",
+        "options": {}
+      },
+      "id": "4057e8db-50ee-56bf-8cc8-589bd0b1c2df",
+      "name": "Auf Freigabe warten (Formular)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2700,
+        80
+      ],
+      "webhookId": "0a06dda4-7874-5455-acd6-476d6a9c8a0a"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ff672bd8-3b8c-4813-8b39-591135848649",
+              "leftValue": "={{ $json.Entscheidung }}",
+              "rightValue": "freigeben",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ac13604c-b3e5-5cb7-86ee-8820d060965b",
+      "name": "Freigegeben?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2960,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Einstellungen').item.json.basis_url }}/wartung/confirm-action",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"requester\": \"{{ $('Einstellungen').item.json.requester }}\", \"token\": \"{{ $('LAP: schmierzyklus anfragen').item.json.body.token }}\" }",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "edb4c922-1f17-5c4c-b506-4dc772a42e05",
+      "name": "LAP: bestätigen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2960,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d5d96a50-4f97-43fb-bf03-b57e3c8ff01e",
+              "name": "ergebnis",
+              "value": "={{ $json.body.ergebnis ? $json.body.ergebnis.quantity + ' ' + $json.body.ergebnis.value + ' ' + $json.body.ergebnis.unit + ' (± ' + $json.body.ergebnis.uncertainty + ')' : JSON.stringify($json.body) }}",
+              "type": "string"
+            },
+            {
+              "id": "8f6a42bc-c7c4-4ab1-9597-b13c551dcec3",
+              "name": "ausgefuehrt",
+              "value": "={{ $json.body.status === 'abgeschlossen' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "2bc43e20-bbef-5a74-a421-55f07aa3353c",
+      "name": "Ergebnis festhalten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3220,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "36fde1d5-0bb3-407c-b8d8-11706af5fa3f",
+              "name": "ergebnis",
+              "value": "nicht ausgeführt: Aufsicht hat abgelehnt oder nicht reagiert",
+              "type": "string"
+            },
+            {
+              "id": "e16fe307-0e6d-4286-8226-7e69a98b9041",
+              "name": "ausgefuehrt",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "65632f7d-b791-5757-9520-ba45e2a1974b",
+      "name": "Ablehnung festhalten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3220,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Einstellungen').item.json.basis_url }}/wartung/release",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"requester\": \"{{ $('Einstellungen').item.json.requester }}\" }",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "d797ee21-950a-5171-a6b0-dec6ced3883c",
+      "name": "LAP: freigeben",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3480,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE audio_anomalien SET erledigt = TRUE WHERE id = $1",
+        "options": {
+          "queryReplacement": "={{ [$('Jede Anomalie einzeln').item.json.id] }}"
+        }
+      },
+      "id": "8a69e50a-307e-57d8-b8ef-7b5ba7c1b613",
+      "name": "Anomalie abschließen",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        3740,
+        0
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "dkMariaDbSchreib",
+          "name": "MariaDB schreiben (anomalie_writer)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Einstellungen').item.json.basis_url }}/report",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { text: 'Vorausschauende Wartung ' + ($('Ergebnis festhalten').isExecuted && $('Ergebnis festhalten').item.json.ausgefuehrt ? 'ausgelöst' : 'abgebrochen') + ' (Anomalie #' + $('Jede Anomalie einzeln').item.json.id + ', ' + $('Jede Anomalie einzeln').item.json.peak_db + ' dB vs. Referenz ' + $('Jede Anomalie einzeln').item.json.referenz_mittel + ' dB). Ergebnis: ' + ($('Ergebnis festhalten').isExecuted ? $('Ergebnis festhalten').item.json.ergebnis : $('Ablehnung festhalten').item.json.ergebnis) } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "c61052c9-2073-5177-a9c9-17d23256385e",
+      "name": "Report-Agent benachrichtigen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4000,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "### Statusabfrage (A2A-Skill `wartungsstatus_melden`)\nGET .../orchestrator/status",
+        "height": 240,
+        "width": 820,
+        "color": 7
+      },
+      "id": "04d2e018-cdc1-50f0-953c-2a501512a93f",
+      "name": "Status",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "dk/orchestrator/status",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "df931ce0-684c-5f7b-b3bc-164b5f77bf9b",
+      "name": "GET status",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        480
+      ],
+      "webhookId": "383c5995-1fb2-5c50-9a44-28a8c0bb51c2"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COUNT(*) AS anzahl FROM audio_anomalien WHERE erledigt = FALSE",
+        "options": {}
+      },
+      "id": "53ae63d3-4ae1-59d5-b3c6-dd57324bbfd3",
+      "name": "Offene zählen",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        260,
+        480
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "dkMariaDbLesen00",
+          "name": "MariaDB lesen (mcp_read)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { antwort: $json.anzahl + ' offene Anomalie(n) in Bearbeitung.' } }}",
+        "options": {}
+      },
+      "id": "1723ac27-6098-5fee-9e52-de70025db58c",
+      "name": "Status senden",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        520,
+        480
+      ]
+    }
+  ],
+  "connections": {
+    "Alle 20 Sekunden": {
+      "main": [
+        [
+          {
+            "node": "Einstellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einstellungen": {
+      "main": [
+        [
+          {
+            "node": "Offene Anomalien lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Offene Anomalien lesen": {
+      "main": [
+        [
+          {
+            "node": "Jede Anomalie einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jede Anomalie einzeln": {
+      "main": [
+        [],
+        [
+          {
+            "node": "LAP: reservieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LAP: reservieren": {
+      "main": [
+        [
+          {
+            "node": "Reserviert?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reserviert?": {
+      "main": [
+        [
+          {
+            "node": "LAP: schmierzyklus anfragen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gerät belegt, später nochmal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerät belegt, später nochmal": {
+      "main": [
+        [
+          {
+            "node": "Jede Anomalie einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LAP: schmierzyklus anfragen": {
+      "main": [
+        [
+          {
+            "node": "Freigabe nötig?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Freigabe nötig?": {
+      "main": [
+        [
+          {
+            "node": "Wer gibt frei?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ergebnis festhalten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wer gibt frei?": {
+      "main": [
+        [
+          {
+            "node": "LAP: bestätigen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Aufsicht benachrichtigen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufsicht benachrichtigen": {
+      "main": [
+        [
+          {
+            "node": "Auf Freigabe warten (Formular)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auf Freigabe warten (Formular)": {
+      "main": [
+        [
+          {
+            "node": "Freigegeben?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Freigegeben?": {
+      "main": [
+        [
+          {
+            "node": "LAP: bestätigen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ablehnung festhalten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LAP: bestätigen": {
+      "main": [
+        [
+          {
+            "node": "Ergebnis festhalten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ergebnis festhalten": {
+      "main": [
+        [
+          {
+            "node": "LAP: freigeben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ablehnung festhalten": {
+      "main": [
+        [
+          {
+            "node": "LAP: freigeben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LAP: freigeben": {
+      "main": [
+        [
+          {
+            "node": "Anomalie abschließen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anomalie abschließen": {
+      "main": [
+        [
+          {
+            "node": "Report-Agent benachrichtigen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report-Agent benachrichtigen": {
+      "main": [
+        [
+          {
+            "node": "Jede Anomalie einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET status": {
+      "main": [
+        [
+          {
+            "node": "Offene zählen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Offene zählen": {
+      "main": [
+        [
+          {
+            "node": "Status senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  },
+  "pinData": {},
+  "meta": {
+    "datenkrake": true,
+    "beschreibung": "Arbeitet offene Anomalien ab: Wartungsgerät reservieren, Freigabe, Bericht."
+  },
+  "tags": []
+}

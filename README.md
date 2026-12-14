@@ -194,7 +194,17 @@ Entscheidungen oder Passwörter der Lehrkraft gefragt sind:
    (Meilenstein) anlegen, siehe [`Raspberry/forgejo/README.md`](Raspberry/forgejo/README.md).
    Die Startpasswörter stehen in `konten-<datum>.csv`: ausdrucken bzw.
    verteilen, dann löschen.
-5. **Datensicherung vorbereiten:** USB-Stick als exFAT mit der Bezeichnung
+5. **n8n einrichten:** Lehrkraft-Konto und die Agenten als sichtbare
+   Workflows anlegen (für die Vorführung am Beamer):
+
+   ```bash
+   cd Raspberry/n8n
+   LLM_BASE_URL=http://<ip-des-lehrerrechners>:1234/v1 ./n8n_einrichten.py lehrkraft
+   ```
+
+   Danach unter `http://datenkrake.local:5678` anmelden, siehe
+   [`Raspberry/n8n/README.md`](Raspberry/n8n/README.md).
+6. **Datensicherung vorbereiten:** USB-Stick als exFAT mit der Bezeichnung
    `DATENKRAKE` formatieren, einstecken und die erste Sicherung von Hand
    anstoßen:
 
@@ -289,10 +299,11 @@ Kommunikationsprotokolle und Richtungen) siehe
 
 ```text
 Raspberry/             IoT-Grundstack (Docker Compose): MQTT, MariaDB, Subscriber,
-                       Web-Dashboard, Historian, Grafana, Node-RED, OPC-UA-Demo-Server, Forgejo
+                       Web-Dashboard, Historian, Grafana, Node-RED, OPC-UA-Demo-Server, Forgejo, n8n
 Raspberry/web/         interaktiver Leitstand, digitaler Zwilling sowie Audio- und PLC-Datenübersichten
 Raspberry/nodered/     OPC-UA → MQTT, produktiver Flow und Stations-Tabs; verlauf/ = Deploy-Verlauf
 Raspberry/forgejo/     Einrichtung von Forgejo (Konten, Projekt-Repo, Labels, Issue-Vorlagen)
+Raspberry/n8n/         die Agenten als n8n-Workflows zum Vorführen, Einrichtungsskript
 Raspberry/backup/      Datensicherung auf USB-Stick und Wiederherstellung
 ArduinoUnoQ/           Audio-Erfassung, FFT, Web-UI, ML-Training/Inferenz auf dem Arduino UNO Q
 UAExpertExport/        OPC-UA-Exporte und Dokumentation der 10 Stationen; stationen/ = Node-Auswahl pro Station
@@ -307,6 +318,7 @@ DataLake/              eigenständiger Data-Lake-Stack (MinIO, Nessie, Spark/Jup
 - [`Handreichung/`](Handreichung/README.md) — für Lehrkräfte: pro Kapitel Lernziele, Ablauf, Musterlösungen, Bewertung
 - [`Raspberry/README.md`](Raspberry/README.md) — Installation, Update, Container und Ports des IoT-Stacks
 - [`Raspberry/forgejo/README.md`](Raspberry/forgejo/README.md) — Agiles Arbeiten: Forgejo, Scrum light, Kanban, Startbacklog
+- [`Raspberry/n8n/README.md`](Raspberry/n8n/README.md) — die Agenten als n8n-Workflows: einrichten und vorführen
 - [`Raspberry/backup/README.md`](Raspberry/backup/README.md) — Datensicherung auf USB-Stick und Wiederherstellung
 - [`Raspberry/nodered/README.md`](Raspberry/nodered/README.md) — OPC-UA → Node-RED → MQTT, Stations-Tabs, Flow-Verlauf
 - [`Raspberry/opcua_demo_server/README.md`](Raspberry/opcua_demo_server/README.md) — Testen ohne echte SPS

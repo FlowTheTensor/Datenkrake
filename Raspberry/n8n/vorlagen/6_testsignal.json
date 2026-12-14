@@ -1,0 +1,141 @@
+{
+  "name": "6 Testsignal: Akustik-Messungen senden",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# 6 Testsignal\nOhne Arduino kommen keine Schallmessungen an. Dieser Workflow schickt **wie das Mikrofon** Messungen an den MQTT-Broker (`audio/spectrum`). Der Subscriber speichert sie in MariaDB, danach greift die Agentenkette.\n\n**So geht's:** Im Knoten *Einstellungen* `art` auf `normal` lassen und 2-mal ausführen (je 10 ruhige Messungen), dann `art` auf `ausreisser` stellen und einmal ausführen. Nach höchstens 15 s meldet der Poller eine Anomalie.\n\nDie Messungen tragen das Label `test`, damit man sie von echten unterscheiden kann.",
+        "height": 360,
+        "width": 900,
+        "color": 5
+      },
+      "id": "02759dd4-22ba-5d25-a28e-d098625484f8",
+      "name": "Erklärung",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -440
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "fb3b58bc-ef62-5c57-8dd1-4ac508d40bc7",
+      "name": "Ausführen-Knopf",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3e67416d-3a60-4c02-b2f9-75be18021f50",
+              "name": "art",
+              "value": "normal",
+              "type": "string"
+            },
+            {
+              "id": "56585aba-271f-4ff2-a947-1e9d0471aea8",
+              "name": "anzahl",
+              "value": 10,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "caf72cc5-db17-5641-afdf-1be4dd34a008",
+      "name": "Einstellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const { art, anzahl } = $json;\nconst n = art === 'ausreisser' ? 1 : Number(anzahl || 10);\nconst raus = [];\nfor (let i = 0; i < n; i++) {\n  const peak_db = art === 'ausreisser'\n    ? 85 + Math.random() * 5            // deutlich lauter als sonst\n    : 60 + (Math.random() - 0.5) * 2;   // ruhiger Normalbetrieb um 60 dB\n  raus.push({ json: {\n    label: 'test',\n    peak_freq: Math.round(400 + Math.random() * 50),\n    peak_db: Math.round(peak_db * 100) / 100,\n    spectrum: [],\n    sample_rate: 16000,\n  } });\n}\nreturn raus;\n"
+      },
+      "id": "03c993f0-e7d1-5fe0-b565-e3f5550b1be8",
+      "name": "Messungen erzeugen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "topic": "audio/spectrum",
+        "sendInputData": true,
+        "options": {}
+      },
+      "id": "f50cf23e-e86f-5d73-802c-68b5c17bb662",
+      "name": "An MQTT senden (audio/spectrum)",
+      "type": "n8n-nodes-base.mqtt",
+      "typeVersion": 1,
+      "position": [
+        780,
+        60
+      ],
+      "credentials": {
+        "mqtt": {
+          "id": "dkMqttBroker0000",
+          "name": "MQTT-Broker Datenkrake"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Ausführen-Knopf": {
+      "main": [
+        [
+          {
+            "node": "Einstellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einstellungen": {
+      "main": [
+        [
+          {
+            "node": "Messungen erzeugen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Messungen erzeugen": {
+      "main": [
+        [
+          {
+            "node": "An MQTT senden (audio/spectrum)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  },
+  "pinData": {},
+  "meta": {
+    "datenkrake": true,
+    "beschreibung": "Schickt simulierte Mikrofon-Messungen per MQTT, damit die Kette ohne Arduino läuft."
+  },
+  "tags": []
+}

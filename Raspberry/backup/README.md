@@ -16,6 +16,7 @@ nichts verloren geht, wenn die SD-Karte oder der ganze Pi ausfällt:
 | `influxdb.tar.gz` | Historian-Zeitreihen | `influx backup` im laufenden Betrieb |
 | `forgejo-data.tar.gz` | Issues, Kanban-Board, Konten, Deploy-Verlauf | Ordner `forgejo/data`, Forgejo wird dafür einige Sekunden angehalten |
 | `grafana-data.tar.gz` | Dashboards und Einstellungen | Ordner `grafana/data`, Grafana wird dafür einige Sekunden angehalten |
+| `n8n-data.tar.gz` | n8n-Workflows, Zugänge, Lehrkraft-Konto | Ordner `n8n/data`, n8n wird dafür einige Sekunden angehalten |
 | `nodered-data.tar.gz` | aktive Flows inkl. Stations-Tabs, Node-Auswahl | Ordner `nodered/data` |
 | `verlauf-und-zugang.tar.gz` | `~/nodered-verlauf` (Flow-Verlauf) und `~/.config/datenkrake` (Forgejo-Token der Skripte) | Ordner im Home-Verzeichnis |
 | `info.txt`, `pruefsummen.sha256` | Zeitpunkt, Vollständigkeit, Repo-Stand und -Pfad, Prüfsummen | |
@@ -89,7 +90,7 @@ sudo ./Raspberry/backup/wiederherstellen.sh 2026-10-24_1700       # alles zurüc
 sudo ./Raspberry/backup/wiederherstellen.sh 2026-10-24_1700 forgejo nodered   # nur einzelne Teile
 ```
 
-Teile: `mariadb`, `influxdb`, `forgejo`, `grafana`, `nodered`, `verlauf`.
+Teile: `mariadb`, `influxdb`, `forgejo`, `grafana`, `n8n`, `nodered`, `verlauf`.
 
 ### Fall 1: Der Pi läuft, aber etwas ist kaputt
 

@@ -29,5 +29,8 @@ Raspberry/forgejo/data/
 Raspberry/forgejo/konten-*.csv
 Raspberry/forgejo/schueler-*.txt
 
+# n8n-Laufzeitdaten (SQLite, Schlüssel) nur auf dem Raspberry
+Raspberry/n8n/data/
+
 # Bei der Wiederherstellung beiseitegelegte Ordner (siehe Raspberry/backup/README.md)
 *.vor-wiederherstellung-*/

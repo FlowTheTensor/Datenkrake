@@ -1,0 +1,373 @@
+{
+  "name": "3 Report-Agent (A2A)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# 3 Report-Agent (A2A)\nBekommt ein Ereignis als Text (vom Orchestrator) und macht daraus eine Produktionsmeldung.\n\n- **Sprachmodell an** (`llm_nutzen` im Knoten *Einstellungen*): das LLM formuliert.\n- **Aus oder LLM nicht erreichbar**: feste Vorlage mit Zeitstempel.\n\nGleiche Logik wie `Agentensystem/report_agent/graph.py`. Die Meldungen landen in der Ausführungsliste.",
+        "height": 280,
+        "width": 900,
+        "color": 5
+      },
+      "id": "45b6780c-b5c8-5a55-aaae-606c602a14fa",
+      "name": "Erklärung",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Rückfallebene\nSchlägt das LLM fehl, geht es am roten Ausgang weiter zur Vorlage.",
+        "height": 280,
+        "width": 560,
+        "color": 3
+      },
+      "id": "23fd0f76-e8e9-56c6-8ad2-19c037dfb3f0",
+      "name": "Rückfall",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        780,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "dk/report/agent-card",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "7ea48c09-e7e7-5bea-bd8a-f60bc5dbf01e",
+      "name": "GET agent-card",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        -60
+      ],
+      "webhookId": "074eca5e-4e6d-5973-8eaf-cbaee8936426"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { name: 'Report-Agent', description: 'Formuliert Produktionsmeldungen aus Ereignissen.', skills: [{ id: 'bericht_formulieren', name: 'Bericht formulieren', input: { text: 'Ereignis als Text' } }] } }}",
+        "options": {}
+      },
+      "id": "933da24e-972a-5cf0-b8f0-fe3f8f073168",
+      "name": "Agent-Card senden",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        260,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dk/report",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "ff30ca03-8b85-5bd3-9e7f-1b54fe950172",
+      "name": "POST report",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        160
+      ],
+      "webhookId": "af5e4ba7-2b2b-5662-bfd9-85d20b8d9cfe"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "33806eca-f16e-4567-96ea-418ee44569c9",
+              "name": "llm_nutzen",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "6178ff6c-e141-4930-95ed-dc347d392c7a",
+              "name": "ereignis",
+              "value": "={{ $json.body.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "f3aec7fd-5365-5e7e-a915-705398b5c84b",
+      "name": "Einstellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ffd67ab3-b940-4c4b-8264-6c57a147b60b",
+              "leftValue": "={{ $json.llm_nutzen }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8e897071-93ca-5072-b6d6-b51fa115dcac",
+      "name": "LLM nutzen?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Formuliere daraus eine kurze Produktionsmeldung. Keine Halluzinationen, nur gegebene Fakten.\n\nEreignis:\n{{ $json.ereignis }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Du formulierst kurze, professionelle Produktionsmeldungen auf Deutsch. Liefere nur den finalen Meldungstext ohne Erklaerung."
+            }
+          ]
+        }
+      },
+      "id": "e5a9159a-00bb-5dac-91af-79ece06fdb06",
+      "name": "Meldung formulieren (LLM)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        820,
+        40
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "local-model",
+          "mode": "id"
+        },
+        "responsesApiEnabled": false,
+        "options": {
+          "temperature": 0.2,
+          "timeout": 30000,
+          "maxRetries": 1
+        }
+      },
+      "id": "78239025-c6fe-5607-a452-c3a7ea9e7afb",
+      "name": "LM Studio",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        820,
+        240
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "dkLmStudio000000",
+          "name": "LM Studio (lokales LLM)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7a022f29-fdad-4e4c-8c88-4edd196bc684",
+              "name": "meldung",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "e4796148-b96c-4d27-97a5-dae498f18c57",
+              "name": "quelle",
+              "value": "llm",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "422b1ec8-53db-5da4-b0fa-9e795510c943",
+      "name": "LLM-Meldung übernehmen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1160,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const zeit = $now.setZone('Europe/Berlin').toFormat('yyyy-MM-dd HH:mm');\nreturn [{ json: {\n  meldung: `[Produktionsbericht, ${zeit}]\\n${$('Einstellungen').item.json.ereignis}`,\n  quelle: 'vorlage',\n} }];\n"
+      },
+      "id": "8b24bf18-6ad4-589f-bf4b-59213c0b56a8",
+      "name": "Vorlage ausfüllen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1160,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { meldung: $json.meldung, quelle: $json.quelle } }}",
+        "options": {}
+      },
+      "id": "92c19d75-5ab2-5732-b318-70871aec274a",
+      "name": "Meldung senden",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1460,
+        160
+      ]
+    }
+  ],
+  "connections": {
+    "GET agent-card": {
+      "main": [
+        [
+          {
+            "node": "Agent-Card senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LM Studio": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Meldung formulieren (LLM)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST report": {
+      "main": [
+        [
+          {
+            "node": "Einstellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einstellungen": {
+      "main": [
+        [
+          {
+            "node": "LLM nutzen?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM nutzen?": {
+      "main": [
+        [
+          {
+            "node": "Meldung formulieren (LLM)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Vorlage ausfüllen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meldung formulieren (LLM)": {
+      "main": [
+        [
+          {
+            "node": "LLM-Meldung übernehmen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Vorlage ausfüllen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM-Meldung übernehmen": {
+      "main": [
+        [
+          {
+            "node": "Meldung senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vorlage ausfüllen": {
+      "main": [
+        [
+          {
+            "node": "Meldung senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  },
+  "pinData": {},
+  "meta": {
+    "datenkrake": true,
+    "beschreibung": "Formuliert aus einem Ereignis eine kurze Produktionsmeldung."
+  },
+  "tags": []
+}

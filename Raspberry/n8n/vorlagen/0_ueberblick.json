@@ -1,0 +1,261 @@
+{
+  "name": "0 Überblick: Agentenkette der Datenkrake",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Agentensystem der Datenkrake\nSo arbeiten die Agenten zusammen. Jeder Knoten mit Nummer ist ein eigener Workflow (1 bis 5) in der Workflow-Liste.\n\n**Lies von links nach rechts:** Ein Messwert kommt vom Mikrofon an der Anlage, der Poller erkennt eine Auffälligkeit, der Orchestrator lässt warten und meldet das Ergebnis.",
+        "height": 160,
+        "width": 1700,
+        "color": 5
+      },
+      "id": "1b8a078a-741c-5efc-bb67-6ec66689a6e0",
+      "name": "Titel",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -500
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "91f50331-0595-5081-aeac-fc05e7bc1260",
+      "name": "Arduino UNO Q (Mikrofon)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        0.0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "74af8b0a-8fdf-5abc-bbc4-db454f7d7776",
+      "name": "MariaDB audio_spectrum",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        312.0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "833939a1-0513-55c3-9818-73fe4ae98251",
+      "name": "1 Anomalie-Poller",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        624.0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a5a8787c-78e0-5a0e-866a-28ae43c6be56",
+      "name": "MariaDB audio_anomalien",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        936.0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "78d90573-5834-5c9f-bdba-21149737a4e3",
+      "name": "5 Orchestrator-Agent",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1248.0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ace75f3d-7b32-57e1-8574-883df4e046dc",
+      "name": "2 Wartungs-Agent (LAP)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1560.0,
+        -160
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ceab056c-4101-57bd-bf2e-e11b7afcb416",
+      "name": "3 Report-Agent (A2A)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1560.0,
+        160
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b5cbb6f8-3745-524c-a0f3-605cc3de15d1",
+      "name": "4 DB-Agent (A2A)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        936.0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Daten\nDas Mikrofon schickt ein Spektrum per MQTT, der Subscriber legt es in MariaDB ab. Ohne Arduino hilft Workflow **6 Testsignal**.",
+        "height": 300,
+        "width": 600,
+        "color": 7
+      },
+      "id": "f824252c-0b6e-5ccb-8999-a83dfabf438f",
+      "name": "Messwerte",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -130
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Erkennen\n**1 Anomalie-Poller** prüft alle 15 s, ob der letzte Pegel stark vom Mittel abweicht.",
+        "height": 300,
+        "width": 560,
+        "color": 1
+      },
+      "id": "3e8a6ac3-61b4-5b19-8b27-3d28fa824803",
+      "name": "Erkennen",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        540,
+        -130
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Handeln\n**5 Orchestrator** reserviert das Wartungsgerät (LAP), holt eine Sicherheitsfreigabe, schließt den Fall und schickt eine Meldung an den Report-Agent (A2A).",
+        "height": 640,
+        "width": 560,
+        "color": 4
+      },
+      "id": "638b3dce-860c-50f6-b769-188d319a7aad",
+      "name": "Handeln",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1180,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Fragen\n**4 DB-Agent** beantwortet Fragen zu Anomalien, Statistik und Stationen, mit oder ohne Sprachmodell.",
+        "height": 240,
+        "width": 560,
+        "color": 6
+      },
+      "id": "addf1d9c-1498-5981-848d-12bcfc5abac9",
+      "name": "Fragen",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        540,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Protokolle\n| | verbindet |\n|---|---|\n| **MCP** | Agent ↔ Daten |\n| **A2A** | Agent ↔ Agent |\n| **LAP** | Agent ↔ Gerät |\n\nIn n8n sind A2A und LAP hier einfache HTTP-Aufrufe (Webhooks).",
+        "height": 420,
+        "width": 420,
+        "color": 7
+      },
+      "id": "684d4f2e-375c-537a-87f4-7e5118b9c663",
+      "name": "Protokolle",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1800,
+        -300
+      ]
+    }
+  ],
+  "connections": {
+    "Arduino UNO Q (Mikrofon)": {
+      "main": [
+        [
+          {
+            "node": "MariaDB audio_spectrum",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MariaDB audio_spectrum": {
+      "main": [
+        [
+          {
+            "node": "1 Anomalie-Poller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1 Anomalie-Poller": {
+      "main": [
+        [
+          {
+            "node": "MariaDB audio_anomalien",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MariaDB audio_anomalien": {
+      "main": [
+        [
+          {
+            "node": "5 Orchestrator-Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5 Orchestrator-Agent": {
+      "main": [
+        [
+          {
+            "node": "2 Wartungs-Agent (LAP)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "3 Report-Agent (A2A)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  },
+  "pinData": {},
+  "meta": {
+    "datenkrake": true,
+    "beschreibung": "Lageplan aller Agenten. Nur zum Ansehen, die Knoten tun nichts."
+  },
+  "tags": []
+}

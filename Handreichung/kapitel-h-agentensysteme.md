@@ -173,6 +173,7 @@ Woran man Verständnis erkennt:
 
 - [`Agentensystem/`](../Agentensystem): alle Agenten, Einrichtung und Start
 - [`Agentensystem/langgraph-werkstatt/`](../Agentensystem/langgraph-werkstatt): Werkstatt für Schülerlaptops
+- [`Raspberry/n8n/`](../Raspberry/n8n): dieselben Agenten als n8n-Workflows zum Vorführen am Beamer, mit sichtbarem Ablauf jeder Ausführung und optionaler menschlicher Freigabe per Formular
 - [`MCPLokalClaudeDesktop/`](../MCPLokalClaudeDesktop): MCP-Server für Claude Desktop
 - „Reise einer Akustikmessung“, Halte 5 und 6
 - Quiz Kapitel H auf der Hauptseite
