@@ -12,7 +12,7 @@ Auf GitHub Pages läuft der Zwilling als Demo mit einer aufgezeichneten Produkti
 
 Eine eigene Modellanlage ist nicht nötig. Die Ausbaustufen zeigen, was vom reinen Browser bis zum vollen Agentensystem jeweils gebraucht wird und welche Kapitel damit möglich sind. Die [Handreichung](Handreichung/README.md) enthält zu jedem Kapitel Lernziele, Zeitbedarf, einen Ablaufvorschlag, Musterlösungen und Bewertungshinweise.
 
-# Datenkrake — Agentensystem (MCP · A2A · LAP)
+# Datenkrake - Übersicht
 
 IoT-Grundstack der Datenkrake sind Audioerfassung, MQTT, MariaDB und
 Web-Dashboard und eine industrielle SPS-Anbindung
