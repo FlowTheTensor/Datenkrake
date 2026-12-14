@@ -26,7 +26,11 @@ COPY Raspberry/web/api /var/www/html/api
 COPY Raspberry/web/includes /var/www/html/includes
 
 # datenkrake.local soll standardmäßig den Leitstand ausliefern.
-RUN printf "DirectoryIndex index.html audiodaten.php\n" > /etc/apache2/conf-available/datenkrake.conf \
+# Seiteninhalte (HTML-Bausteine, JS, CSS, JSON) bei jedem Aufruf beim Server
+# nachfragen lassen, damit nach einem Update keine alte Fassung aus dem
+# Browser-Cache angezeigt wird. Unveränderte Dateien kommen als 304 zurück.
+RUN printf "DirectoryIndex index.html audiodaten.php\n<FilesMatch \"\\.(html|js|css|json)$\">\n  Header set Cache-Control \"no-cache\"\n</FilesMatch>\n" > /etc/apache2/conf-available/datenkrake.conf \
+ && a2enmod headers \
  && a2enconf datenkrake
 
 # Setze Berechtigungen
