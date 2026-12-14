@@ -198,8 +198,10 @@ def cmd_lehrkraft():
                                           "lastName": nachname, "password": pw})
         print(f"Lehrkraft-Konto {LEHRKRAFT_EMAIL} angelegt.")
     except RuntimeError as fehler:
-        if "already" not in str(fehler).lower() and "400" not in str(fehler):
-            raise
+        if "already" not in str(fehler).lower():
+            # z. B. zu schwaches Passwort: nicht fälschlich als "gibt es schon" behandeln
+            raise SystemExit(f"Konto konnte nicht angelegt werden: {fehler}\n"
+                             "Tipp: Passwort mit mindestens 8 Zeichen, einer Ziffer und einem Großbuchstaben.")
         print("Lehrkraft-Konto gab es schon, melde mich damit an.")
     n8n.anmelden(LEHRKRAFT_EMAIL, pw)
     vorlagen_laden(n8n, LEHRKRAFT_EMAIL)
