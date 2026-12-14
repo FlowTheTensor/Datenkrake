@@ -130,6 +130,18 @@ Wartungs-Agent bleibt bewusst ohne eigenen Graphen: er ist kein A2A-
 Agent mit mehrstufiger Entscheidungslogik, sondern ein LAP-Instrument mit
 fester Aktionsausführung (siehe LLM-Anbindung oben).
 
+## Dieselben Agenten in n8n (`../Raspberry/n8n/`)
+
+Poller, Wartungs-, Report-, DB- und Orchestrator-Agent gibt es zusätzlich
+als n8n-Workflows auf dem Raspberry (`http://datenkrake.local:5678`). Dort
+sieht man jeden Schritt einer Ausführung mit Ein- und Ausgabe, ideal zum
+Vorführen am Beamer. Fachlich folgen sie den Python-Agenten hier; der
+Orchestrator kann dort die Sicherheitsfreigabe zusätzlich einem Menschen
+per Formular überlassen. Einrichtung und Unterschiede:
+[`../Raspberry/n8n/README.md`](../Raspberry/n8n/README.md). Python- und
+n8n-Orchestrator nicht gleichzeitig laufen lassen, beide arbeiten dieselbe
+Tabelle `audio_anomalien` ab.
+
 ## Vorausschauende Instandhaltung (`ml_training/`)
 
 Zusätzlich zur festen Mittelwert/Standardabweichungs-Heuristik können

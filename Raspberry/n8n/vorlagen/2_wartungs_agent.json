@@ -1,0 +1,825 @@
+{
+  "name": "2 Wartungs-Agent (LAP)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# 2 Wartungs-Agent (LAP)\nSteuert **nur sein eigenes Gerät** (Diagnose und Schmierung), nie die Anlage. Wer es benutzen will, spricht es über fünf Adressen an:\n\n1. **Instrument-Card** lesen: Was kann das Gerät, welche Grenzen gelten?\n2. **reservieren**: Nur einer darf das Gerät gleichzeitig nutzen.\n3. **Aktion anfragen**: Gefährliche Aktionen (`schmierzyklus`) laufen nicht sofort. Es gibt erst einen **Freigabe-Token** (Safety-Fence).\n4. **Aktion bestätigen** mit dem Token: erst jetzt wird gemessen.\n5. **freigeben**: Reservierung beenden.\n\nDie Sicherheitsentscheidung steht fest im Code, **kein Sprachmodell** entscheidet hier. Der Workflow muss **veröffentlicht** sein (oben rechts *Publish*), damit der Orchestrator ihn erreicht.",
+        "height": 400,
+        "width": 1000,
+        "color": 5
+      },
+      "id": "f94e8425-cbc9-5bb9-ac71-dedc2f556eb4",
+      "name": "Erklärung",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -440
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Gedächtnis des Agenten\nReservierung und offene Tokens merkt sich der Workflow in seinen *Static Data* (`$getWorkflowStaticData`). Das klappt nur im veröffentlichten Workflow, nicht im Testlauf.",
+        "height": 200,
+        "width": 520,
+        "color": 1
+      },
+      "id": "58798e40-66ff-57d4-ac7a-6013f534d94e",
+      "name": "Gedächtnis",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        -440
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Instrument-Card (GET)",
+        "height": 200,
+        "width": 1100,
+        "color": 7
+      },
+      "id": "e7e1b489-43ce-5b3f-af7c-a8b0f17c7dee",
+      "name": "Bahn 1. Instrument-Card (GET)",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "dk/wartung/instrument-card",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "f256c3cf-c943-538c-8f8a-79fbae8aa57c",
+      "name": "GET instrument-card",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        20
+      ],
+      "webhookId": "876900dd-869f-5754-ad80-ba71974c6392"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: {\n  name: 'Wartungsgeraet-Akustik',\n  description: 'Mobiles Diagnose- und Schmiergerät für den überwachten Motor/Förderabschnitt.',\n  capabilities: ['diagnosefahrt', 'schmierzyklus'],\n  physical_limits: { nur_im_leerlauf: true, max_vibration_mm_s: 10.0 },\n  gefaehrliche_aktionen: ['schmierzyklus'],\n} }];\n"
+      },
+      "id": "635dc365-1a3e-5cf5-878c-406f11972ab2",
+      "name": "Instrument-Card",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "8c0a4f30-3559-5ff2-ac17-10393927d7ec",
+      "name": "Card senden",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        520,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. reservieren (POST, Body: requester)",
+        "height": 200,
+        "width": 1100,
+        "color": 7
+      },
+      "id": "63ab7307-6b7e-5341-9290-38110fc39e69",
+      "name": "Bahn 2. reservieren (POST, Body: requester)",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dk/wartung/reserve",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "46db3c91-c0df-5166-a52b-30ba21817f51",
+      "name": "POST reserve",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        280
+      ],
+      "webhookId": "97a70dad-b9f4-5cc1-a024-48a3a1c52c44"
+    },
+    {
+      "parameters": {
+        "jsCode": "const speicher = $getWorkflowStaticData('global');\nconst wer = $json.body.requester;\nconst dauer = Number($json.body.duration_seconds || 120);\nconst jetzt = Date.now() / 1000;\n\nif (!wer) {\n  return [{ json: { code: 400, body: { detail: 'requester fehlt' } } }];\n}\nif (speicher.reserviert_von && jetzt < speicher.reserviert_bis) {   // auch derselbe Anfrager muss erst freigeben\n  return [{ json: { code: 409, body: { detail: `Instrument bereits reserviert von ${speicher.reserviert_von}` } } }];\n}\nspeicher.reserviert_von = wer;\nspeicher.reserviert_bis = jetzt + dauer;\nreturn [{ json: { code: 200, body: { status: 'reserviert', bis: new Date(speicher.reserviert_bis * 1000).toISOString() } } }];\n"
+      },
+      "id": "95f844e9-3d0c-5e51-9a9a-c184da3bd48a",
+      "name": "Reservieren",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.code }}"
+        }
+      },
+      "id": "3e1e0d36-c816-5d7d-9692-4a9d9d996ea5",
+      "name": "Antwort reserve",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        520,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Aktion anfragen (POST, Body: requester, action, params)",
+        "height": 380,
+        "width": 1100,
+        "color": 1
+      },
+      "id": "b08269cc-a8d5-5d20-b6f1-158e8b0f5f4c",
+      "name": "Bahn 3. Aktion anfragen (POST, Body: requester, action, params)",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dk/wartung/request-action",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "7e3c85da-b028-5d80-9c56-015563c955b5",
+      "name": "POST request-action",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        560
+      ],
+      "webhookId": "3963c6f7-469f-5f4e-9453-f383c24d63fa"
+    },
+    {
+      "parameters": {
+        "jsCode": "const speicher = $getWorkflowStaticData('global');\nconst { requester, action, params } = $json.body;\nconst GEFAEHRLICH = ['schmierzyklus'];   // Safety-Fence: diese Aktionen brauchen eine Bestätigung\nconst ERLAUBT = ['diagnosefahrt', 'schmierzyklus'];\nconst jetzt = Date.now() / 1000;\n\nif (speicher.reserviert_von !== requester || jetzt > (speicher.reserviert_bis || 0)) {\n  return [{ json: { weiter: 'abgelehnt', code: 409, body: { detail: 'Keine gültige Reservierung für diese Aktion.' } } }];\n}\nif (!ERLAUBT.includes(action)) {\n  return [{ json: { weiter: 'abgelehnt', code: 400, body: { detail: `Unbekannte Aktion: ${action}` } } }];\n}\nif (GEFAEHRLICH.includes(action)) {\n  const token = [...Array(16)].map(() => Math.floor(Math.random() * 16).toString(16)).join('');\n  speicher.tokens = speicher.tokens || {};\n  speicher.tokens[token] = { action, params: params || {} };\n  return [{ json: { weiter: 'freigabe', code: 200, body: { status: 'bestaetigung_erforderlich', token } } }];\n}\nreturn [{ json: { weiter: 'ausfuehren', action, params: params || {} } }];\n"
+      },
+      "id": "20a95b52-7f56-5d7a-bc1a-013605218b49",
+      "name": "Reservierung prüfen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2e854cfb-e508-4840-9b27-467beaba8941",
+                    "leftValue": "={{ $json.weiter }}",
+                    "rightValue": "ausfuehren",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ausfuehren"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8fd85d65-1e06-40d0-85b4-bde8add8af67",
+                    "leftValue": "={{ $json.weiter }}",
+                    "rightValue": "freigabe",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "freigabe"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "3ba56448-9e69-4021-8dcd-2653c84d3e2c",
+                    "leftValue": "={{ $json.weiter }}",
+                    "rightValue": "abgelehnt",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "abgelehnt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2d00b5b6-c865-5178-919a-ff3339a34ccb",
+      "name": "Gefährlich?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        520,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.code }}"
+        }
+      },
+      "id": "eafe7363-62fb-5df8-9cc3-20b347084abe",
+      "name": "Token senden",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        860,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.code }}"
+        }
+      },
+      "id": "200bfe83-9a0c-51b5-ad24-e29eae682de7",
+      "name": "Ablehnung senden",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        860,
+        740
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 4. Aktion bestätigen (POST, Body: requester, token)",
+        "height": 380,
+        "width": 1100,
+        "color": 3
+      },
+      "id": "d91ac1b9-7cf0-5e29-9175-85f7cc678403",
+      "name": "Bahn 4. Aktion bestätigen (POST, Body: requester, token)",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        840
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dk/wartung/confirm-action",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "f1d4d6f3-4cb5-5ed2-909c-42b5146045cb",
+      "name": "POST confirm-action",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        980
+      ],
+      "webhookId": "f92cd75b-1ff8-5cda-b5b8-b88ac73f0043"
+    },
+    {
+      "parameters": {
+        "jsCode": "const speicher = $getWorkflowStaticData('global');\nconst { requester, token } = $json.body;\nconst jetzt = Date.now() / 1000;\n\nif (speicher.reserviert_von !== requester || jetzt > (speicher.reserviert_bis || 0)) {\n  return [{ json: { weiter: 'abgelehnt', code: 409, body: { detail: 'Keine gültige Reservierung für diese Aktion.' } } }];\n}\nconst offen = (speicher.tokens || {})[token];\nif (!offen) {\n  return [{ json: { weiter: 'abgelehnt', code: 409, body: { detail: 'Unbekannter oder abgelaufener Bestätigungs-Token.' } } }];\n}\ndelete speicher.tokens[token];\nreturn [{ json: { weiter: 'ausfuehren', action: offen.action, params: offen.params } }];\n"
+      },
+      "id": "bec4127e-f752-5a2c-ac98-277af87df163",
+      "name": "Token prüfen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        980
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7d16c067-b417-423c-b387-3535caf1118e",
+                    "leftValue": "={{ $json.weiter }}",
+                    "rightValue": "ausfuehren",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ausfuehren"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "dfd4b3fb-7ce2-46ce-ab17-6daf7ab8ea0d",
+                    "leftValue": "={{ $json.weiter }}",
+                    "rightValue": "abgelehnt",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "abgelehnt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "359e5688-b4a1-5071-b165-7cc405904ee0",
+      "name": "Token gültig?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        520,
+        980
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.code }}"
+        }
+      },
+      "id": "0681eeba-eedc-5dab-8a76-eb863f573a87",
+      "name": "Ablehnung senden (Token)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        860,
+        1140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Gerät arbeiten lassen\nDie Messung ist simuliert (Zufallswert in mm/s). Gehört die Aktion zu einer Anomalie, wird sie in `wartungsereignisse` protokolliert.",
+        "height": 900,
+        "width": 860,
+        "color": 4
+      },
+      "id": "bbf94c5b-da34-52d6-804f-2ca5f189ab33",
+      "name": "Ausführen",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const { action, params } = $json;\nconst zufall = (min, max) => Math.round((min + Math.random() * (max - min)) * 100) / 100;\nconst wert = action === 'diagnosefahrt' ? zufall(1.0, 3.0) : zufall(0.8, 1.8);\n\nreturn [{ json: {\n  anomalie_id: params?.anomalie_id ?? null,\n  aktion: action,\n  ergebnis: { value: wert, unit: 'mm/s', uncertainty: 0.1, quantity: 'Vibration', timestamp: Date.now() / 1000 },\n} }];\n"
+      },
+      "id": "2b2f44ee-52e4-5daa-b013-e9749741b671",
+      "name": "Aktion ausführen (Messung)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1160,
+        820
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "388c8742-dcae-48ab-9bde-c1011a1be7eb",
+              "leftValue": "={{ $json.anomalie_id !== null && $json.anomalie_id !== undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "aee9603d-50a8-53c4-bf63-0acda3b5d84f",
+      "name": "Zu einer Anomalie?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1420,
+        820
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO wartungsereignisse (anomalie_id, aktion, messwert) VALUES ($1, $2, $3)",
+        "options": {
+          "queryReplacement": "={{ [$json.anomalie_id, $json.aktion, $json.ergebnis.value] }}"
+        }
+      },
+      "id": "4732e7bd-136e-5f40-92aa-82c98abc187b",
+      "name": "Wartungsereignis protokollieren",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        1700,
+        720
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "dkMariaDbSchreib",
+          "name": "MariaDB schreiben (anomalie_writer)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'abgeschlossen', ergebnis: $('Aktion ausführen (Messung)').item.json.ergebnis } }}",
+        "options": {}
+      },
+      "id": "efda8af4-9ca5-5ed4-abe3-8a2da02365f5",
+      "name": "Ergebnis senden",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1700,
+        940
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 5. freigeben (POST, Body: requester)",
+        "height": 200,
+        "width": 1100,
+        "color": 7
+      },
+      "id": "e0979b4e-55a4-54e2-b216-03b4ce492032",
+      "name": "Bahn 5. freigeben (POST, Body: requester)",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        1300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dk/wartung/release",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "ed3c5ba8-0130-5fe0-af07-f6db5ce70ccf",
+      "name": "POST release",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        1420
+      ],
+      "webhookId": "a40554ff-6164-5e83-91b7-c1ff233ea851"
+    },
+    {
+      "parameters": {
+        "jsCode": "const speicher = $getWorkflowStaticData('global');\nif (speicher.reserviert_von === $json.body.requester) {\n  speicher.reserviert_von = null;\n  speicher.reserviert_bis = 0;\n}\nreturn [{ json: { status: 'freigegeben' } }];\n"
+      },
+      "id": "1f41452d-2fdf-56d2-8a7e-fa47ac763ca3",
+      "name": "Reservierung beenden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        1420
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "fa486b76-f23e-5fd3-a2b9-5de3cb06de60",
+      "name": "Antwort release",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        520,
+        1420
+      ]
+    }
+  ],
+  "connections": {
+    "GET instrument-card": {
+      "main": [
+        [
+          {
+            "node": "Instrument-Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instrument-Card": {
+      "main": [
+        [
+          {
+            "node": "Card senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST reserve": {
+      "main": [
+        [
+          {
+            "node": "Reservieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reservieren": {
+      "main": [
+        [
+          {
+            "node": "Antwort reserve",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST request-action": {
+      "main": [
+        [
+          {
+            "node": "Reservierung prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reservierung prüfen": {
+      "main": [
+        [
+          {
+            "node": "Gefährlich?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gefährlich?": {
+      "main": [
+        [
+          {
+            "node": "Aktion ausführen (Messung)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Token senden",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ablehnung senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST confirm-action": {
+      "main": [
+        [
+          {
+            "node": "Token prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token prüfen": {
+      "main": [
+        [
+          {
+            "node": "Token gültig?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token gültig?": {
+      "main": [
+        [
+          {
+            "node": "Aktion ausführen (Messung)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ablehnung senden (Token)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aktion ausführen (Messung)": {
+      "main": [
+        [
+          {
+            "node": "Zu einer Anomalie?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zu einer Anomalie?": {
+      "main": [
+        [
+          {
+            "node": "Wartungsereignis protokollieren",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ergebnis senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wartungsereignis protokollieren": {
+      "main": [
+        [
+          {
+            "node": "Ergebnis senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST release": {
+      "main": [
+        [
+          {
+            "node": "Reservierung beenden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reservierung beenden": {
+      "main": [
+        [
+          {
+            "node": "Antwort release",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  },
+  "pinData": {},
+  "meta": {
+    "datenkrake": true,
+    "beschreibung": "Instrument-Agent für das Diagnose- und Schmiergerät: Reservierung, Sicherheitsfreigabe, Messergebnis."
+  },
+  "tags": []
+}

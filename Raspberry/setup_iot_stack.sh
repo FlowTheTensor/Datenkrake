@@ -67,6 +67,7 @@ prepare_directories() {
   mkdir -p "${SCRIPT_DIR}/grafana/data"
   mkdir -p "${SCRIPT_DIR}/nodered/data"
   mkdir -p "${SCRIPT_DIR}/forgejo/data"
+  mkdir -p "${SCRIPT_DIR}/n8n/data"
 
   if [[ ! -f "${SCRIPT_DIR}/mosquitto/config/mosquitto.conf" ]] && [[ -f "${SCRIPT_DIR}/mosquitto/config/mosquitto.conf.example" ]]; then
     cp "${SCRIPT_DIR}/mosquitto/config/mosquitto.conf.example" "${SCRIPT_DIR}/mosquitto/config/mosquitto.conf"
@@ -99,6 +100,9 @@ prepare_directories() {
   # /var/lib/grafana/plugins fehl.
   log "Fixing Grafana data directory ownership (uid/gid 472)"
   chown -R 472:472 "${SCRIPT_DIR}/grafana/data"
+
+  # n8n läuft im Container als Benutzer "node" (UID/GID 1000).
+  chown -R 1000:1000 "${SCRIPT_DIR}/n8n/data"
 }
 
 build_and_start() {
@@ -121,6 +125,7 @@ post_install_notes() {
   echo "  - Verify containers with: (cd ${COMPOSE_DIR} && docker compose ps)"
   echo "  - Access the web interface at: http://localhost"
   echo "  - Forgejo (Backlog/Kanban): http://localhost:3001 - Konten anlegen siehe Raspberry/forgejo/README.md"
+  echo "  - n8n (Agentenabläufe): http://localhost:5678 - einrichten mit Raspberry/n8n/n8n_einrichten.py lehrkraft"
   if [[ ${NEED_RELOGIN} -eq 1 ]]; then
     echo "  - Log out and back in so ${TARGET_USER} can use docker without sudo."
   fi

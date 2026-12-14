@@ -113,13 +113,16 @@ sichere_influxdb() {
   docker exec "${container}" rm -rf /tmp/dk-backup
 }
 
-# Forgejo und Grafana speichern in SQLite. Für eine konsistente Kopie kurz anhalten.
+# Forgejo, Grafana und n8n speichern in SQLite. Für eine konsistente Kopie kurz anhalten.
 sichere_forgejo_grafana() {
-  compose stop forgejo grafana >/dev/null 2>&1 || true
+  compose stop forgejo grafana n8n >/dev/null 2>&1 || true
   local ok=0
   tar -czf "${ZIEL}/forgejo-data.tar.gz" -C "${RASPBERRY_DIR}/forgejo" data || ok=1
   tar -czf "${ZIEL}/grafana-data.tar.gz" -C "${RASPBERRY_DIR}/grafana" data || ok=1
-  compose start forgejo grafana >/dev/null 2>&1 || true
+  if [[ -d "${RASPBERRY_DIR}/n8n/data" ]]; then
+    tar -czf "${ZIEL}/n8n-data.tar.gz" -C "${RASPBERRY_DIR}/n8n" data || ok=1
+  fi
+  compose start forgejo grafana n8n >/dev/null 2>&1 || true
   return "${ok}"
 }
 
@@ -145,12 +148,12 @@ teil() {
   fi
 }
 
-# Falls das Skript abbricht: Forgejo und Grafana auf keinen Fall gestoppt lassen
-trap 'compose start forgejo grafana >/dev/null 2>&1 || true' EXIT
+# Falls das Skript abbricht: Forgejo, Grafana und n8n auf keinen Fall gestoppt lassen
+trap 'compose start forgejo grafana n8n >/dev/null 2>&1 || true' EXIT
 
 teil "MariaDB (Messdaten)" sichere_mariadb
 teil "InfluxDB (Historian)" sichere_influxdb
-teil "Forgejo und Grafana" sichere_forgejo_grafana
+teil "Forgejo, Grafana und n8n" sichere_forgejo_grafana
 teil "Node-RED-Daten" sichere_nodered
 teil "Flow-Verlauf" sichere_verlauf
 

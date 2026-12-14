@@ -1,0 +1,351 @@
+{
+  "name": "1 Anomalie-Poller",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# 1 Anomalie-Poller\nAlle 15 Sekunden: die letzten 20 Messungen holen, den neuesten Pegel mit dem Mittelwert der übrigen vergleichen. Weicht er um mehr als **2,5 Standardabweichungen** ab, ist es eine Anomalie.\n\nGleiche Regel wie `Agentensystem/anomalie_poller/poller.py` (Quelle MariaDB). Der Poller hat **kein** Sprachmodell: hier entscheidet eine feste Rechenregel.",
+        "height": 240,
+        "width": 900,
+        "color": 5
+      },
+      "id": "0f889b58-81a5-5ede-9a75-1e8fd67e8bbb",
+      "name": "Erklärung",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -330
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Messwerte lesen\nKonto **mcp_read** darf nur lesen.",
+        "height": 300,
+        "width": 520,
+        "color": 7
+      },
+      "id": "6f4335ac-4ba2-5fa9-99e5-745b2069d0e0",
+      "name": "Schritt Lesen",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -70
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Rechnen\nCode-Knoten öffnen: hier steht die Formel. Probier einen anderen Faktor als 2,5!",
+        "height": 300,
+        "width": 480,
+        "color": 1
+      },
+      "id": "d4ce2f83-c450-5a2f-98e6-30aa84f7428f",
+      "name": "Schritt Rechnen",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        480,
+        -70
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Eintragen\nNur neue Fälle. Konto **anomalie_writer** darf nur in die Agenten-Tabellen schreiben.",
+        "height": 380,
+        "width": 800,
+        "color": 4
+      },
+      "id": "b29dcb33-cf3e-5613-a24b-e502f2f06b6a",
+      "name": "Schritt Schreiben",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        -70
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "7b614d0a-0530-58b2-a6f0-35bdc149a821",
+      "name": "Alle 15 Sekunden",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, peak_db FROM audio_spectrum ORDER BY ts DESC, id DESC LIMIT 20",
+        "options": {}
+      },
+      "id": "29a32dfc-44ba-5fc6-b147-ae57b643986f",
+      "name": "Letzte 20 Messungen lesen",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        260,
+        60
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "dkMariaDbLesen00",
+          "name": "MariaDB lesen (mcp_read)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Neueste Messung zuerst -> umdrehen, damit die neueste am Ende steht\nconst zeilen = $input.all().map(i => i.json).filter(z => z.peak_db !== undefined).reverse();\n\nif (zeilen.length < 6) {\n  return [{ json: { anomalie: false, grund: 'zu wenige Datenpunkte', anzahl: zeilen.length } }];\n}\n\nconst referenz = zeilen.slice(0, -1).map(z => Number(z.peak_db));\nconst aktuell = zeilen[zeilen.length - 1];\nconst mittel = referenz.reduce((a, b) => a + b, 0) / referenz.length;\nconst varianz = referenz.reduce((s, w) => s + (w - mittel) ** 2, 0) / referenz.length;\nconst std = Math.sqrt(varianz) || 0.01;\nconst FAKTOR = 2.5;  // ab wie vielen Standardabweichungen ist es auffällig?\nconst abweichung = Math.abs(Number(aktuell.peak_db) - mittel);\n\nreturn [{ json: {\n  anomalie: abweichung > FAKTOR * std,\n  bezug_id: aktuell.id,\n  aktuell_peak_db: Math.round(aktuell.peak_db * 100) / 100,\n  referenz_mittel: Math.round(mittel * 100) / 100,\n  referenz_std: Math.round(std * 100) / 100,\n  abweichung_in_std: Math.round((abweichung / std) * 10) / 10,\n} }];\n"
+      },
+      "id": "e693fa69-e4e7-57b6-819c-8d56063a90fa",
+      "name": "Abweichung berechnen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0ecb295b-6835-49b7-a539-3cfd66029797",
+              "leftValue": "={{ $json.anomalie }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "80d37354-964f-5fff-9d32-ebf1fc1eb006",
+      "name": "Anomalie?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        860,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COUNT(*) AS anzahl FROM audio_anomalien WHERE bezug_id = $1",
+        "options": {
+          "queryReplacement": "={{ [$json.bezug_id] }}"
+        }
+      },
+      "id": "82926658-e6d2-577d-a03d-c71e8a5e67e9",
+      "name": "Schon erfasst?",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        1160,
+        40
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "dkMariaDbLesen00",
+          "name": "MariaDB lesen (mcp_read)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a68da188-826a-4e81-925f-773002fb4897",
+              "leftValue": "={{ Number($json.anzahl) }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3999251d-3be0-5693-9766-0d3cb39d85fd",
+      "name": "Neuer Fall?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1420,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO audio_anomalien (bezug_id, peak_db, referenz_mittel, referenz_std) VALUES ($1, $2, $3, $4)",
+        "options": {
+          "queryReplacement": "={{ (({ bezug_id, aktuell_peak_db, referenz_mittel, referenz_std }) => [bezug_id, aktuell_peak_db, referenz_mittel, referenz_std])($('Abweichung berechnen').item.json) }}"
+        }
+      },
+      "id": "f7c168a3-921b-55b1-aed3-f41b1429f002",
+      "name": "Anomalie eintragen",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        1700,
+        20
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "dkMariaDbSchreib",
+          "name": "MariaDB schreiben (anomalie_writer)"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "c9061fe5-2e11-5338-a95d-2ffea47b1c5b",
+      "name": "Alles normal",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1160,
+        380
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "29428ed1-1efb-58a9-bf2d-4ff2c2a6e723",
+      "name": "Schon gemeldet",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1700,
+        180
+      ]
+    }
+  ],
+  "connections": {
+    "Alle 15 Sekunden": {
+      "main": [
+        [
+          {
+            "node": "Letzte 20 Messungen lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Letzte 20 Messungen lesen": {
+      "main": [
+        [
+          {
+            "node": "Abweichung berechnen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Abweichung berechnen": {
+      "main": [
+        [
+          {
+            "node": "Anomalie?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anomalie?": {
+      "main": [
+        [
+          {
+            "node": "Schon erfasst?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Alles normal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schon erfasst?": {
+      "main": [
+        [
+          {
+            "node": "Neuer Fall?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Neuer Fall?": {
+      "main": [
+        [
+          {
+            "node": "Anomalie eintragen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Schon gemeldet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  },
+  "pinData": {},
+  "meta": {
+    "datenkrake": true,
+    "beschreibung": "Erkennt Ausreißer im Schallpegel und trägt sie in audio_anomalien ein."
+  },
+  "tags": []
+}

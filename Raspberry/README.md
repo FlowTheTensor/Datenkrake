@@ -31,6 +31,7 @@ Weboberflaeche: http://<raspberry-ip>/
 Grafana:        http://<raspberry-ip>:3000/
 Node-RED:       http://<raspberry-ip>:1880/
 Forgejo:        http://<raspberry-ip>:3001/
+n8n:            http://<raspberry-ip>:5678/
 ```
 
 ### Nach der Installation von Hand
@@ -38,7 +39,8 @@ Forgejo:        http://<raspberry-ip>:3001/
 1. **Rechnername `datenkrake`** (am einfachsten schon im Raspberry Pi Imager setzen). Hauptseite, Forgejo und Zwilling verlinken auf `datenkrake.local`; das Setup-Skript weist darauf hin, wenn der Name nicht stimmt.
 2. **Ab- und wieder anmelden**, damit der Benutzer Docker ohne `sudo` nutzen kann.
 3. **Forgejo einrichten**: Lehrkraft-Konto, Projekt-Repo und Schuelerkonten, siehe [forgejo/README.md](forgejo/README.md#einrichtung-lehrkraft-einmalig).
-4. **USB-Stick `DATENKRAKE`** fuer die Datensicherung vorbereiten und einstecken, siehe [backup/README.md](backup/README.md).
+4. **n8n einrichten**: Lehrkraft-Konto und Agenten-Workflows, siehe [n8n/README.md](n8n/README.md#einrichtung-lehrkraft-einmalig).
+5. **USB-Stick `DATENKRAKE`** fuer die Datensicherung vorbereiten und einstecken, siehe [backup/README.md](backup/README.md).
 
 Voraussetzung ist ein **64-Bit**-Raspberry-Pi-OS: Das InfluxDB-2-Image gibt es nicht fuer 32 Bit. Der erste Start dauert einige Minuten, weil alle Images gebaut werden; Grafana braucht beim allerersten Start zusaetzlich etwa eine Minute fuer seine Datenbank.
 
@@ -87,6 +89,7 @@ Alle Container sind im Docker-Netzwerk `iot-net` verbunden.
 | `nodered` | `nodered` | `1880` | OPC-UA-Client und PLC-MQTT-Publisher |
 | `opcua_demo_server` | `opcua-demo-server` | `4840` | Simulierter OPC-UA-Server fuer Tests |
 | `forgejo` | `forgejo` | `3001`, `2222` | Backlog, Kanban-Board und Deploy-Verlauf fuer das agile Arbeiten |
+| `n8n` | `n8n` | `5678` | Agentenablaeufe als n8n-Workflows (Vorfuehrung durch die Lehrkraft) |
 
 Die Portzuordnung ist in `compose/docker-compose.yml` definiert. Ein Eintrag "keine" bedeutet, dass der Dienst nur intern ueber das Docker-Netzwerk erreichbar ist.
 

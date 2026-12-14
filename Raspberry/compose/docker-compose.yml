@@ -155,6 +155,41 @@ services:
       - "3001:3000"
       - "2222:22"
 
+  # --- n8n: Agentenabläufe zum Ansehen und Vorführen ---------------------
+  # Bildet die Agenten aus Agentensystem/ als n8n-Workflows ab (Poller,
+  # Wartungs-, Report-, DB- und Orchestrator-Agent). Nur ein Konto für die
+  # Lehrkraft, Einrichtung siehe Raspberry/n8n/README.md.
+  n8n:
+    image: n8nio/n8n:3.5.8
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      GENERIC_TIMEZONE: Europe/Berlin
+      TZ: Europe/Berlin
+      N8N_LISTEN_ADDRESS: 0.0.0.0
+      N8N_HOST: datenkrake.local
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://datenkrake.local:5678/
+      # Ohne HTTPS im Schulnetz, sonst klappt die Anmeldung nur über localhost
+      N8N_SECURE_COOKIE: "false"
+      # Keine Telemetrie und keine Update-Abfragen nach außen
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      # Poller und Orchestrator laufen alle 15/20 s: alte Ausführungen aufräumen
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: "48"
+      EXECUTIONS_DATA_PRUNE_MAX_COUNT: "10000"
+    volumes:
+      - ../n8n/data:/home/node/.n8n
+    depends_on:
+      db:
+        condition: service_started
+      mqtt:
+        condition: service_started
+
   # Simulierter OPC-UA-Server für den Unterricht, falls keine echte
   # S7-1500/ET200SP im Netz erreichbar ist. Siehe Raspberry/opcua_demo_server/.
   opcua_demo_server:
