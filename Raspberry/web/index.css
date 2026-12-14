@@ -327,6 +327,7 @@
   .ki-card{border:1px solid var(--line); border-radius:8px; padding:12px 14px; background:var(--surface-2);}
   .ki-card .name{font-family:"Quicksand",sans-serif; font-weight:600; font-size:13.5px; margin-bottom:8px; color:var(--ink);}
   .ki-card input{width:100%; margin-bottom:8px; background:var(--surface); border:1px solid var(--line); color:var(--ink); border-radius:5px; padding:6px 8px; font-family:"JetBrains Mono",monospace; font-size:11px;}
+  .ki-card .ki-addr{margin-bottom:8px; font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-soft); word-break:break-all;}
   .ki-card a.open-btn{
     display:inline-block; font-family:"JetBrains Mono",monospace; font-size:11px; text-decoration:none;
     color:#fff; background:var(--accent); padding:6px 12px; border-radius:6px; font-weight:600;

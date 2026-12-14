@@ -98,13 +98,7 @@
     input.addEventListener('input', update);
     update();
   }
-  wireKiLink('forgejoUrl','forgejoOpen');
-  wireKiLink('noderedProjektUrl','noderedProjektOpen');
-  wireKiLink('n8nUrl','n8nOpen');
   wireKiLink('akustikUrl','akustikOpen');
-  wireKiLink('historianUrl','historianOpen');
-  wireKiLink('grafanaUrl','grafanaOpen');
-  wireKiLink('noderedUrl','noderedOpen');
   wireKiLink('minioUrl','minioOpen');
   wireKiLink('jupyterUrl','jupyterOpen');
 
