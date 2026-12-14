@@ -87,7 +87,7 @@ Alle Container sind im Docker-Netzwerk `iot-net` verbunden.
 | `historian_bridge` | `historian-bridge` | keine | Schreibt MQTT-Messwerte nach InfluxDB |
 | `grafana` | `grafana` | `3000` | Dashboards fuer InfluxDB-Daten |
 | `nodered` | `nodered` | `1880` | OPC-UA-Client und PLC-MQTT-Publisher |
-| `opcua_demo_server` | `opcua-demo-server` | `4840` | Simulierter OPC-UA-Server fuer Tests |
+| `opcua_demo_server` | `opcua-demo-server` | `4840`-`4850` | Nachbildung der zehn SPSen der Modellanlage mit echten Aufzeichnungen (4841-4850), Steuerung (4840) |
 | `forgejo` | `forgejo` | `3001`, `2222` | Backlog, Kanban-Board und Deploy-Verlauf fuer das agile Arbeiten |
 | `n8n` | `n8n` | `5678` | Agentenablaeufe als n8n-Workflows (Vorfuehrung durch die Lehrkraft) |
 
