@@ -484,7 +484,7 @@
   .topnav a b{color:inherit; font-weight:700;}
 
   /* ---------- Hero ---------- */
-  .hero{padding:8px clamp(16px,4vw,48px) 4px;}
+  .hero{padding:24px clamp(16px,4vw,48px) 4px;}
   .hero-heading-row{display:flex; align-items:center; justify-content:space-between; gap:24px;}
   .hero-logo{width:150px; height:100px; object-fit:contain; flex:0 0 auto;}
   .hero h1{font-size:clamp(22px,3.2vw,30px); max-width:820px; line-height:1.25;}
@@ -683,3 +683,67 @@
     text-decoration:none; border-bottom:1px dashed var(--line);
   }
   .twin-link-secondary:hover{color:var(--accent); border-color:var(--accent);}
+
+  /* ---------- Mehrseitiger Aufbau: Kopf, Navigation ---------- */
+  a.brand{text-decoration:none; color:inherit;}
+  .brand-name{font-family:"Quicksand",sans-serif; font-weight:700; font-size:clamp(20px,2.8vw,27px); color:var(--ink); letter-spacing:-.008em;}
+  .brand-name i{font-style:normal; color:var(--accent);}
+  .topnav{align-items:center;}
+  .topnav a{font-size:12.5px; padding:7px 13px;}
+  .topnav a[aria-current="page"]{background:var(--ink); color:#fff;}
+  .topnav .topnav-rechts{margin-left:auto; border:1px solid var(--line);}
+  .topnav .topnav-rechts[aria-current="page"]{border-color:var(--ink);}
+  main.schmal{max-width:1100px;}
+
+  /* ---------- Startseite: Dienste-Leiste ---------- */
+  .dienste{margin-top:22px;}
+  .dienste-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-top:10px;}
+  .dienst{
+    display:flex; gap:12px; align-items:flex-start; text-decoration:none; color:var(--ink);
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--r);
+    padding:13px 15px; transition:border-color .2s, transform .15s;
+  }
+  .dienst:hover{border-color:var(--accent); transform:translateY(-1px);}
+  .dienst-icon{font-size:20px; line-height:1.2;}
+  .dienst b{display:block; font-family:"Quicksand",sans-serif; font-size:14px;}
+  .dienst small{display:block; color:var(--ink-soft); font-size:12px;}
+  .dienst code{display:block; color:var(--accent); font-family:"JetBrains Mono",monospace; font-size:10.5px; margin-top:2px;}
+  .kapitel-eyebrow{margin-top:26px;}
+  .kapitel-eyebrow + .topic-grid{margin-top:10px;}
+
+  /* ---------- Kapitelansicht ---------- */
+  .kap-layout{display:grid; grid-template-columns:230px minmax(0,1fr); gap:8px; padding-left:clamp(16px,4vw,48px); align-items:start;}
+  .kap-layout main{padding-left:clamp(12px,2vw,28px);}
+  .kap-nav{position:sticky; top:62px; display:flex; flex-direction:column; gap:2px; padding:24px 0 24px;}
+  .kap-link{display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; color:var(--ink); text-decoration:none; font-size:14px;}
+  .kap-link b{width:18px; color:var(--ink-faint); font-family:"Quicksand",sans-serif;}
+  .kap-link:hover{background:var(--surface-2);}
+  .kap-link[aria-current="page"]{background:var(--ink); color:#fff;}
+  .kap-link[aria-current="page"] b{color:#fff;}
+  .kap-quiz{margin-left:auto; font-family:"JetBrains Mono",monospace; font-size:10.5px; color:var(--ink-faint);}
+  .kap-quiz.gut{color:#2F6B4F;}
+  .kap-link[aria-current="page"] .kap-quiz{color:#ddd;}
+  .kap-nav hr{border:0; border-top:1px solid var(--line); margin:10px 0;}
+  .kap-extra{font-size:13.5px; color:var(--ink-soft);}
+  .kap-sektion[hidden]{display:none;}
+  .kap-blaettern{display:grid; grid-template-columns:1fr auto 1fr; gap:12px; margin-top:12px;}
+  .kap-btn{padding:14px 16px; border:1px solid var(--line); border-radius:var(--r); background:var(--surface); color:var(--ink); text-decoration:none; font-size:14px;}
+  .kap-btn:hover{border-color:var(--accent);}
+  .kap-btn.leer{visibility:hidden;}
+  .kap-btn-quiz{background:var(--accent); border-color:var(--accent); color:#fff; text-align:center;}
+  .kap-btn-quiz:hover{background:var(--accent-bright);}
+  .kap-btn-weiter{text-align:right;}
+  @media (max-width:900px){
+    .kap-layout{grid-template-columns:1fr; padding-left:0;}
+    .kap-layout main{padding-left:clamp(16px,4vw,48px);}
+    .kap-nav{position:static; flex-direction:row; overflow-x:auto; padding:12px clamp(16px,4vw,48px) 0; gap:6px;}
+    .kap-link{flex:none; border:1px solid var(--line); background:var(--surface);}
+    .kap-name, .kap-nav hr, .kap-extra{display:none;}
+    .kap-blaettern{grid-template-columns:1fr;}
+    .kap-btn.leer{display:none;}
+    .kap-btn-weiter{text-align:left;}
+  }
+
+  /* ---------- Werkzeuge ---------- */
+  .werkzeuge-aktionen{margin-left:auto; display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+  #werkzeuge #settingsDrawer{margin:0;}

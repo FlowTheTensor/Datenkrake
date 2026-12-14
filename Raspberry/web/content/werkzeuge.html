@@ -1,3 +1,28 @@
+<section class="theme-section" id="werkzeuge" aria-labelledby="werkzeuge-heading" data-kein-glossar>
+  <div class="theme-head">
+    <div class="theme-letter bg-ink-soft">⚙</div>
+    <div><h2 id="werkzeuge-heading">Werkzeuge: Chat, Agenten und Endpunkte</h2>
+    <div class="eyebrow">Live-Zugriff auf die Agenten, nur im Schulnetz</div></div>
+    <div class="werkzeuge-aktionen">
+      <div class="status-pill"><span class="dot" id="statusDot"></span><span id="statusText">prüfe Verbindungen …</span></div>
+      <button class="gear-btn" id="settingsToggle" aria-expanded="false" aria-controls="settingsDrawer">⚙ Endpunkte</button>
+    </div>
+  </div>
+
+  <div id="settingsDrawer">
+    <h3>Endpunkte (nur für diese Sitzung gespeichert, kein localStorage)</h3>
+    <div class="settings-grid">
+      <div class="field"><label for="urlOrchestrator">Orchestrator-Agent</label><input id="urlOrchestrator" value="http://localhost:9200"></div>
+      <div class="field"><label for="urlDb">DB-Agent</label><input id="urlDb" value="http://localhost:9999"></div>
+      <div class="field"><label for="urlReport">Report-Agent</label><input id="urlReport" value="http://localhost:9201"></div>
+      <div class="field"><label for="urlWartung">Wartungs-Agent (LAP)</label><input id="urlWartung" value="http://localhost:9101"></div>
+      <div class="field"><label for="urlLmStudio">LM Studio Endpunkt</label><input id="urlLmStudio" value="http://localhost:1234"></div>
+      <div class="field"><label for="lmModel">LM Studio Modellname</label><input id="lmModel" placeholder="z.B. llama-3-8b-instruct"></div>
+      <div class="field"><label for="lmKey">API-Key (optional)</label><input id="lmKey" type="password" placeholder="nur falls Endpunkt einen verlangt"></div>
+    </div>
+    <div class="settings-note">Live-Abrufe funktionieren nur, wenn diese Seite von einem Rechner mit Netzzugriff auf die Agenten geöffnet wird, und wenn die Agenten CORS für diesen Ursprung erlauben. Schlägt ein Abruf fehl, zeigen Cards und Konsole "demo"-Daten bzw. eine Fehlermeldung statt leer zu bleiben.</div>
+  </div>
+
   <section class="panel" id="chatConsolePanel" aria-labelledby="chatHeading">
     <div class="panel-head"><h2 id="chatHeading">Chat &amp; Konsole</h2></div>
     <div class="tabs">
@@ -9,7 +34,7 @@
     <div class="tab-panel active" id="tab-llm">
       <div class="chat-side">
         <div class="chat-log" id="llmLog">
-          <div class="msg sys">Verbunden mit lokalem LLM über LM Studio (OpenAI-kompatibel). Endpunkt in ⚙ Einstellungen anpassen.</div>
+          <div class="msg sys">Verbunden mit lokalem LLM über LM Studio (OpenAI-kompatibel). Endpunkt oben unter ⚙ Endpunkte anpassen.</div>
         </div>
         <div class="chat-row">
           <input id="llmInput" placeholder="Frage an das lokale LLM…" autocomplete="off">
@@ -55,3 +80,8 @@
     </div>
   </section>
 
+  <section aria-labelledby="cardsHeading">
+    <span class="eyebrow" id="cardsHeading">Agent- &amp; Instrument-Cards</span>
+    <div class="cards-row" id="cardsRow"></div>
+  </section>
+</section>

@@ -3,68 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Datenkrake Hauptseite</title>
+<title>Datenkrake – Start</title>
 <link rel="stylesheet" href="vendor/fonts.css">
 <link rel="stylesheet" href="index.css">
 </head>
-<body>
+<body data-seite="start">
 
-<header>
-  <div class="brand">
-    <div class="titles">
-      <h1>Daten<i>krake</i> Hauptseite</h1>
-      <div class="eyebrow">Agentensystem — MCP · A2A · LAP</div>
-    </div>
-  </div>
-  <div class="header-actions">
-    <div class="status-pill"><span class="dot" id="statusDot"></span><span id="statusText">prüfe Verbindungen …</span></div>
-    <button class="gear-btn" id="settingsToggle" aria-expanded="false" aria-controls="settingsDrawer">⚙ Einstellungen</button>
-  </div>
-</header>
-
-<div class="sig-rail" id="sigRail" aria-hidden="true"></div>
-
-<div id="settingsDrawer">
-  <h3>Endpunkte (nur für diese Sitzung gespeichert, kein localStorage)</h3>
-  <div class="settings-grid">
-    <div class="field"><label for="urlOrchestrator">Orchestrator-Agent</label><input id="urlOrchestrator" value="http://localhost:9200"></div>
-    <div class="field"><label for="urlDb">DB-Agent</label><input id="urlDb" value="http://localhost:9999"></div>
-    <div class="field"><label for="urlReport">Report-Agent</label><input id="urlReport" value="http://localhost:9201"></div>
-    <div class="field"><label for="urlWartung">Wartungs-Agent (LAP)</label><input id="urlWartung" value="http://localhost:9101"></div>
-    <div class="field"><label for="urlLmStudio">LM Studio Endpunkt</label><input id="urlLmStudio" value="http://localhost:1234"></div>
-    <div class="field"><label for="lmModel">LM Studio Modellname</label><input id="lmModel" placeholder="z.B. llama-3-8b-instruct"></div>
-    <div class="field"><label for="lmKey">API-Key (optional)</label><input id="lmKey" type="password" placeholder="nur falls Endpunkt einen verlangt"></div>
-  </div>
-  <div class="settings-note">Live-Abrufe funktionieren nur, wenn diese Seite von einem Rechner mit Netzzugriff auf die Agenten geöffnet wird, und wenn die Agenten CORS für diesen Ursprung erlauben. Schlägt ein Abruf fehl, zeigen Cards und Konsole "demo"-Daten bzw. eine Fehlermeldung statt leer zu bleiben.</div>
-</div>
-
-<nav class="topnav" aria-label="Inhaltsnavigation">
-  <a href="#lernpfade">🧭 Lernpfade</a>
-  <a href="#thema-projekt"><b>A</b> · Agiles Arbeiten</a>
-  <a href="#thema-crispdm"><b>B</b> · Theoretischer Unterbau</a>
-  <a href="#thema-e"><b>C</b> · Infrastruktur</a>
-  <a href="#thema-b"><b>D</b> · Datenerhebung</a>
-  <a href="#thema-d"><b>E</b> · Kommunikation</a>
-  <a href="#thema-c"><b>F</b> · Datenhaltung und -analyse</a>
-  <a href="#thema-ml"><b>G</b> · Machine Learning</a>
-  <a href="#thema-a"><b>H</b> · Agentensysteme</a>
-  <a href="#quiz">✎ Quiz</a>
-  <a href="#glossar">Glossar</a>
-</nav>
-
+<div id="kopf"></div>
 <div id="heroContent"></div>
 <main id="mainContent"></main>
+<div id="fuss"></div>
 
-<div class="quiz-float" id="quizFloat" aria-live="polite">
-  <span class="quiz-float-label" id="quizFloatLabel">Quiz-Punkte</span>
-  <span class="quiz-float-score" id="quizFloatScore">0 / 0</span>
-  <span class="quiz-float-sub" id="quizFloatSub">0 von 80 beantwortet</span>
-</div>
-
-<footer>
-  <a href="/">← zurück zur Hauptseite</a> · Datenkrake Hauptseite · Jakob-Preh-Schule · statische HTML-Seite, keine Daten verlassen euer Netz · gebaut auf <a href="https://github.com/FlowTheTensor/Datenkrake" target="_blank" rel="noopener">github.com/FlowTheTensor/Datenkrake</a> · mit KI-Unterstützung erstellt und von der Lehrkraft geprüft (<a href="https://github.com/FlowTheTensor/Datenkrake#hinweis-zur-entstehung-einsatz-von-ki" target="_blank" rel="noopener">mehr dazu</a>)
-</footer>
-<script src="vendor/mermaid.min.js"></script>
 <script src="content-loader.js" defer></script>
 </body>
 </html>

@@ -7,6 +7,10 @@ RUN docker-php-ext-install mysqli
 COPY Raspberry/web/audiodaten.php /var/www/html/
 COPY Raspberry/web/plcdaten.php /var/www/html/
 COPY Raspberry/web/index.html /var/www/html/
+COPY Raspberry/web/kapitel.html /var/www/html/
+COPY Raspberry/web/quiz.html /var/www/html/
+COPY Raspberry/web/glossar.html /var/www/html/
+COPY Raspberry/web/werkzeuge.html /var/www/html/
 COPY Raspberry/web/anlage-zwilling.html /var/www/html/
 COPY Raspberry/web/reise-eines-messwerts.html /var/www/html/
 COPY Raspberry/web/plc_daten.csv /var/www/html/
@@ -15,6 +19,7 @@ COPY Raspberry/web/index.js /var/www/html/index.js
 COPY Raspberry/web/content-loader.js /var/www/html/content-loader.js
 COPY Raspberry/web/glossar.js /var/www/html/glossar.js
 COPY Raspberry/web/lernpfade.js /var/www/html/lernpfade.js
+COPY Raspberry/web/kapitel.js /var/www/html/kapitel.js
 COPY Raspberry/web/content /var/www/html/content
 COPY Raspberry/web/vendor /var/www/html/vendor
 COPY Images/DatenbankAkustik.jpg /var/www/html/DatenbankAkustik.jpg

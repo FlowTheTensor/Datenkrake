@@ -169,7 +169,8 @@
         },
         {
           "kapitel": "H",
-          "anker": "chatConsolePanel",
+          "link": "werkzeuge.html#chatConsolePanel",
+          "linkText": "Zur Agenten-Konsole",
           "titel": "Die echten Agenten fragen",
           "aufgabe": "Sprecht in der Agenten-Konsole (nur im Schulnetz) mit dem Orchestrator. Vergleicht seinen Graphen mit eurem aus der Werkstatt."
         }

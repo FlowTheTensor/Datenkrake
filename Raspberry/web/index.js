@@ -5,7 +5,7 @@
   var rail = document.getElementById('sigRail');
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var shapes = ['dot','dot','dash'];
-  for (var i=0; i<26; i++){
+  for (var i=0; rail && i<26; i++){
     var el = document.createElement('span');
     el.className = shapes[i % shapes.length];
     if(!reduceMotion){
@@ -17,10 +17,12 @@
   /* ---------------- Settings drawer ---------------- */
   var toggle = document.getElementById('settingsToggle');
   var drawer = document.getElementById('settingsDrawer');
-  toggle.addEventListener('click', function(){
-    var open = drawer.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', open);
-  });
+  if(toggle && drawer){
+    toggle.addEventListener('click', function(){
+      var open = drawer.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open);
+    });
+  }
 
   /* ---------------- Overlays (Architektur + OPC-UA-Dokumentation) ---------------- */
   function setupOverlay(btnId, overlayId, closeId){
@@ -52,42 +54,6 @@
   setupOverlay('pollerOverlayBtn', 'pollerOverlay', 'pollerOverlayClose');
 
   function urlOf(fieldId){ return document.getElementById(fieldId).value.replace(/\/$/,''); }
-
-  /* ---------------- Reihenfolge der Themenblöcke ---------------- */
-  (function reorderThemeSections(){
-    var main = document.querySelector('main');
-    var themaCrispDm = document.getElementById('thema-crispdm');
-    var themaA = document.getElementById('thema-a');
-    var themaB = document.getElementById('thema-b');
-    var themaC = document.getElementById('thema-c');
-    var themaD = document.getElementById('thema-d');
-    var themaE = document.getElementById('thema-e');
-    var themaML = document.getElementById('thema-ml');
-    var quiz = document.getElementById('quiz');
-    var chatPanel = document.getElementById('chatConsolePanel');
-    if(!main || !themaCrispDm || !themaA || !themaB || !themaC || !themaD || !themaE || !themaML || !quiz) return;
-
-    if(chatPanel){
-      var infoA = themaA.querySelector('.info-box');
-      if(infoA){
-        infoA.insertAdjacentElement('afterend', chatPanel);
-      }
-    }
-
-    var archPanel = themaA.querySelector('section[aria-labelledby="archHeading"]');
-    var netPanel = themaE.querySelector('.panel');
-    if(archPanel && netPanel){
-      themaE.insertBefore(archPanel, netPanel);
-    }
-
-    main.insertBefore(themaCrispDm, quiz);
-    main.insertBefore(themaE, quiz);
-    main.insertBefore(themaB, quiz);
-    main.insertBefore(themaD, quiz);
-    main.insertBefore(themaC, quiz);
-    main.insertBefore(themaML, quiz);
-    main.insertBefore(themaA, quiz);
-  })();
 
   /* ---------------- KI-System links ---------------- */
   function wireKiLink(inputId, linkId){
@@ -430,6 +396,7 @@
         if (item.cat !== cat) return;
         var card = document.createElement('div');
         card.className = 'quiz-card quiz-border-'+item.cat.toLowerCase();
+        card.dataset.qi = qi;
         var optsHtml = item.options.map(function(opt, oi){
           return '<label class="quiz-opt" data-qi="'+qi+'">'+
             '<input type="radio" name="q'+qi+'" value="'+oi+'"> <span>'+opt+'</span></label>';
@@ -442,6 +409,7 @@
       });
       container.appendChild(topic);
     });
+    Object.keys(quizState).forEach(function(qi){ zeigeAntwort(qi); });
     container.querySelectorAll('input[type=radio]').forEach(function(input){
       input.addEventListener('change', function(){
         var qi = parseInt(input.closest('.quiz-opt').dataset.qi, 10);
@@ -451,14 +419,28 @@
     });
   }
 
+  /* Der Quiz-Stand gilt für diesen Browser-Tab (sessionStorage), damit Startseite,
+     Kapitel und Quizseite denselben Stand zeigen. Schließt man den Tab, ist er weg. */
+  var QUIZ_SPEICHER = 'datenkrake-quiz-v1';
   var quizState = {};
+  try { quizState = JSON.parse(sessionStorage.getItem(QUIZ_SPEICHER) || '{}') || {}; } catch(e){ quizState = {}; }
+  function quizSpeichern(){
+    try { sessionStorage.setItem(QUIZ_SPEICHER, JSON.stringify(quizState)); } catch(e){}
+  }
 
   function answerQuestion(qi, oi){
     if (quizState[qi] !== undefined) return;
     quizState[qi] = oi;
+    quizSpeichern();
+    zeigeAntwort(qi);
+    updateQuizScore();
+  }
+
+  function zeigeAntwort(qi){
+    var oi = quizState[qi];
     var item = QUIZ[qi];
-    var cardEls = document.querySelectorAll('.quiz-card');
-    var card = cardEls[qi];
+    var card = document.querySelector('.quiz-card[data-qi="'+qi+'"]');
+    if (!card) return;
     var labels = card.querySelectorAll('.quiz-opt');
     labels.forEach(function(label, idx){
       label.querySelector('input').disabled = true;
@@ -468,7 +450,6 @@
     var exp = document.getElementById('exp'+qi);
     exp.hidden = false;
     exp.textContent = (oi === item.correct ? '\u2713 Richtig. ' : '\u2717 Nicht ganz. ') + item.exp;
-    updateQuizScore();
   }
 
   function updateQuizScore(){
@@ -480,8 +461,8 @@
     var total = QUIZ.length;
     var fertig = answered === total;
 
-    document.getElementById('quizScore').textContent =
-      correct+' von '+answered+' richtig ('+total+' Fragen insgesamt)';
+    var scoreEl = document.getElementById('quizScore');
+    if (scoreEl) scoreEl.textContent = correct+' von '+answered+' richtig ('+total+' Fragen insgesamt)';
 
     // Stand pro Kapitel, auch für die Lernpfade (lernpfade.js)
     var stand = {};
@@ -496,7 +477,8 @@
           if (quizState[qi] === item.correct) topicCorrect++;
         }
       });
-      document.getElementById('quizTopicScore'+cat).textContent =
+      var topicScore = document.getElementById('quizTopicScore'+cat);
+      if (topicScore) topicScore.textContent =
         topicCorrect+' von '+topicAnswered+' richtig ('+topicQuestions.length+' Fragen)';
       stand[cat] = { richtig: topicCorrect, beantwortet: topicAnswered, gesamt: topicQuestions.length };
     });
@@ -507,6 +489,7 @@
     var floatSub = document.getElementById('quizFloatSub');
     var floatLabel = document.getElementById('quizFloatLabel');
     var floatBox = document.getElementById('quizFloat');
+    if (!floatBox) return;
     floatScore.textContent = correct+' / '+total;
     floatBox.classList.toggle('done', fertig);
     if (fertig){
@@ -523,26 +506,40 @@
   // Sichtbereich ist - folgt beim Scrollen mit (position: fixed + CSS-Klasse).
   var quizFloatEl = document.getElementById('quizFloat');
   var quizSection = document.getElementById('quiz');
-  if ('IntersectionObserver' in window){
-    var quizObserver = new IntersectionObserver(function(entries){
-      entries.forEach(function(entry){
-        quizFloatEl.classList.toggle('visible', entry.isIntersecting);
-      });
-    }, {threshold: 0.1});
-    quizObserver.observe(quizSection);
-  } else {
-    // Fallback ohne IntersectionObserver: immer sichtbar sobald Quiz gerendert ist
-    quizFloatEl.classList.add('visible');
+  if (quizFloatEl && quizSection){
+    if ('IntersectionObserver' in window){
+      var quizObserver = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          quizFloatEl.classList.toggle('visible', entry.isIntersecting);
+        });
+      }, {threshold: 0.1});
+      quizObserver.observe(quizSection);
+    } else {
+      quizFloatEl.classList.add('visible');
+    }
   }
 
-  document.getElementById('quizReset').addEventListener('click', function(){
-    quizState = {};
+  var quizList = document.getElementById('quizList');
+  var quizReset = document.getElementById('quizReset');
+  if (quizReset){
+    quizReset.addEventListener('click', function(){
+      quizState = {};
+      quizSpeichern();
+      renderQuiz();
+      updateQuizScore();
+    });
+  }
+  if (quizList){
     renderQuiz();
-    updateQuizScore();
-  });
-
-  renderQuiz();
+    // quiz.html#D öffnet direkt das Kapitel D
+    var quizZiel = /^#([A-H])$/.exec(location.hash);
+    if (quizZiel){
+      var quizTopic = document.getElementById('quizTopic'+quizZiel[1]);
+      if (quizTopic){ quizTopic.open = true; quizTopic.scrollIntoView({block:'start'}); }
+    }
+  }
   updateQuizScore();
+
   async function loadCards(){
     var row = document.getElementById('cardsRow');
     row.innerHTML = '';
@@ -569,10 +566,12 @@
       text.textContent = 'alle '+CARD_DEFS.length+' Agenten live';
     }
   }
-  loadCards();
-  ['urlOrchestrator','urlDb','urlReport','urlWartung'].forEach(function(id){
-    document.getElementById(id).addEventListener('change', loadCards);
-  });
+  if (document.getElementById('cardsRow')){
+    loadCards();
+    ['urlOrchestrator','urlDb','urlReport','urlWartung'].forEach(function(id){
+      document.getElementById(id).addEventListener('change', loadCards);
+    });
+  }
 
   /* ---------------- Tabs ---------------- */
   document.querySelectorAll('.tab-btn').forEach(function(btn){
@@ -631,8 +630,10 @@
       btn.disabled = false;
     }
   }
-  document.getElementById('llmSend').addEventListener('click', sendLlm);
-  document.getElementById('llmInput').addEventListener('keydown', function(e){ if(e.key==='Enter') sendLlm(); });
+  if (document.getElementById('llmSend')){
+    document.getElementById('llmSend').addEventListener('click', sendLlm);
+    document.getElementById('llmInput').addEventListener('keydown', function(e){ if(e.key==='Enter') sendLlm(); });
+  }
 
   /* ---------------- Agenten-Konsole (A2A best effort) ---------------- */
   async function sendAgent(){
@@ -664,8 +665,10 @@
       btn.disabled = false;
     }
   }
-  document.getElementById('agentSend').addEventListener('click', sendAgent);
-  document.getElementById('agentInput').addEventListener('keydown', function(e){ if(e.key==='Enter') sendAgent(); });
+  if (document.getElementById('agentSend')){
+    document.getElementById('agentSend').addEventListener('click', sendAgent);
+    document.getElementById('agentInput').addEventListener('keydown', function(e){ if(e.key==='Enter') sendAgent(); });
+  }
 
   /* ---------------- Agenten-Graphen (LangGraph, Mermaid-Live-Abruf) ---------------- */
   if (window.mermaid) { mermaid.initialize({ startOnLoad: false, theme: 'neutral' }); }
@@ -690,5 +693,11 @@
       btn.disabled = false;
     }
   }
-  document.getElementById('graphLoad').addEventListener('click', ladeAgentGraph);
+  if (document.getElementById('graphLoad')){
+    document.getElementById('graphLoad').addEventListener('click', ladeAgentGraph);
+  }
+  if (location.hash.length > 1){
+    var hashZiel = document.getElementById(location.hash.slice(1));
+    if (hashZiel && !document.body.dataset.seite.match(/kapitel/)) hashZiel.scrollIntoView({block:'start'});
+  }
 })();

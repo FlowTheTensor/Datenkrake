@@ -8,16 +8,32 @@ Der Dienst wird ueber Docker Compose gestartet und ist auf Port `80` erreichbar.
 
 ## Hauptseite modular bearbeiten
 
-Die Hauptseite ist bewusst in drei Dateien getrennt:
+Die Hauptseite besteht aus fuenf kleinen Seiten, die sich Kopf, Navigation, Stil und Skripte teilen:
 
-- `index.html` enthaelt nur die Seitenstruktur und Inhalte.
+| Seite | Inhalt |
+|---|---|
+| `index.html` | Start: Dienste auf dem Pi, die acht Kapitel als Kacheln, Lernpfade |
+| `kapitel.html` | Kapitel A–H mit Seitenleiste, es ist immer nur ein Kapitel sichtbar |
+| `quiz.html` | Quiz zu allen Kapiteln |
+| `glossar.html` | Glossar mit Suche und Filter |
+| `werkzeuge.html` | LLM-Chat, Agenten-Konsole, Agenten-Graphen, Agent-Cards, Endpunkte |
+
+- Jede Seite sagt mit `<body data-seite="…">`, welche Bausteine sie braucht. `content-loader.js` laedt dazu
+  die HTML-Fragmente aus `content/` und startet danach `index.js`, die seitenspezifischen Skripte und `glossar.js`.
+- `content/kopf.html` und `content/fuss.html` sind Kopf mit Navigation und Fusszeile aller Seiten.
+- `content/hero.html` ist der Einstieg der Startseite (Dienste-Leiste und Kapitelkacheln).
+- `content/thema-*.html` sind die Kapitel, `content/quiz.html`, `content/glossar.html` und
+  `content/werkzeuge.html` die Inhalte der Unterseiten.
 - `index.css` enthaelt das komplette Layout und Styling.
-- `index.js` enthaelt Interaktionen, API-Aufrufe, Agent-Cards und Quizlogik.
-- `content/hero.html` enthaelt den Einstiegsbereich.
-- `content/chat.html`, `content/thema-*.html`, `content/quiz.html` und `content/glossar.html` enthalten die einzelnen Inhaltsbereiche.
-- `content-loader.js` laedt die HTML-Fragmente und startet danach `index.js`, `glossar.js` und `lernpfade.js`.
+- `index.js` enthaelt Interaktionen, API-Aufrufe, Agent-Cards und Quizlogik. Der Quiz-Stand liegt im
+  `sessionStorage` (Schluessel `datenkrake-quiz-v1`) und gilt, solange der Browser-Tab offen ist.
+- `kapitel.js` baut die Seitenleiste und die Blaetterleiste und zeigt das Kapitel aus der Adresse:
+  `kapitel.html#D` (Kapitel), `kapitel.html#twin-panel` (Stelle in einem Kapitel),
+  `kapitel.html?oeffne=archOverlayBtn#C` (Kapitel zeigen und einen Knopf ausloesen).
+  `quiz.html#D` oeffnet die Fragen zu Kapitel D.
 - `content/glossar.json` enthaelt alle Glossarbegriffe, `glossar.js` baut daraus den Glossar-Bereich und die Tooltips.
 - `reise-eines-messwerts.html` ist eine eigenstaendige Vertiefungsseite (SPS-Impuls und Akustikmessung Schritt fuer Schritt). Die Inhalte stehen als Liste `REISEN` im Skript der Seite. Bereiche mit `data-glossar-bereich` bekommen ebenfalls Glossar-Tooltips.
+- Neue Seiten muessen auch im `Dockerfile` per `COPY` eingetragen werden.
 
 ## Lernpfade anpassen
 
@@ -39,8 +55,8 @@ Die Lernpfade („Erster Überblick“, „Automatisierer“, „Datenanalyst“
 - Ohne `kapitel` braucht der Schritt einen `link` (mit `linkText`), z. B. auf
   `reise-eines-messwerts.html#sps-3`.
 - `anker` springt statt zum Kapitelanfang zu einer id oder Klasse im Kapitel.
-- `aktion` ist ein Zusatzknopf: `klick` drueckt einen vorhandenen Button (Overlay
-  oeffnen), `link` oeffnet eine Seite in neuem Tab.
+- `aktion` ist ein Zusatzknopf: `klick` wechselt ins Kapitel und drueckt dort einen Button
+  (Overlay oeffnen), `link` oeffnet eine Seite in neuem Tab.
 - Der Fortschritt liegt nur im `localStorage` des jeweiligen Browsers
   (Schluessel `datenkrake-lernpfade-v1`).
 
@@ -70,7 +86,7 @@ nicht angefasst werden:
 - Nicht markiert werden Ueberschriften, Links, Buttons, Code, Diagramme und das
   Quiz (damit Tooltips keine Antworten verraten). Soll ein Bereich sonst frei
   bleiben, bekommt er das Attribut `data-kein-glossar`.
-- Direktlink auf einen Eintrag: `index.html#glossar-<id>`.
+- Direktlink auf einen Eintrag: `glossar.html#glossar-<id>`.
 
 Bei kuenftigen Aenderungen sollte nur die jeweils zustaendige Datei geoeffnet
 werden. Das spart Kontext und Token. Bilder werden als eigene Dateien aus dem

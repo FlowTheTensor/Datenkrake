@@ -269,7 +269,7 @@
       var fuss = el('div', 'schritt-fuss');
       s.kapitel.forEach(function(k){
         var a = txt('a', 'kap', 'Kapitel '+k+' · '+KAPITEL[k][1]);
-        a.href = 'index.html#'+KAPITEL[k][0];
+        a.href = 'kapitel.html#'+k;
         fuss.appendChild(a);
       });
       [].concat(s.repo).forEach(function(pfad){
