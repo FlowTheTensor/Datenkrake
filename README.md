@@ -17,22 +17,7 @@ Eine eigene Modellanlage ist nicht nötig. Die Ausbaustufen zeigen, was vom rein
 IoT-Grundstack der Datenkrake sind Audioerfassung, MQTT, MariaDB und
 Web-Dashboard und eine industrielle SPS-Anbindung
 (OPC-UA/Node-RED), einen Operational Historian, einen Data-Lake-Stack
-sowie ein **Agentensystem**, das drei KI-Agentenprotokolle an einer
-realen Lernanlage demonstriert:
-
-- **MCP** (Model Context Protocol) — verbindet ein Sprachmodell (Claude
-  Desktop) mit Werkzeugen und Daten.
-- **A2A** (Agent-to-Agent) — verbindet eigenständige Agenten
-  miteinander (Orchestrator delegiert an DB- und Report-Agent).
-- **LAP** (Local Agent Protocol) — verbindet einen Agenten mit einem
-  physischen Zusatzgerät (Wartungs-Agent), inklusive expliziter
-  Sicherheitsbestätigung vor jeder Aktion.
-
-Jeder dieser Agenten ist dabei bereits sein eigener **Harness**: die
-Schleife aus LLM-Aufruf, Tool-Ausführung und Gedächtnis, die aus einem
-rohen Sprachmodell überhaupt erst etwas macht, das selbstständig
-Werkzeuge benutzen kann. Harness ist also keine zusätzliche Komponente
-neben MCP/A2A/LAP, sondern eine Eigenschaft der Agenten selbst.
+sowie ein **Agentensystem**.
 
 Weiterentwickelt wird die Anlage im Unterricht **agil**: Stationsteams
 arbeiten mit Scrum light und einem Kanban-Board in Forgejo, das ebenfalls
