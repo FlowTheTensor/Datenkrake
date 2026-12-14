@@ -92,10 +92,9 @@ erste Sicherung). Schritt für Schritt im [Haupt-README](README.md#schnellstart-
 - Leitstand unter `http://datenkrake.local`, jetzt mit Live-Status
 - **MQTT** (Mosquitto) zum Ausprobieren von Publish/Subscribe und Topics
 - **Node-RED** mit dem mitgelieferten **OPC-UA-Demo-Server**. Er bildet die zehn
-  Stationen der Modellanlage mit ihren echten Node-IDs nach, simuliert
-  Aufträge, Bandsensoren, Motoren, Lagerbestände, Störungen und Ausschuss und
-  bietet zusätzlich einen einfachen Lernserver (Tank, Förderband) zum Lesen
-  und Schreiben. Damit lässt sich die Kette OPC-UA → Node-RED → MQTT →
+  SPSen der Modellanlage mit ihren echten Node-IDs nach und spielt echte
+  Aufzeichnungen der Anlage ab (wahlweise einen nachgebildeten Ablauf mit
+  Störungen und Ausschuss). Damit lässt sich die Kette OPC-UA → Node-RED → MQTT →
   Datenbank → digitaler Zwilling komplett aufbauen, ohne dass eine SPS da ist
   ([`Raspberry/opcua_demo_server/README.md`](Raspberry/opcua_demo_server/README.md)).
 - **MariaDB** und **InfluxDB** mit **Grafana** für SQL-Abfragen und Dashboards
@@ -106,8 +105,8 @@ erste Sicherung). Schritt für Schritt im [Haupt-README](README.md#schnellstart-
   selbst einen gekennzeichneten synthetischen Datensatz
   ([`Agentensystem/ml_training/README.md`](Agentensystem/ml_training/README.md)).
 
-**Grenzen:** Ohne Akustik oder SPS kommen nur die simulierten Werte des
-Demo-Servers in die Datenbank. Der digitale Zwilling auf dem Pi spielt die
+**Grenzen:** Ohne Akustik oder SPS kommen nur die Werte des Demo-Servers
+in die Datenbank. Der digitale Zwilling auf dem Pi spielt die
 mitgelieferte Aufzeichnung unserer Modellanlage ab, bis die eigene Datenbank
 Produktionen enthält. Mit `Raspberry/nodered/demo_modus.py an` liefert der
 Demo-Server solche Produktionen selbst.

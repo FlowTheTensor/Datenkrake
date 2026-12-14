@@ -49,7 +49,7 @@ class Ausgabe:
 async def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--rechner", default="localhost")
-    p.add_argument("--port", type=int, default=4840, help="Port des Lernservers (Station n = Port + n)")
+    p.add_argument("--port", type=int, default=4840, help="Port der Steuerung (Station n = Port + n)")
     p.add_argument("--auswahl", type=Path, default=HIER.parent.parent / "UAExpertExport" / "NodesAuswahl.txt")
     p.add_argument("--sekunden", type=float, default=0, help="nach so vielen Sekunden beenden (0 = nie)")
     args = p.parse_args()
@@ -60,16 +60,14 @@ async def main() -> None:
         nach_station.setdefault(nr, []).append((station, node_id))
 
     clients = []
-    # Lernserver: alle Variablen außer der Steuerung
-    lern = Client(f"opc.tcp://{args.rechner}:{args.port}/freeopcua/server/")
-    await lern.connect()
-    clients.append(lern)
-    lern_ids = ["Station1.Zykluszeit", "Tank.Fuellstand", "Tank.Temperatur", "Tank.Pumpe", "Tank.Heizung",
-                "Foerderband.Geschwindigkeit", "Foerderband.Teilezaehler", "Foerderband.Teilegewicht",
-                "Simulation.Status"]
-    namen = {f"ns=2;s={i}": f"Lernserver {i}" for i in lern_ids}
-    sub = await lern.create_subscription(500, Ausgabe(namen))
-    await sub.subscribe_data_change([lern.get_node(f"ns=2;s={i}") for i in lern_ids])
+    # Steuerung: Modus und Status
+    steuer = Client(f"opc.tcp://{args.rechner}:{args.port}")
+    await steuer.connect()
+    clients.append(steuer)
+    steuer_ids = ["Demo.Modus", "Demo.Status"]
+    namen = {f"ns=2;s={i}": f"Steuerung {i}" for i in steuer_ids}
+    sub = await steuer.create_subscription(2000, Ausgabe(namen))
+    await sub.subscribe_data_change([steuer.get_node(f"ns=2;s={i}") for i in steuer_ids])
 
     for nr, eintraege in sorted(nach_station.items()):
         c = Client(f"opc.tcp://{args.rechner}:{args.port + nr}")

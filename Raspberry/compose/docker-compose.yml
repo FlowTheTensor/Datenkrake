@@ -157,17 +157,18 @@ services:
 
   # Simulierter OPC-UA-Server für den Unterricht, falls keine echte
   # S7-1500/ET200SP im Netz erreichbar ist. Siehe Raspberry/opcua_demo_server/.
-  # 4840 = Lernserver (Tank, Förderband, Steuerung der Simulation)
   # 4841-4850 = Nachbildung der Stationen 1-10 mit den echten Node-IDs
-  #             (4841 = Leitstand 192.168.36.1, 4842 = Palettenlager1 192.168.36.2, ...)
+  #             (4841 = Leitstand 192.168.36.1, 4842 = Palettenlager1 192.168.36.2, ...),
+  #             Werte aus echten Aufzeichnungen der Anlage
+  # 4840 = Steuerung für die Lehrkraft (Pause, Tempo, Status)
   # Node-RED auf die Demo umschalten: python3 Raspberry/nodered/demo_modus.py an
   opcua_demo_server:
     build: ../opcua_demo_server
     container_name: opcua-demo-server
     restart: unless-stopped
     environment:
-      SIM_TEMPO: "1.0"
-      SIM_STOERUNGEN: "0.01"
+      DEMO_MODUS: "aufzeichnung"   # oder "simulation"
+      DEMO_TEMPO: "1.0"
     volumes:
       - ../../UAExpertExport:/app/UAExpertExport:ro
     ports:

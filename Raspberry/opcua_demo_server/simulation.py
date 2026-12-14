@@ -16,8 +16,13 @@ An jeder Station passiert dasselbe wie an der echten Anlage:
 Der Leitstand setzt zu Beginn eines Auftrags dbHMI.uiSeriennummer > 0 und am
 Ende wieder auf 0, genau das wertet der digitale Zwilling aus.
 
-Damit es im Unterricht etwas zu entdecken gibt, kommen dazu:
-- Störungen (selten zufällig oder per Knopfdruck am Lernserver)
+Zeiten und Bewegungen (Rechtslauf, kurzes Zurückfahren mit Linkslauf zum
+Positionieren) sind an der Aufzeichnung einer echten Produktion
+(aufzeichnungen/2026-10-26_produktion.csv) ausgerichtet.
+
+Dieser Modus ist für längere Datenreihen gedacht. Standard ist das Abspielen
+echter Aufzeichnungen (aufzeichnung.py). Dazu kommen hier:
+- Störungen (selten zufällig oder per Demo.StoerungAusloesen auf Port 4840)
 - Ausschuss an der Qualitätskontrolle
 - Verschleiß an der Presse: der Pressvorgang wird langsam länger, bis nach
   einer Störung "Wartung" wieder alles normal ist (Predictive Maintenance)
@@ -28,9 +33,9 @@ from __future__ import annotations
 import asyncio
 import logging
 import random
-from dataclasses import dataclass, field
 
 from anlage import Station
+from steuerung import Steuerung
 
 log = logging.getLogger("demo.simulation")
 
@@ -39,8 +44,10 @@ PL1, ROHLAGER, ABFUELLEN, KAMERA, HANDLING, PRESSE, PL2, TS_ROBOTER, TS_HRL = 2,
 WEG = [PL1, ROHLAGER, ABFUELLEN, TS_ROBOTER, KAMERA, HANDLING, PRESSE, PL2]
 
 # Bearbeitungszeit je Station in Sekunden (bei Tempo 1)
-BEARBEITUNG = {PL1: 3, ROHLAGER: 3, ABFUELLEN: 5, TS_ROBOTER: 2, KAMERA: 3,
-               HANDLING: 4, PRESSE: 4, PL2: 3}
+BEARBEITUNG = {PL1: 2, ROHLAGER: 5, ABFUELLEN: 8, TS_ROBOTER: 5, KAMERA: 7,
+               HANDLING: 6, PRESSE: 7, PL2: 3}
+# An diesen Stationen fährt das Band in der Aufzeichnung kurz zurück (Linkslauf)
+PENDELN = {ROHLAGER, ABFUELLEN, KAMERA, HANDLING, PRESSE}
 
 STOERUNGEN = [
     (101, "Lichtschranke verschmutzt"),
@@ -55,17 +62,6 @@ ZUSTAND_WARTET, ZUSTAND_ARBEITET, ZUSTAND_STOERUNG = 2, 3, 4
 
 MES = '"dbMESStation".'
 AUFTRAG = '"dbOPCLeitstand"."uvlaVonLeitstandAuftrag"."uiAuftragsnummer"'
-
-
-@dataclass
-class Steuerung:
-    """Wird vom Lernserver (Port 4840, Ordner "Simulation") beschrieben."""
-    pause: bool = False
-    tempo: float = 1.0
-    stoerung_angefordert: set[int] = field(default_factory=set)
-    stoerung_wahrscheinlichkeit: float = 0.01
-    status: str = "startet"
-    auftrag: int = 0
 
 
 class Produktion:
@@ -89,12 +85,7 @@ class Produktion:
             await station.setze(node_id, wert)
 
     async def warte(self, sekunden: float) -> None:
-        """Wartet simulierte Sekunden: Pause hält an, Tempo beschleunigt."""
-        rest = sekunden
-        while rest > 0:
-            await asyncio.sleep(0.1)
-            if not self.steuerung.pause:
-                rest -= 0.1 * max(0.1, self.steuerung.tempo)
+        await self.steuerung.warte(sekunden)
 
     async def band(self, nr: int, rechts: bool = False, links: bool = False) -> None:
         self.band_laeuft[nr] = rechts or links
@@ -149,7 +140,6 @@ class Produktion:
         self.auftragsnummer += 1
         self.seriennummer = self.seriennummer + 1 if self.seriennummer < 65000 else 1001
         nr_auftrag = self.auftragsnummer
-        self.steuerung.auftrag = nr_auftrag
 
         farbe = random.choice([1, 2, 3])
         mengen = [random.randint(0, 3) for _ in range(3)]
@@ -190,9 +180,15 @@ class Produktion:
 
         # 1. Einfahrt
         await self.band(nr, rechts=True)
-        await self.warte(1.0)
+        await self.warte(random.uniform(1.0, 1.5))
         await self.sensor(nr, links=True)
-        await self.warte(1.0)
+        await self.warte(random.uniform(1.0, 2.0))
+        if nr in PENDELN:
+            # kurz zurück und wieder vor, um das Werkstück zu positionieren
+            await self.band(nr, links=True)
+            await self.warte(random.uniform(1.0, 2.5))
+            await self.band(nr, rechts=True)
+            await self.warte(random.uniform(1.0, 2.5))
         await self.band(nr)
         await self.setze(nr, MES + '"Arbeitsgang"', 1)
 
@@ -207,9 +203,9 @@ class Produktion:
         # 3. Ausfahrt
         await self.sensor(nr, links=False)
         await self.band(nr, rechts=True)
-        await self.warte(0.8)
+        await self.warte(random.uniform(1.0, 2.0))
         await self.sensor(nr, rechts=True)
-        await self.warte(1.0)
+        await self.warte(random.uniform(1.5, 2.5))
         await self.sensor(nr, rechts=False)
         await self.band(nr)
 

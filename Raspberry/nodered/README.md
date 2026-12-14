@@ -14,8 +14,8 @@ S7-1500 / ET200SP --OPC-UA--> Node-RED --MQTT (plc/...)--> Mosquitto (bestehend)
 ## Ohne echte SPS testen
 
 `../opcua_demo_server/` bildet die zehn SPSen der Modellanlage mit ihren
-echten Node-IDs nach (Ports 4841 bis 4850) und bietet auf Port 4840 einen
-einfachen Lernserver. Ein Befehl stellt alle Endpoints der Flows auf den
+echten Node-IDs nach (Ports 4841 bis 4850) und spielt echte Aufzeichnungen
+der Anlage ab. Ein Befehl stellt alle Endpoints der Flows auf den
 Demo-Server um und wieder zurück:
 
 ```bash
@@ -34,12 +34,10 @@ Details in [`../opcua_demo_server/README.md`](../opcua_demo_server/README.md).
    weil der Host-Ordner sie überdeckt. Fehlt `data/flows.json`, holt
    `../setup_iot_stack.sh` den committeten Stand aus Git zurück.
 2. Editor öffnen: `http://datenkrake.local:1880`
-3. Im Flow den Endpoint-Node **"SPS-Endpoint"** auf die echte OPC-UA-Adresse
-   umstellen (`opc.tcp://<plc-ip>:4840/...`) und im Item-Node
-   **"Zykluszeit lesen"** die tatsächliche Node-ID eintragen (die
-   mitgelieferte `ns=2;s=Station1.Zykluszeit` passt nur zum Demo-Server).
-4. Diesen Ast (Item-Node → Client-Node → Function-Node → MQTT-Out) für
-   jeden weiteren Tag/jede weitere Station duplizieren.
+3. Die Endpoint-Nodes zeigen auf die zehn SPSen der Anlage
+   (`opc.tcp://192.168.36.<n>:4840`). Welche Knoten gelesen werden, steht in
+   `data/NodesAuswahl.txt`. Ohne Anlage mit `demo_modus.py an` auf den
+   Demo-Server umstellen (siehe oben).
 
 ## Bestehende Installation aktualisieren
 
@@ -267,8 +265,7 @@ Ein eigener Node-RED-Flow, der aus der OPC-UA-Datenstruktur die relevanten Messw
   Einzelwert), trotzdem beim ersten Test den zusätzlichen Debug-Node im
   Flow ("OPC-UA Rohantwort") beobachten und die Function bei Bedarf
   anpassen.
-- Die Node-IDs im Beispiel-Flow (`ns=2;s=Station1.Zykluszeit`) sind
-  Platzhalter, passend zum mitgelieferten Demo-Server – reale S7-1500-
-  Node-IDs sind anlagenspezifisch und müssen vor Ort ermittelt werden
+- Die Node-IDs in `NodesAuswahl.txt` gehören zu unserer Modellanlage. Eine
+  andere S7-1500 hat eigene Node-IDs, die vor Ort ermittelt werden müssen
   (z. B. über den "Browse"-Modus von `node-red-contrib-opcua` oder ein
   Tool wie UAExpert).

@@ -142,7 +142,7 @@ greifen genau dieses Problem auf.
 
 - [`Raspberry/nodered/`](../Raspberry/nodered): Flows, Stations-Tabs, Flow-Verlauf
 - [`UAExpertExport/`](../UAExpertExport): OPC-UA-Dokumentation aller Stationen
-- [`Raspberry/opcua_demo_server/`](../Raspberry/opcua_demo_server): Unterricht ohne SPS, mit Lernserver (Port 4840), simulierter Modellanlage (Ports 4841 bis 4850) und Unterrichtsideen
+- [`Raspberry/opcua_demo_server/`](../Raspberry/opcua_demo_server): Unterricht ohne Anlagenverbindung: die zehn SPSen mit echten Node-IDs auf den Ports 4841 bis 4850, Werte aus echten Aufzeichnungen
 - [`Raspberry/mosquitto/`](../Raspberry/mosquitto): Broker-Konfiguration
 - „Reise eines Messwerts“, Halte 2–5
 - Quiz Kapitel E auf der Hauptseite
