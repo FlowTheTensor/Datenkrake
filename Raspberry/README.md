@@ -85,7 +85,7 @@ Alle Container sind im Docker-Netzwerk `iot-net` verbunden.
 | `historian_bridge` | `historian-bridge` | keine | Schreibt MQTT-Messwerte nach InfluxDB |
 | `grafana` | `grafana` | `3000` | Dashboards fuer InfluxDB-Daten |
 | `nodered` | `nodered` | `1880` | OPC-UA-Client und PLC-MQTT-Publisher |
-| `opcua_demo_server` | `opcua-demo-server` | `4840` | Simulierter OPC-UA-Server fuer Tests |
+| `opcua_demo_server` | `opcua-demo-server` | `4840`-`4850` | Simulierter OPC-UA-Server: Lernserver (4840) und Nachbildung der zehn Stationen (4841-4850) |
 | `forgejo` | `forgejo` | `3001`, `2222` | Backlog, Kanban-Board und Deploy-Verlauf fuer das agile Arbeiten |
 
 Die Portzuordnung ist in `compose/docker-compose.yml` definiert. Ein Eintrag "keine" bedeutet, dass der Dienst nur intern ueber das Docker-Netzwerk erreichbar ist.

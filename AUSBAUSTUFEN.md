@@ -91,10 +91,12 @@ erste Sicherung). Schritt für Schritt im [Haupt-README](README.md#schnellstart-
 
 - Leitstand unter `http://datenkrake.local`, jetzt mit Live-Status
 - **MQTT** (Mosquitto) zum Ausprobieren von Publish/Subscribe und Topics
-- **Node-RED** mit dem mitgelieferten **OPC-UA-Demo-Server**. Der simuliert einen
-  einzelnen Wert, eine schwankende Zykluszeit mit gelegentlichen Ausreißern.
-  Damit lässt sich die Kette OPC-UA → Node-RED → MQTT → Datenbank komplett
-  aufbauen, ohne dass eine SPS da ist
+- **Node-RED** mit dem mitgelieferten **OPC-UA-Demo-Server**. Er bildet die zehn
+  Stationen der Modellanlage mit ihren echten Node-IDs nach, simuliert
+  Aufträge, Bandsensoren, Motoren, Lagerbestände, Störungen und Ausschuss und
+  bietet zusätzlich einen einfachen Lernserver (Tank, Förderband) zum Lesen
+  und Schreiben. Damit lässt sich die Kette OPC-UA → Node-RED → MQTT →
+  Datenbank → digitaler Zwilling komplett aufbauen, ohne dass eine SPS da ist
   ([`Raspberry/opcua_demo_server/README.md`](Raspberry/opcua_demo_server/README.md)).
 - **MariaDB** und **InfluxDB** mit **Grafana** für SQL-Abfragen und Dashboards
 - **Forgejo** mit Backlog, Kanban-Board und Schülerkonten. Damit funktioniert
@@ -104,9 +106,11 @@ erste Sicherung). Schritt für Schritt im [Haupt-README](README.md#schnellstart-
   selbst einen gekennzeichneten synthetischen Datensatz
   ([`Agentensystem/ml_training/README.md`](Agentensystem/ml_training/README.md)).
 
-**Grenzen:** Ohne Akustik oder SPS kommen nur die Werte des Demo-Servers in die
-Datenbank. Der digitale Zwilling auf dem Pi spielt deshalb die mitgelieferte
-Aufzeichnung unserer Modellanlage ab, bis die eigene Datenbank Produktionen enthält.
+**Grenzen:** Ohne Akustik oder SPS kommen nur die simulierten Werte des
+Demo-Servers in die Datenbank. Der digitale Zwilling auf dem Pi spielt die
+mitgelieferte Aufzeichnung unserer Modellanlage ab, bis die eigene Datenbank
+Produktionen enthält. Mit `Raspberry/nodered/demo_modus.py an` liefert der
+Demo-Server solche Produktionen selbst.
 
 ---
 
@@ -158,7 +162,8 @@ Code und Einrichtung: [`ArduinoUnoQ/`](ArduinoUnoQ).
    (Beispiele und Struktur: [`UAExpertExport/`](UAExpertExport)).
 2. Die gewünschten Knoten in Node-RED eintragen und den OPC-UA-Endpoint auf die
    eigene SPS umstellen ([`Raspberry/nodered/README.md`](Raspberry/nodered/README.md)).
-3. Den Demo-Server dann nicht mehr starten.
+3. Falls Node-RED vorher auf den Demo-Server gestellt war:
+   `sudo python3 Raspberry/nodered/demo_modus.py aus --neustart`.
 
 **Damit geht:**
 

@@ -1,0 +1,4 @@
+
+# Demo-Server: lokale Python-Umgebung und Sicherungen des Demo-Umschalters
+opcua_demo_server/.venv/
+nodered/data/flows.json.vor-demo-modus-*

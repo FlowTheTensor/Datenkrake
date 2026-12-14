@@ -85,7 +85,7 @@ Business bzw. Data Understanding zurückfließen.*
 | **USB-Stick** | ab 16 GB, exFAT, Bezeichnung `DATENKRAKE`; am besten zwei im Wechsel | Datensicherung aller Arbeitsstände, siehe [Datensicherung](#datensicherung) |
 | **Internetverbindung** | für den Pi während der Installation | Docker-Installation, Image-Pull |
 | **Arduino UNO Q** | mit USB-Mikrofon/Webcam | Audio-Erfassung, FFT, lokale KI-Inferenz (Edge AI); Anschluss nur über PD-fähige Dockingstation, siehe Reihenfolge unten |
-| **SPS-Modellanlage** (optional) | z. B. S7-1500/ET200SP mit OPC-UA-Freigabe, 10 Stationen im Anlagen-Netz `192.168.36.0/24` | reale Prozesswerte via OPC-UA → Node-RED. Ohne echte Anlage übernimmt der mitgelieferte `opcua_demo_server` einen simulierten Tag |
+| **SPS-Modellanlage** (optional) | z. B. S7-1500/ET200SP mit OPC-UA-Freigabe, 10 Stationen im Anlagen-Netz `192.168.36.0/24` | reale Prozesswerte via OPC-UA → Node-RED. Ohne echte Anlage bildet der mitgelieferte `opcua_demo_server` alle zehn Stationen simuliert nach |
 | **Windows-/Linux-PC oder Laptop** | mit Claude Desktop | MCP-Client, Anzeige des Leitstands, Bedienung der Agenten-Konsole |
 | **Optionaler zweiter Rechner** (Schulserver/Lehrer-PC) | mehrere GB freier RAM | eigenständiger Data-Lake-Stack (MinIO, Nessie, Spark/Jupyter) — bewusst **nicht** auf dem Pi, da deutlich ressourcenhungriger |
 | **LM Studio** (optional) | beliebiger Rechner mit genug RAM/VRAM für ein lokales LLM | lokales Sprachmodell für die Agenten (statt Cloud-API) |
@@ -177,8 +177,9 @@ Entscheidungen oder Passwörter der Lehrkraft gefragt sind:
    Start etwa eine Minute länger.
 3. **SPS-Anbindung prüfen:** Im Node-RED-Editor laufen der produktive Tab
    und je ein Tab pro Station. Ohne echte Anlage antworten die SPSen nicht;
-   zum Ausprobieren gibt es den `opcua_demo_server`
-   (siehe [`Raspberry/nodered/README.md`](Raspberry/nodered/README.md)).
+   zum Ausprobieren gibt es den `opcua_demo_server`, auf den
+   `sudo python3 Raspberry/nodered/demo_modus.py an --neustart` alle Flows
+   umstellt (siehe [`Raspberry/opcua_demo_server/README.md`](Raspberry/opcua_demo_server/README.md)).
 4. **Forgejo einrichten:** Lehrkraft-Konto, Projekt-Repo mit Labels und
    Issue-Vorlagen sowie die Schülerkonten anlegen:
 
@@ -309,7 +310,7 @@ DataLake/              eigenständiger Data-Lake-Stack (MinIO, Nessie, Spark/Jup
 - [`Raspberry/forgejo/README.md`](Raspberry/forgejo/README.md) — Agiles Arbeiten: Forgejo, Scrum light, Kanban, Startbacklog
 - [`Raspberry/backup/README.md`](Raspberry/backup/README.md) — Datensicherung auf USB-Stick und Wiederherstellung
 - [`Raspberry/nodered/README.md`](Raspberry/nodered/README.md) — OPC-UA → Node-RED → MQTT, Stations-Tabs, Flow-Verlauf
-- [`Raspberry/opcua_demo_server/README.md`](Raspberry/opcua_demo_server/README.md) — Testen ohne echte SPS
+- [`Raspberry/opcua_demo_server/README.md`](Raspberry/opcua_demo_server/README.md) — Unterricht ohne echte SPS: Lernserver und simulierte Modellanlage
 - [`Raspberry/historian/README.md`](Raspberry/historian/README.md) — Operational Historian (InfluxDB)
 - [`UAExpertExport/README.md`](UAExpertExport/README.md) — OPC-UA-Signale der Modellanlage
 - [`Agentensystem/README.md`](Agentensystem/README.md) — Setup und Umgebungsvariablen des Agentensystems

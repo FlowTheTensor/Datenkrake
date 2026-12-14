@@ -13,9 +13,17 @@ S7-1500 / ET200SP --OPC-UA--> Node-RED --MQTT (plc/...)--> Mosquitto (bestehend)
 
 ## Ohne echte SPS testen
 
-`../opcua_demo_server/` simuliert eine minimale OPC-UA-Gegenstelle für den
-Unterricht, falls keine echte S7-1500/ET200SP im Netz erreichbar ist. Der
-mitgelieferte Beispiel-Flow zeigt standardmäßig auf diesen Demo-Server.
+`../opcua_demo_server/` bildet die zehn SPSen der Modellanlage mit ihren
+echten Node-IDs nach (Ports 4841 bis 4850) und bietet auf Port 4840 einen
+einfachen Lernserver. Ein Befehl stellt alle Endpoints der Flows auf den
+Demo-Server um und wieder zurück:
+
+```bash
+sudo python3 Raspberry/nodered/demo_modus.py an --neustart    # Demo-Server
+sudo python3 Raspberry/nodered/demo_modus.py aus --neustart   # echte Anlage
+```
+
+Details in [`../opcua_demo_server/README.md`](../opcua_demo_server/README.md).
 
 ## Setup
 
