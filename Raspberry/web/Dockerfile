@@ -32,6 +32,10 @@ COPY Images/crisp-dm.svg /var/www/html/crisp-dm.svg
 COPY Raspberry/web/api /var/www/html/api
 COPY Raspberry/web/includes /var/www/html/includes
 
+# Browser sollen nach einem Update nicht die alte Seite aus dem Cache zeigen
+COPY Raspberry/web/apache-cache.conf /etc/apache2/conf-available/datenkrake-cache.conf
+RUN a2enmod headers && a2enconf datenkrake-cache
+
 # datenkrake.local soll standardmäßig den Leitstand ausliefern.
 RUN printf "DirectoryIndex index.html audiodaten.php\n" > /etc/apache2/conf-available/datenkrake.conf \
  && a2enconf datenkrake

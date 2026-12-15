@@ -29,7 +29,7 @@
 
   try {
     const texte = await Promise.all(fragments.map(async ([, path]) => {
-      const response = await fetch(path);
+      const response = await fetch(path, { cache: 'no-cache' });
       if (!response.ok) {
         throw new Error(`${path}: ${response.status}`);
       }
