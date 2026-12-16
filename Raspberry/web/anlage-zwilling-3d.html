@@ -113,15 +113,15 @@ const AM_HAND=[...['BG01_PositionPalette','BG02_StopperPalette','BG03_StopperMag
 /* ---------- Grundriss: Ring aus 10 Modulen (Reihenfolge = Durchlauf) ---------- */
 const PITCH=1.3,ZB=.93,ZT=-.93,C=k=>(k-1.5)*PITCH,XL=C(0)+.6,XR=C(3)+.55,PI=Math.PI;
 const STATIONS=[
- {id:'81700',name:'Palettenlager 1',type:'palettenlager',nx:'81700 Zwischenlager',pos:[C(1),ZB],rot:0,color:0x2c5c96,sig:[...AL,...AM_LAGER,['AM-BG9_PaletteUntenVorhanden','E2.0'],['AM-BG10_PaletteObenVorhanden','E2.1'],...AM_LAGER_A]},
- {id:'81701',name:'Rohlager Dosen',type:'rohlager',nx:'81701 Rohlager',pos:[C(2),ZB],rot:0,color:0x348054,sig:[...AL,...AM_LAGER,...AM_LAGER_A]},
- {name:'Abfüllen',type:'abfuellen',pos:[C(3),ZB],rot:0,color:0xb87a1c,sig:AL},
- {name:'Transfersystem Roboter',type:'transfer',robot:true,note:'ABB-Cobot, derzeit außer Betrieb',pos:[XR,0],rot:PI/2,len:.9,color:0x7a8790,sig:AL},
- {name:'Qualitätskontrolle Kamera',type:'kamera',pos:[C(3),ZT],rot:PI,color:0x8a857c,sig:AL},
- {id:'81702',name:'Handling Saugarm',type:'handling',nx:'81702 Handling',pos:[C(2),ZT],rot:PI,color:0x7a4a96,sig:[...AL,...AM_HAND]},
- {name:'Presse',type:'presse',pos:[C(1),ZT],rot:PI,color:0xd63b3b,sig:AL},
- {name:'Palettenlager 2',type:'palettenlager2',pos:[C(0),ZT],rot:PI,color:0x4a78b0,sig:AL},
- {name:'Transfersystem Hochregallager',type:'transfer',pos:[XL,0],rot:-PI/2,len:.9,color:0x7a8790,sig:AL},
+ {id:'81700',name:'Palettenlager 1',ip:'192.168.36.2',type:'palettenlager',nx:'81700 Zwischenlager',pos:[C(1),ZB],rot:0,color:0x2c5c96,sig:[...AL,...AM_LAGER,['AM-BG9_PaletteUntenVorhanden','E2.0'],['AM-BG10_PaletteObenVorhanden','E2.1'],...AM_LAGER_A]},
+ {id:'81701',name:'Rohlager Dosen',ip:'192.168.36.3',type:'rohlager',nx:'81701 Rohlager',pos:[C(2),ZB],rot:0,color:0x348054,sig:[...AL,...AM_LAGER,...AM_LAGER_A]},
+ {name:'Abfüllen',ip:'192.168.36.4',type:'abfuellen',pos:[C(3),ZB],rot:0,color:0xb87a1c,sig:AL},
+ {name:'Transfersystem Roboter',ip:'192.168.36.9',type:'transfer',robot:true,note:'ABB-Cobot, derzeit außer Betrieb',pos:[XR,0],rot:PI/2,len:.9,color:0x7a8790,sig:AL},
+ {name:'Qualitätskontrolle Kamera',ip:'192.168.36.5',type:'kamera',pos:[C(3),ZT],rot:PI,color:0x8a857c,sig:AL},
+ {id:'81702',name:'Handling Saugarm',ip:'192.168.36.6',type:'handling',nx:'81702 Handling',pos:[C(2),ZT],rot:PI,color:0x7a4a96,sig:[...AL,...AM_HAND]},
+ {name:'Presse',ip:'192.168.36.7',type:'presse',pos:[C(1),ZT],rot:PI,color:0xd63b3b,sig:AL},
+ {name:'Palettenlager 2',ip:'192.168.36.8',type:'palettenlager2',pos:[C(0),ZT],rot:PI,color:0x4a78b0,sig:AL},
+ {name:'Transfersystem Hochregallager',ip:'192.168.36.10',type:'transfer',pos:[XL,0],rot:-PI/2,len:.9,color:0x7a8790,sig:AL},
  {name:'Hochregallager',type:'hochregal',pos:[C(0),ZB],rot:0,color:0x5b8a6f,sig:AL}
 ];
 /* Für fertige Modelle: glb:'stationen/81700.glb' an der Station eintragen */
@@ -135,9 +135,9 @@ const n=STATIONS.length;
 /* ---------- Signalregister und Anzeige ---------- */
 STATIONS.forEach(s=>{s.len=s.len||PITCH-.02;s.S={};s.sig.forEach(([k,a])=>{s.S[k]={a,v:0,kind:/^A/.test(a)?'a':'e'}})});
 const setS=(s,k,v)=>{if(s.S[k])s.S[k].v=v};
-const title=s=>(s.id?s.id+' ':'')+s.name;
+const title=s=>s.name;
 const rid=(i,k)=>`r${i}-${k.replace(/[^\w]/g,'_')}`;
-document.getElementById('sigs').innerHTML=STATIONS.map((s,i)=>`<details${i==0?' open':''}><summary>${title(s)}<em>${s.sig.length} Signale</em></summary><table><tbody>${s.sig.map(([k])=>`<tr id="${rid(i,k)}" class="${s.S[k].kind}"><td>+${k}</td><td>${s.S[k].a.length>1?'%'+s.S[k].a:'–'}</td><td><i class="d"></i></td></tr>`).join('')}</tbody></table></details>`).join('');
+document.getElementById('sigs').innerHTML=STATIONS.map((s,i)=>`<details${i==0?' open':''}><summary>${title(s)}<em>${s.ip?s.ip+' · ':''}${s.sig.length} Signale</em></summary><table><tbody>${s.sig.map(([k])=>`<tr id="${rid(i,k)}" class="${s.S[k].kind}"><td>+${k}</td><td>${s.S[k].a.length>1?'%'+s.S[k].a:'–'}</td><td><i class="d"></i></td></tr>`).join('')}</tbody></table></details>`).join('');
 const rows=STATIONS.map((s,i)=>s.sig.map(([k])=>({k,el:document.getElementById(rid(i,k)),last:null})));
 function drawSigs(){STATIONS.forEach((s,i)=>rows[i].forEach(r=>{const v=s.S[r.k].v;if(v===r.last)return;r.last=v;const num=r.k.includes('BL1');r.el.classList.toggle('on',!!v&&!num);r.el.lastChild.innerHTML=num?String(v):'<i class="d"></i>'}))}
 
@@ -172,7 +172,7 @@ function plaque(s){const w=Math.min(.62,s.len-.16),c=document.createElement('can
  g.strokeStyle='#9aa1a6';g.lineWidth=6;g.strokeRect(3,3,c.width-6,c.height-6);
  const fit=(t,f,max)=>{let sz=f;do{g.font=`700 ${sz}px Quicksand, Arial, sans-serif`;sz-=2}while(g.measureText(t).width>max&&sz>20);return sz};
  g.fillStyle='#1d1d1c';fit(s.name,Math.round(c.height*.46),c.width-90);g.textBaseline='alphabetic';g.fillText(s.name,58,c.height*.56);
- g.font=`400 ${Math.round(c.height*.2)}px Inter, Arial, sans-serif`;g.fillStyle='#5d666d';g.fillText(s.note||'',58,c.height*.86);
+ g.font=`400 ${Math.round(c.height*.2)}px Inter, Arial, sans-serif`;g.fillStyle='#5d666d';g.fillText([s.ip?'IP '+s.ip:'',s.note].filter(Boolean).join(' · '),58,c.height*.86);
  if(t)t.needsUpdate=true};draw();plaqueDraws.push(draw);
  t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,.1),new THREE.MeshStandardMaterial({map:t,roughness:.6}));m.position.set(0,BY-.33,.253);s.g.add(m);
@@ -230,12 +230,12 @@ function vereinzeler(s,x,y,r){return [-1,1].map(k=>{const b=box(.012,.012,.04,ye
 /* zwei Türme je Lager */
 function towers(s,xs,mk,base,dh,N){s.tw=xs.map(x=>({x,items:[],vz:null}));s.vzOpen=[0,0];s.twMk=mk;s.twBase=base;s.twDH=dh;s.twN=N}
 function fillTower(s,i){const t=s.tw[i];t.items.forEach(o=>o.removeFromParent());t.items=[];for(let k=0;k<s.twN[i];k++){const o=s.twMk();o.position.copy(W(s,t.x,s.twBase+k*s.twDH,0));o.rotation.y=s.rot;t.items.push(o)}}
-function palletTower(s,x,y1=BY+.56){const y0=BY-.235;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{box(.014,y1-y0,.014,alu,x+a*.105,(y0+y1)/2,b*.13,s.ph);box(.03,.006,.03,dark,x+a*.105,y0+.003,b*.13,s.ph)});
+function palletTower(s,x,y1=BY+.72){const y0=BY-.235;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{box(.014,y1-y0,.014,alu,x+a*.105,(y0+y1)/2,b*.13,s.ph);box(.03,.006,.03,dark,x+a*.105,y0+.003,b*.13,s.ph)});
  [-1,1].forEach(b=>box(.24,.012,.012,alu,x,BY+.13,b*.13,s.ph));} // Türme oben offen, stehen auf dem Tisch
 const TWP=[-.17,.17],TWC=[-.12,.12];
 const BUILD={
  palettenlager(s){buildLift(s);towers(s,TWP,makePallet,BY+.24,PH+.005,[3,2]);s.tw.forEach((t,i)=>{palletTower(s,t.x);t.vz=vereinzeler(s,t.x,s.twBase-.006,PW/2);fillTower(s,i)})},
- palettenlager2(s){buildLift(s);towers(s,TWP,makePallet,BY+.24,PH+CANH+LIDH+.012,[0,0]);s.cap=4;s.tw.forEach((t,i)=>{palletTower(s,t.x,BY+.72);t.vz=vereinzeler(s,t.x,s.twBase-.006,PW/2);fillTower(s,i)})},
+ palettenlager2(s){buildLift(s);towers(s,TWP,makePallet,BY+.24,PH+CANH+LIDH+.012,[0,0]);s.cap=4;s.tw.forEach((t,i)=>{palletTower(s,t.x);t.vz=vereinzeler(s,t.x,s.twBase-.006,PW/2);fillTower(s,i)})},
  rohlager(s){buildLift(s);towers(s,TWC,makeCan,BY+.18,CANH,[5,5]);
   s.tw.forEach((t,i)=>{const tb=cyl(CANR+.008,.36,glass(0x9fd3ff),t.x,s.twBase+.18,0,s.ph,true);tb.castShadow=false;
    const y0=BY-.235,y1=s.twBase+.36;box(.016,y1-y0,.016,alu,t.x,(y0+y1)/2,-.13,s.ph);box(.04,.006,.04,dark,t.x,y0+.003,-.13,s.ph);[s.twBase-.01,y1-.02].forEach(y=>box(.012,.012,.13-CANR,alu,t.x,y,-(.13+CANR)/2,s.ph));t.vz=vereinzeler(s,t.x,s.twBase-.006,CANR);fillTower(s,i)})},
@@ -257,7 +257,7 @@ const BUILD={
  transfer(s){if(!s.robot)return;
   // ABB-Zweiarm-Cobot (Platzhalter) auf der Außenseite, außer Betrieb
   const wht=M(0xf3f4f2,{roughness:.4}),gry=M(0x7d8287,{roughness:.45}),r=new THREE.Group();r.position.set(0,0,.66);r.rotation.y=PI/2;s.g.add(r); /* schaut weg vom Abfüllen */
-  box(.3,BY-.18,.26,wht,0,(BY-.18)/2,0,r);box(.22,.006,.05,dark,0,.12,.131,r);
+  box(.3,BY-.1,.26,wht,0,(BY-.1)/2,0,r); /* Sockel bis unter den Rumpf, steht auf dem Boden */box(.22,.006,.05,dark,0,.12,.131,r);
   const tor=box(.2,.26,.18,wht,0,BY+.03,.0,r);tor.scale.set(1,1,1);box(.34,.1,.16,wht,0,BY+.2,0,r);
   const lg=new THREE.Mesh(new THREE.PlaneGeometry(.05,.016),new THREE.MeshBasicMaterial({color:0xe2001a}));lg.position.set(0,BY+.05,.091);r.add(lg);
   [-1,1].forEach(k=>{const a=new THREE.Group();a.position.set(k*.13,BY+.21,.02);r.add(a);
