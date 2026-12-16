@@ -96,7 +96,6 @@ tr.on td:first-child{font-weight:600}
 <div class="leg"><span><i class="d" style="background:var(--in)"></i> Eingang (Sensor) aktiv</span><span><i class="d" style="background:var(--out)"></i> Ausgang (Aktor) aktiv</span></div>
 <div id="sigs"></div>
 <p class="note"><b>Datenquellen.</b> Der <b>Demo-Lauf</b> ist eine Simulation mit allen Stationsabläufen. <b>Aufgenommene Prozessdaten</b> spielt <code>plc_daten.csv</code> ab (echte Produktion vom 26.10.2026). Der <b>Lauf mit dem OPC-UA-Demo-Server</b> zeigt live, was Node-RED vom Demo-Server in die Datenbank schreibt; dazu muss Node-RED mit <code>demo_modus.py an</code> auf den Demo-Server umgestellt sein. In beiden Datenbetrieben bewegen Rechts- und Linkslauf der Bänder den Träger, die Bandsensoren zeigen die gemessenen Werte. Die Lage des Trägers ist daraus abgeleitet, denn die SPS meldet keine Position.</p>
-<p class="note"><b>Platzhalter-Geometrie.</b> Maße, Anordnung und Ablauf sind aus den Signalnamen der NX-MCD-Modelle und den Variablentabellen abgeleitet (Annahme, nicht aus der Steuerung). Nur drei Module (81700, 81701, 81702) haben bisher NX-Daten. Sobald Stationen als GLB vorliegen, werden sie je Station über <code>glb</code> in der Stationsliste eingesetzt. Neue Stationen werden dort einfach angehängt.</p>
 </aside>
 </main>
 <script type="module">
@@ -138,7 +137,7 @@ STATIONS.forEach(s=>{s.len=s.len||PITCH-.02;s.S={};s.sig.forEach(([k,a])=>{s.S[k
 const setS=(s,k,v)=>{if(s.S[k])s.S[k].v=v};
 const title=s=>(s.id?s.id+' ':'')+s.name;
 const rid=(i,k)=>`r${i}-${k.replace(/[^\w]/g,'_')}`;
-document.getElementById('sigs').innerHTML=STATIONS.map((s,i)=>`<details${i==0?' open':''}><summary>${title(s)}<em>${s.sig.length} Signale${s.nx?'':' · nur Band'}</em></summary><table><tbody>${s.sig.map(([k])=>`<tr id="${rid(i,k)}" class="${s.S[k].kind}"><td>+${k}</td><td>${s.S[k].a.length>1?'%'+s.S[k].a:'–'}</td><td><i class="d"></i></td></tr>`).join('')}</tbody></table></details>`).join('');
+document.getElementById('sigs').innerHTML=STATIONS.map((s,i)=>`<details${i==0?' open':''}><summary>${title(s)}<em>${s.sig.length} Signale</em></summary><table><tbody>${s.sig.map(([k])=>`<tr id="${rid(i,k)}" class="${s.S[k].kind}"><td>+${k}</td><td>${s.S[k].a.length>1?'%'+s.S[k].a:'–'}</td><td><i class="d"></i></td></tr>`).join('')}</tbody></table></details>`).join('');
 const rows=STATIONS.map((s,i)=>s.sig.map(([k])=>({k,el:document.getElementById(rid(i,k)),last:null})));
 function drawSigs(){STATIONS.forEach((s,i)=>rows[i].forEach(r=>{const v=s.S[r.k].v;if(v===r.last)return;r.last=v;const num=r.k.includes('BL1');r.el.classList.toggle('on',!!v&&!num);r.el.lastChild.innerHTML=num?String(v):'<i class="d"></i>'}))}
 
@@ -173,7 +172,7 @@ function plaque(s){const w=Math.min(.62,s.len-.16),c=document.createElement('can
  g.strokeStyle='#9aa1a6';g.lineWidth=6;g.strokeRect(3,3,c.width-6,c.height-6);
  const fit=(t,f,max)=>{let sz=f;do{g.font=`700 ${sz}px Quicksand, Arial, sans-serif`;sz-=2}while(g.measureText(t).width>max&&sz>20);return sz};
  g.fillStyle='#1d1d1c';fit(s.name,Math.round(c.height*.46),c.width-90);g.textBaseline='alphabetic';g.fillText(s.name,58,c.height*.56);
- g.font=`400 ${Math.round(c.height*.2)}px Inter, Arial, sans-serif`;g.fillStyle='#5d666d';g.fillText(s.note||(s.nx?'NX-Daten: '+s.nx:'noch keine CAD-Daten'),58,c.height*.86);
+ g.font=`400 ${Math.round(c.height*.2)}px Inter, Arial, sans-serif`;g.fillStyle='#5d666d';g.fillText(s.note||'',58,c.height*.86);
  if(t)t.needsUpdate=true};draw();plaqueDraws.push(draw);
  t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,.1),new THREE.MeshStandardMaterial({map:t,roughness:.6}));m.position.set(0,BY-.33,.253);s.g.add(m);
@@ -430,7 +429,7 @@ async function cycle(){
  for(let i=1;i<=last;i++){const s=STATIONS[i];step(null,`Palette fährt zu ${title(s)}`);await goTo(prev,s);await wait(.15);
   P.userData.data='';rfid(s,'Einfahrt');
   if(i==last){await PROC[s.type+'_in'](s);break}
-  if(PROC[s.type])await PROC[s.type](s);else{step(s,'Bearbeitung (Platzhalter)');await wait(1)}
+  if(PROC[s.type])await PROC[s.type](s);else{step(s,'Bearbeitung');await wait(1)}
   rfid(s,'Ausfahrt',P.userData.data);await wait(.15);prev=s}
  await Promise.all(STATIONS.map(s=>Promise.all([stopper(s,'r',0),stopper(s,'l',0)])));
  cyc++;document.getElementById('kCyc').textContent=cyc;document.getElementById('kTime').textContent=fmt(tNow-t0,0)+' s';
