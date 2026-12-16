@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "# Agentensystem der Datenkrake\nSo arbeiten die Agenten zusammen. Jeder Knoten mit Nummer ist ein eigener Workflow (1 bis 5) in der Workflow-Liste.\n\n**Lies von links nach rechts:** Ein Messwert kommt vom Mikrofon an der Anlage, der Poller erkennt eine Auffälligkeit, der Orchestrator lässt warten und meldet das Ergebnis.",
+        "content": "# Agenten der Datenkrake\nSo arbeiten die Agenten zusammen. Jeder Knoten mit Nummer ist ein eigener Workflow (1 bis 8) in der Workflow-Liste.\n\n**Lies von links nach rechts:** Ein Messwert kommt vom Mikrofon an der Anlage, der Poller erkennt eine Auffälligkeit, der Orchestrator lässt warten und meldet das Ergebnis.",
         "height": 160,
         "width": 1700,
         "color": 5
@@ -14,7 +14,7 @@
       "typeVersion": 1,
       "position": [
         -80,
-        -500
+        -560
       ]
     },
     {
@@ -123,7 +123,7 @@
     },
     {
       "parameters": {
-        "content": "## Erkennen\n**1 Anomalie-Poller** prüft alle 15 s, ob der letzte Pegel stark vom Mittel abweicht.",
+        "content": "## Erkennen\n**1 Anomalie-Poller** prüft alle 15 s, ob der letzte Pegel auffällig ist: mit einer Faustregel oder mit dem gelernten Isolation Forest.",
         "height": 300,
         "width": 560,
         "color": 1
@@ -171,7 +171,7 @@
     },
     {
       "parameters": {
-        "content": "## Protokolle\n| | verbindet |\n|---|---|\n| **MCP** | Agent ↔ Daten |\n| **A2A** | Agent ↔ Agent |\n| **LAP** | Agent ↔ Gerät |\n\nIn n8n sind A2A und LAP hier einfache HTTP-Aufrufe (Webhooks).",
+        "content": "## Protokolle\n| | verbindet |\n|---|---|\n| **MCP** | Agent ↔ Daten |\n| **A2A** | Agent ↔ Agent |\n| **LAP** | Agent ↔ Gerät |\n\nIn n8n sind A2A und LAP Webhooks unter `/webhook/dk/…`. A2A spricht JSON-RPC (`message/send`), jeder A2A-Agent hat eine Agent Card.",
         "height": 420,
         "width": 420,
         "color": 7
@@ -183,6 +183,44 @@
       "position": [
         1800,
         -300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Lernen\n**7** trainiert den Isolation Forest für den Poller, **8** ein LSTM, das Durchlaufzeiten vorhersagt.",
+        "height": 230,
+        "width": 560,
+        "color": 3
+      },
+      "id": "59d3e348-82c4-57f5-9436-324a13ffaa08",
+      "name": "Lernen",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        540,
+        -380
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ca8870bf-f47c-5d71-b7de-723f380ad8a6",
+      "name": "7 ML: Isolation Forest",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        624,
+        -260
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a2c39b27-6345-5390-aaae-7abedd5a12c7",
+      "name": "8 ML: LSTM Durchlaufzeit",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        -260
       ]
     }
   ],
@@ -241,6 +279,17 @@
           },
           {
             "node": "3 Report-Agent (A2A)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7 ML: Isolation Forest": {
+      "main": [
+        [
+          {
+            "node": "1 Anomalie-Poller",
             "type": "main",
             "index": 0
           }

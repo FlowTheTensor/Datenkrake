@@ -76,7 +76,7 @@
       (b.kapitel || []).forEach(function(k){
         if(!KAPITEL[k]) return;
         var a = el('a', 'gl-kap', k+' · '+KAPITEL[k][1]);
-        a.href = '#'+KAPITEL[k][0];
+        a.href = 'kapitel.html#'+k;
         fuss.appendChild(a);
       });
       (b.siehe || []).forEach(function(id){
@@ -250,8 +250,8 @@
         tipLink.href = '#glossar-'+b.id;
         tipLink.onclick = function(e){ e.preventDefault(); schliessen(); zeigeEintrag(b.id); };
       } else {
-        // Unterseite ohne eigenes Glossar: zur Hauptseite springen
-        tipLink.href = 'index.html#glossar-'+b.id;
+        // Seite ohne eigenes Glossar: zur Glossarseite springen
+        tipLink.href = 'glossar.html#glossar-'+b.id;
         tipLink.onclick = null;
       }
       term.setAttribute('aria-expanded', 'true');

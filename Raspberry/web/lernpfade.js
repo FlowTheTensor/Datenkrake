@@ -46,6 +46,9 @@
       pfade = daten.pfade || [];
       if(zustand.aktiv && !pfadById(zustand.aktiv)) zustand.aktiv = null;
       alles();
+      // index.html#lp-schritt-3: erst nach dem Aufbau des Pfads gibt es das Ziel
+      var ziel = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+      if(ziel) ziel.scrollIntoView({block:'center'});
     })
     .catch(function(err){
       var wahl = document.getElementById('lpWahl');
@@ -172,11 +175,7 @@
       var aktionen = el('div', 'lp-aktionen');
       if(s.kapitel && KAPITEL[s.kapitel]){
         var zum = el('a', 'lp-btn', 'Zum Kapitel →');
-        zum.href = '#'+KAPITEL[s.kapitel][0];
-        zum.addEventListener('click', function(e){
-          var ziel = zielVon(s);
-          if(ziel){ e.preventDefault(); ziel.scrollIntoView({behavior:'smooth', block:'start'}); }
-        });
+        zum.href = 'kapitel.html#'+(s.anker || s.kapitel);
         aktionen.appendChild(zum);
       }
       if(s.link){
@@ -187,12 +186,9 @@
       }
       if(s.aktion){
         if(s.aktion.klick){
-          var b = el('button', 'lp-btn', s.aktion.text);
-          b.type = 'button';
-          b.addEventListener('click', function(){
-            var knopf = document.getElementById(s.aktion.klick);
-            if(knopf) knopf.click();
-          });
+          // Der Knopf (z. B. für ein Overlay) steht im Kapitel: dorthin wechseln und ihn auslösen
+          var b = el('a', 'lp-btn', s.aktion.text);
+          b.href = 'kapitel.html?oeffne='+encodeURIComponent(s.aktion.klick)+'#'+(s.kapitel || '');
           aktionen.appendChild(b);
         } else if(s.aktion.link){
           var a = el('a', 'lp-btn', s.aktion.text+' ↗');
@@ -202,15 +198,9 @@
         }
       }
       if(s.kapitel && KAPITEL[s.kapitel]){
-        var q = el('button', 'lp-btn lp-quiz');
-        q.type = 'button';
+        var q = el('a', 'lp-btn lp-quiz');
+        q.href = 'quiz.html#'+s.kapitel;
         q.setAttribute('data-kap', s.kapitel);
-        q.addEventListener('click', function(){
-          var d = document.getElementById('quizTopic'+s.kapitel);
-          if(!d) return;
-          d.open = true;
-          d.scrollIntoView({behavior:'smooth', block:'start'});
-        });
         aktionen.appendChild(q);
       }
       inhalt.appendChild(aktionen);
@@ -229,12 +219,6 @@
     });
     box.appendChild(zurueck);
     zeigeQuiz();
-  }
-
-  function zielVon(s){
-    var sek = document.getElementById(KAPITEL[s.kapitel][0]);
-    if(!s.anker) return sek;
-    return document.getElementById(s.anker) || (sek && sek.querySelector('.'+s.anker)) || sek;
   }
 
   function zeigeQuiz(){
@@ -290,7 +274,7 @@
       var chip = el('a', 'lp-chip' + (alleFertig ? ' fertig' : ''),
         p.icon+' '+p.titel+' · '+(nummern.length > 1 ? 'Schritte ' : 'Schritt ')+
         nummern.map(function(i){ return i+1; }).join(', ')+' von '+p.schritte.length+(alleFertig ? ' ✓' : ''));
-      chip.href = '#lp-schritt-'+(ziel+1);
+      chip.href = 'index.html#lp-schritt-'+(ziel+1);
       chip.title = p.schritte[ziel].titel+': '+p.schritte[ziel].aufgabe;
       kopf.appendChild(chip);
     });

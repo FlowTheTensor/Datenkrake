@@ -155,9 +155,9 @@ services:
       - "3001:3000"
       - "2222:22"
 
-  # --- n8n: Agentenabläufe zum Ansehen und Vorführen ---------------------
-  # Bildet die Agenten aus Agentensystem/ als n8n-Workflows ab (Poller,
-  # Wartungs-, Report-, DB- und Orchestrator-Agent). Nur ein Konto für die
+  # --- n8n: alle Agenten der Datenkrake als Workflows ---------------------
+  # Poller, Wartungs-, Report-, DB- und Orchestrator-Agent sowie das
+  # Training der ML-Modelle laufen als n8n-Workflows. Nur ein Konto für die
   # Lehrkraft, Einrichtung siehe Raspberry/n8n/README.md.
   n8n:
     image: n8nio/n8n:3.5.8

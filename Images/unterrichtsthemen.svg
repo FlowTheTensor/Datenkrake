@@ -68,7 +68,7 @@
 <circle cx="52" cy="620" r="16" fill="#C81E3A"/>
 <text class="num" x="52" y="625" text-anchor="middle">F</text>
 <text class="head" x="80" y="626">Agentenprotokolle &amp; KI-Integration</text>
-<text class="tag" x="80" y="642" fill="#7D7A72" font-size="11.5">Agentensystem/</text>
+<text class="tag" x="80" y="642" fill="#7D7A72" font-size="11.5">Raspberry/n8n/ · n8n-werkstatt/</text>
 <rect class="tagbg" x="50" y="654" width="60" height="26" rx="6"/>
 <text class="tag" x="80.0" y="671" text-anchor="middle">MCP</text>
 <rect class="tagbg" x="120" y="654" width="60" height="26" rx="6"/>
@@ -81,4 +81,6 @@
 <text class="tag" x="136.89999999999998" y="705" text-anchor="middle">Lokale LLMs (LM Studio)</text>
 <rect class="tagbg" x="233.79999999999998" y="688" width="68.19999999999999" height="26" rx="6"/>
 <text class="tag" x="267.9" y="705" text-anchor="middle">API-Key</text>
+<rect class="tagbg" x="312" y="688" width="140" height="26" rx="6"/>
+<text class="tag" x="382" y="705" text-anchor="middle">n8n-Workflows</text>
 </svg>

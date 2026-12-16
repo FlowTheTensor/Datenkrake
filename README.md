@@ -19,7 +19,7 @@ Eine eigene Modellanlage ist nicht nötig. Die Ausbaustufen zeigen, was vom rein
 IoT-Grundstack der Datenkrake sind Audioerfassung, MQTT, MariaDB und
 Web-Dashboard und eine industrielle SPS-Anbindung
 (OPC-UA/Node-RED), einen Operational Historian, einen Data-Lake-Stack
-sowie ein **Agentensystem**.
+sowie ein **Agentensystem**, gebaut als Workflows in n8n.
 
 Weiterentwickelt wird die Anlage im Unterricht **agil**: Stationsteams
 arbeiten mit Scrum light und einem Kanban-Board in Forgejo, das ebenfalls
@@ -143,10 +143,11 @@ dann meldet sich die Dockingstation korrekt als USB-Hub/Host an.
    `Raspberry/compose` prüfen. Alle Container und Ports:
    [`Raspberry/README.md`](Raspberry/README.md#container-und-ports).
 
-6. **Agentensystem aktivieren** (optional, siehe
-   [`Agentensystem/README.md`](Agentensystem/README.md) für Details):
-   - `.env` aus `Agentensystem/.env.example` anlegen und anpassen.
-   - Python-Umgebung für die Agenten einrichten (`python -m venv .venv && pip install -r requirements.txt`).
+6. **Agenten einrichten** (optional, siehe
+   [`Raspberry/n8n/README.md`](Raspberry/n8n/README.md) für Details):
+   - Die Agenten laufen als Workflows im Container `n8n`. Einmalig auf dem
+     Pi `Raspberry/n8n/n8n_einrichten.py lehrkraft` ausführen: legt das
+     Lehrkraft-Konto, die Zugänge und alle Workflows an.
    - MCP-Server für Claude Desktop wie in
      [`MCPLokalClaudeDesktop/`](MCPLokalClaudeDesktop) beschrieben konfigurieren.
 
@@ -244,8 +245,9 @@ aufgesetzten Pi. Anleitung: [`Raspberry/backup/README.md`](Raspberry/backup/READ
 Links erheben Akustik-KI und (geplant) YOLO-System per MQTT sowie die
 Modellanlage per OPC-UA über Node-RED die Rohdaten. In der Mitte bündelt
 die Datenkrake auf dem Raspberry Pi 5 als Docker-Stack Mosquitto,
-Node-RED, InfluxDB, MariaDB, den Anomalie-Poller sowie das Agentensystem
-(Orchestrator-, DB-, Wartungs- und Report-Agent, verbunden per A2A); der
+Node-RED, InfluxDB, MariaDB und n8n, in dem der Anomalie-Poller und die
+Agenten als Workflows laufen (Orchestrator-, DB-, Wartungs- und
+Report-Agent, verbunden per A2A); der
 Wartungs-Agent greift per LAP ausschließlich auf sein eigenes
 Diagnosegerät zu, nie auf die Produktionssteuerung. Rechts liest ein
 separater, stärkerer Rechner per Batch-Import den Data-Lake-Stack aus der
@@ -270,8 +272,8 @@ die jeweils Erklärung und laufendes System verbinden:
 | **D Datenerhebung** | Akustikdaten (Arduino UNO Q), SPS-Tags der Modellanlage (OPC-UA), Zusammenführung über MQTT/Node-RED, digitaler Zwilling | `ArduinoUnoQ/`, `Raspberry/nodered/`, `UAExpertExport/` |
 | **E Kommunikation & Industrie 4.0** | MQTT als Publish/Subscribe-Protokoll, OPC-UA als Industriestandard, Node-RED als Übersetzer dazwischen | `Raspberry/mosquitto/`, `Raspberry/nodered/` |
 | **F Datenhaltung und -analyse** | MariaDB als vollständige Quelle, InfluxDB als Operational Historian, Grafana und der Data-Lake-Stack (MinIO/Nessie/Spark) für Auswertung | `Raspberry/mariadb/`, `Raspberry/historian/`, `DataLake/` |
-| **G Machine Learning** | Vergleich von ML-Verfahren, Anomalie-Detektor aus Akustikdaten, `anomalie_poller` als Brücke zur Agentenkette, vorausschauende Instandhaltung (Isolation Forest, LSTM) zum Selbertrainieren | `ArduinoUnoQ/`, `Agentensystem/anomalie_poller/`, `Agentensystem/ml_training/` |
-| **H Agentensysteme & KI-Integration** | MCP, A2A und LAP im Zusammenspiel, live testbar über die Agenten-Konsole im Leitstand | `Agentensystem/`, `MCPLokalClaudeDesktop/` |
+| **G Machine Learning** | Vergleich von ML-Verfahren, Anomalie-Detektor aus Akustikdaten, Anomalie-Poller als Brücke zur Agentenkette, vorausschauende Instandhaltung (Isolation Forest, LSTM) als n8n-Workflows zum Selbertrainieren | `ArduinoUnoQ/`, `Raspberry/n8n/` |
+| **H Agentensysteme & KI-Integration** | MCP, A2A und LAP im Zusammenspiel, Agenten als n8n-Workflows, live testbar über die Agenten-Konsole im Leitstand, eigene Abläufe in der n8n-Werkstatt | `Raspberry/n8n/`, `n8n-werkstatt/`, `MCPLokalClaudeDesktop/` |
 
 Zu jedem Kapitel gibt es zehn Quizfragen. Wer nicht von A bis H durcharbeiten
 will, wählt oben einen von vier **Lernpfaden** (Erster Überblick,
@@ -292,11 +294,11 @@ Raspberry/             IoT-Grundstack (Docker Compose): MQTT, MariaDB, Subscribe
 Raspberry/web/         interaktiver Leitstand, digitaler Zwilling sowie Audio- und PLC-Datenübersichten
 Raspberry/nodered/     OPC-UA → MQTT, produktiver Flow und Stations-Tabs; verlauf/ = Deploy-Verlauf
 Raspberry/forgejo/     Einrichtung von Forgejo (Konten, Projekt-Repo, Labels, Issue-Vorlagen)
-Raspberry/n8n/         die Agenten als n8n-Workflows zum Vorführen, Einrichtungsskript
+Raspberry/n8n/         alle Agenten als n8n-Workflows (Poller, Orchestrator, DB, Report, Wartung, ML), Einrichtungsskript
 Raspberry/backup/      Datensicherung auf USB-Stick und Wiederherstellung
 ArduinoUnoQ/           Audio-Erfassung, FFT, Web-UI, ML-Training/Inferenz auf dem Arduino UNO Q
 UAExpertExport/        OPC-UA-Exporte und Dokumentation der 10 Stationen; stationen/ = Node-Auswahl pro Station
-Agentensystem/         MCP-Erweiterung, A2A-Agenten (Orchestrator/DB/Report), LAP-Wartungs-Agent
+n8n-werkstatt/         Übungs-Workflows für das eigene n8n auf Schülerlaptops
 MCPLokalClaudeDesktop/  MCP-Server für Claude Desktop (lesender Zugriff auf die MariaDB)
 DataLake/              eigenständiger Data-Lake-Stack (MinIO, Nessie, Spark/Jupyter) für einen separaten Rechner
 ```
@@ -307,14 +309,13 @@ DataLake/              eigenständiger Data-Lake-Stack (MinIO, Nessie, Spark/Jup
 - [`Handreichung/`](Handreichung/README.md) — für Lehrkräfte: pro Kapitel Lernziele, Ablauf, Musterlösungen, Bewertung
 - [`Raspberry/README.md`](Raspberry/README.md) — Installation, Update, Container und Ports des IoT-Stacks
 - [`Raspberry/forgejo/README.md`](Raspberry/forgejo/README.md) — Agiles Arbeiten: Forgejo, Scrum light, Kanban, Startbacklog
-- [`Raspberry/n8n/README.md`](Raspberry/n8n/README.md) — die Agenten als n8n-Workflows: einrichten und vorführen
+- [`Raspberry/n8n/README.md`](Raspberry/n8n/README.md) — die Agenten als n8n-Workflows: einrichten, vorführen, Modelle trainieren
+- [`n8n-werkstatt/README.md`](n8n-werkstatt/README.md) — Schüler bauen eigene Agentenabläufe im lokalen n8n
 - [`Raspberry/backup/README.md`](Raspberry/backup/README.md) — Datensicherung auf USB-Stick und Wiederherstellung
 - [`Raspberry/nodered/README.md`](Raspberry/nodered/README.md) — OPC-UA → Node-RED → MQTT, Stations-Tabs, Flow-Verlauf
 - [`Raspberry/opcua_demo_server/README.md`](Raspberry/opcua_demo_server/README.md) — Unterricht ohne Anlagenverbindung: nachgebildete SPSen mit echten Aufzeichnungen
 - [`Raspberry/historian/README.md`](Raspberry/historian/README.md) — Operational Historian (InfluxDB)
 - [`UAExpertExport/README.md`](UAExpertExport/README.md) — OPC-UA-Signale der Modellanlage
-- [`Agentensystem/README.md`](Agentensystem/README.md) — Setup und Umgebungsvariablen des Agentensystems
-- [`Agentensystem/ml_training/README.md`](Agentensystem/ml_training/README.md) — Isolation Forest (Akustik) und LSTM (Durchlaufzeit) selbst trainieren
 - [`DataLake/README.md`](DataLake/README.md) — Lakehouse-Stack (MinIO/Nessie/Spark)
 - [`architektur-komponenten.md`](architektur-komponenten.md) — vollständige Komponenten- und Protokollübersicht
 

@@ -12,134 +12,566 @@
     Edge AI. Details und Mindestanforderungen: Abschnitt „Systemvoraussetzungen" im Haupt-README.
   </div>
 
+  <section class="panel" aria-labelledby="archHeading">
+    <div class="panel-head">
+      <h2 id="archHeading">Architektur</h2>
+      <button class="arch-overlay-btn" id="archOverlayBtn" type="button" aria-haspopup="dialog" aria-controls="archOverlay">
+        <span class="sw"></span>Komponenten-Übersicht
+      </button>
+    </div>
+    <svg viewBox="0 0 1210 660" width="100%" role="img" class="svg-responsive">
+      <title>Systemarchitektur: Datenerhebung, Verarbeitung und Bereitstellung auf der Datenkrake (Raspberry Pi 5), Analyse und Arbeitsplätze</title>
+      <desc>Links erheben die Akustik-KI (Arduino UNO Q, per MQTT), eine geplante Objekterkennung (zweiter Arduino UNO Q) und die Modellanlage mit zehn SPSen (per OPC-UA) Rohdaten. In der Mitte bündelt die Datenkrake auf einem Raspberry Pi 5 als Docker-Stack: Mosquitto als MQTT-Broker, Node-RED als Brücke von OPC-UA nach MQTT, einen OPC-UA-Demo-Server als Ersatz für die Anlage, den Subscriber, der MQTT-Nachrichten in die MariaDB schreibt, die Historian-Bridge, die dieselben Nachrichten in InfluxDB schreibt, Grafana als Live-Dashboard auf InfluxDB, den Webserver mit dieser Hauptseite, Forgejo für Backlog und Deploy-Verlauf aus Node-RED, und n8n, in dem alle Agenten als Workflows laufen: der Anomalie-Poller sowie Orchestrator-, DB-, Wartungs- und Report-Agent (A2A, LAP zu einem Diagnosegerät). Eine Datensicherung schreibt alles auf einen USB-Stick. Rechts lädt ein eigener Data-Lake-Server periodisch Daten aus der MariaDB, auf dem PC der Lehrkraft fragt ein MCP-Server die MariaDB ab und reicht die Daten an Claude Desktop weiter, LM Studio stellt das Sprachmodell für Agenten und Chat bereit, und ein Browser öffnet alle Oberflächen über ihren Port.</desc>
+      <defs>
+        <marker id="arMcp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1L8 5L1 9Z" fill="var(--accent)"/></marker>
+        <marker id="arA2a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1L8 5L1 9Z" fill="var(--ink-soft)"/></marker>
+        <marker id="arLap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1L8 5L1 9Z" fill="var(--accent-bright)"/></marker>
+        <marker id="arFeed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1L8 5L1 9Z" fill="var(--ink-faint)"/></marker>
+        <marker id="arNet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1L8 5L1 9Z" fill="#2A5F8A"/></marker>
+      </defs>
+      <line x1="240" y1="40" x2="240" y2="612" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="2 4"/>
+      <line x1="963" y1="40" x2="963" y2="612" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="2 4"/>
+      <text x="125" y="22" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="var(--ink-faint)" letter-spacing="1.5">DATENERHEBUNG</text>
+      <text x="600" y="22" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="var(--ink-faint)" letter-spacing="1.5">VERARBEITEN + BEREITSTELLEN</text>
+      <text x="1085" y="22" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="var(--ink-faint)" letter-spacing="1.5">ANALYSE + ARBEITSPLÄTZE</text>
+      <rect x="252" y="40" width="698" height="572" rx="14" fill="var(--surface-2)" fill-opacity="0.35" stroke="var(--line)" stroke-width="1.4"/>
+      <text x="268" y="60" text-anchor="start" font-family="JetBrains Mono" font-size="10.5" fill="var(--ink-faint)">Datenkrake · Raspberry Pi 5 · Docker-Stack</text>
+      <path d="M222,117 L265,117" fill="none" stroke="#2A5F8A" stroke-width="1.6" marker-end="url(#arNet)"/>
+      <text x="229" y="110" text-anchor="start" font-family="JetBrains Mono" font-size="9.5" fill="#2A5F8A">MQTT</text>
+      <path d="M222,187 L265,138" fill="none" stroke="#2A5F8A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arNet)"/>
+      <text x="226" y="200" text-anchor="start" font-family="JetBrains Mono" font-size="8.5" fill="#2A5F8A" transform="rotate(-48 226 200)">geplant</text>
+      <path d="M222,265 L265,208" fill="none" stroke="#2A5F8A" stroke-width="1.6" marker-end="url(#arNet)"/>
+      <text x="226" y="250" text-anchor="start" font-family="JetBrains Mono" font-size="9.5" fill="#2A5F8A" transform="rotate(-53 226 250)">OPC-UA</text>
+      <path d="M337,170 L337,146" fill="none" stroke="#2A5F8A" stroke-width="1.6" marker-end="url(#arNet)"/>
+      <text x="345" y="162" text-anchor="start" font-family="JetBrains Mono" font-size="9" fill="#2A5F8A">MQTT</text>
+      <path d="M300,250 L300,226" fill="none" stroke="#2A5F8A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arNet)"/>
+      <text x="306" y="242" text-anchor="start" font-family="JetBrains Mono" font-size="9" fill="#2A5F8A">OPC-UA</text>
+      <path d="M410,112 L438,112" fill="none" stroke="#2A5F8A" stroke-width="1.6" marker-end="url(#arNet)"/>
+      <text x="414" y="106" text-anchor="start" font-family="JetBrains Mono" font-size="8.5" fill="#2A5F8A">MQTT</text>
+      <path d="M585,117 L613,117" fill="none" stroke="var(--ink-faint)" stroke-width="1.6" marker-end="url(#arFeed)"/>
+      <path d="M410,136 L440,180" fill="none" stroke="#2A5F8A" stroke-width="1.6" marker-end="url(#arNet)"/>
+      <text x="415" y="172" text-anchor="start" font-family="JetBrains Mono" font-size="9" fill="#2A5F8A">MQTT</text>
+      <path d="M585,197 L613,197" fill="none" stroke="var(--ink-faint)" stroke-width="1.6" marker-end="url(#arFeed)"/>
+      <path d="M760,197 L788,197" fill="none" stroke="var(--ink-faint)" stroke-width="1.6" marker-end="url(#arFeed)"/>
+      <text x="764" y="190" text-anchor="start" font-family="JetBrains Mono" font-size="8.5" fill="var(--ink-faint)">Flux</text>
+      <path d="M760,117 L788,117" fill="none" stroke="var(--ink-faint)" stroke-width="1.6" marker-end="url(#arFeed)"/>
+      <text x="763" y="110" text-anchor="start" font-family="JetBrains Mono" font-size="8.5" fill="var(--ink-faint)">SQL</text>
+      <path d="M687,224 L687,248" fill="none" stroke="var(--ink-faint)" stroke-width="1.6" marker-end="url(#arFeed)"/>
+      <text x="693" y="240" text-anchor="start" font-family="JetBrains Mono" font-size="8.5" fill="var(--ink-faint)">Flux</text>
+      <path d="M600,138 L600,330" fill="none" stroke="var(--ink-faint)" stroke-width="1.6"/>
+      <path d="M600,138 L613,138" fill="none" stroke="var(--ink-faint)" stroke-width="1.6" marker-end="url(#arFeed)"/>
+      <path d="M600,277 L613,277" fill="none" stroke="var(--ink-faint)" stroke-width="1.6" marker-end="url(#arFeed)"/>
+      <path d="M600,316 L600,352" fill="none" stroke="var(--ink-faint)" stroke-width="1.6" marker-end="url(#arFeed)"/>
+      <text x="594" y="312" text-anchor="start" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)" text-anchor="end">SQL</text>
+      <path d="M700,304 L660,352" fill="none" stroke="var(--ink-faint)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arFeed)"/>
+      <text x="704" y="330" text-anchor="start" font-family="JetBrains Mono" font-size="8.5" fill="var(--ink-faint)">Trigger</text>
+      <path d="M410,215 L440,258" fill="none" stroke="var(--ink-faint)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arFeed)"/>
+      <text x="418" y="236" text-anchor="start" font-family="JetBrains Mono" font-size="8.5" fill="var(--ink-faint)">Deploy</text>
+      <path d="M862,304 L862,352" fill="none" stroke="var(--accent)" stroke-width="1.3" stroke-dasharray="2 3"/>
+      <path d="M670,90 L670,72 L1000,72 L1000,88" fill="none" stroke="var(--ink-faint)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arFeed)"/>
+      <text x="835" y="66" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">Batch Import (periodisch)</text>
+      <path d="M705,90 L705,80 L940,80 L940,234 L982,234" fill="none" stroke="var(--ink-faint)" stroke-width="1.6" marker-end="url(#arFeed)"/>
+      <text x="954" y="150" text-anchor="start" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)" transform="rotate(90 947 160)">SQL (Netzwerk)</text>
+      <path d="M1085,258 L1085,276" fill="none" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arMcp)"/>
+      <text x="1092" y="271" text-anchor="start" font-family="JetBrains Mono" font-size="9" fill="var(--accent)">MCP</text>
+      <path d="M935,410 L984,378" fill="none" stroke="var(--ink-soft)" stroke-width="1.6" marker-end="url(#arA2a)"/>
+      <text x="944" y="384" text-anchor="start" font-family="JetBrains Mono" font-size="9" fill="var(--ink-soft)">LLM</text>
+      <path d="M982,548 L952,548" fill="none" stroke="var(--ink-faint)" stroke-width="1.6" marker-end="url(#arFeed)"/>
+      <text x="1085" y="596" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="var(--ink-faint)">öffnet jede Box mit Port-Schild</text>
+      <rect x="265" y="330" width="670" height="208" rx="12" fill="var(--surface)" fill-opacity="0.55" stroke="var(--accent)" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="5 4"/>
+      <text x="280" y="348" text-anchor="start" font-family="JetBrains Mono" font-size="10" fill="var(--accent)">Agenten · Workflows in n8n</text>
+      <text x="920" y="348" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="var(--accent)">A2A und LAP über Webhooks</text>
+      <path d="M600,406 L600,446" fill="none" stroke="var(--accent-bright)" stroke-width="1.8" marker-end="url(#arLap)"/>
+      <text x="608" y="432" text-anchor="start" font-family="JetBrains Mono" font-size="9.5" fill="var(--accent-bright)">LAP</text>
+      <path d="M640,406 L820,446" fill="none" stroke="var(--ink-soft)" stroke-width="1.6" marker-end="url(#arA2a)"/>
+      <text x="745" y="418" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="var(--ink-soft)">A2A</text>
+      <path d="M600,500 L600,512" fill="none" stroke="var(--accent-bright)" stroke-width="1.8" marker-end="url(#arLap)"/>
+      <text x="608" y="510" text-anchor="start" font-family="JetBrains Mono" font-size="9.5" fill="var(--accent-bright)">LAP</text>
+      <g><rect x="265" y="90" width="145" height="54" rx="10" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.4"/>
+      <text x="337.5" y="112" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Mosquitto</text>
+      <text x="337.5" y="129" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">MQTT-Broker</text>
+      <rect x="366.0" y="82" width="38.0" height="15" rx="7.5" fill="var(--ink)"/>
+      <text x="385.0" y="93" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#fff">:1883</text>
+      </g>
+      <g><rect x="440" y="90" width="145" height="54" rx="10" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.4"/>
+      <text x="512.5" y="112" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Subscriber</text>
+      <text x="512.5" y="129" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">MQTT → MariaDB</text>
+      </g>
+      <g><rect x="615" y="90" width="145" height="54" rx="10" fill="var(--surface-2)" stroke="#2F6B4F" stroke-width="1.4"/>
+      <text x="687.5" y="112" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">MariaDB</text>
+      <text x="687.5" y="129" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">alle Messdaten</text>
+      <rect x="716.0" y="82" width="38.0" height="15" rx="7.5" fill="var(--ink)"/>
+      <text x="735.0" y="93" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#fff">:3306</text>
+      </g>
+      <g><rect x="790" y="90" width="145" height="54" rx="10" fill="var(--surface)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+      <text x="862.5" y="112" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Webserver</text>
+      <text x="862.5" y="129" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">Hauptseite · Zwilling</text>
+      <rect x="903.4" y="82" width="25.6" height="15" rx="7.5" fill="var(--ink)"/>
+      <text x="916.2" y="93" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#fff">:80</text>
+      </g>
+      <g><rect x="265" y="170" width="145" height="54" rx="10" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.4"/>
+      <text x="337.5" y="192" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Node-RED</text>
+      <text x="337.5" y="209" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">OPC-UA → MQTT</text>
+      <rect x="366.0" y="162" width="38.0" height="15" rx="7.5" fill="var(--ink)"/>
+      <text x="385.0" y="173" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#fff">:1880</text>
+      </g>
+      <g><rect x="440" y="170" width="145" height="54" rx="10" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.4"/>
+      <text x="512.5" y="192" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12.5" fill="var(--ink)">Historian-Bridge</text>
+      <text x="512.5" y="209" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">MQTT → InfluxDB</text>
+      </g>
+      <g><rect x="615" y="170" width="145" height="54" rx="10" fill="var(--surface)" stroke="#2F6B4F" stroke-width="1.4"/>
+      <text x="687.5" y="192" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">InfluxDB</text>
+      <text x="687.5" y="209" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">Historian · Zeitreihen</text>
+      <rect x="716.0" y="162" width="38.0" height="15" rx="7.5" fill="var(--ink)"/>
+      <text x="735.0" y="173" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#fff">:8086</text>
+      </g>
+      <g><rect x="790" y="170" width="145" height="54" rx="10" fill="var(--surface)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+      <text x="862.5" y="192" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Grafana</text>
+      <text x="862.5" y="209" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">Live-Dashboard</text>
+      <rect x="891.0" y="162" width="38.0" height="15" rx="7.5" fill="var(--ink)"/>
+      <text x="910.0" y="173" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#fff">:3000</text>
+      </g>
+      <g><rect x="265" y="250" width="145" height="54" rx="10" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <text x="337.5" y="272" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">OPC-UA-Demo</text>
+      <text x="337.5" y="289" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">Ersatz für die Anlage</text>
+      <rect x="347.4" y="242" width="56.6" height="15" rx="7.5" fill="var(--ink)"/>
+      <text x="375.7" y="253" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#fff">:4841–50</text>
+      </g>
+      <g><rect x="440" y="250" width="145" height="54" rx="10" fill="var(--surface)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+      <text x="512.5" y="272" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Forgejo</text>
+      <text x="512.5" y="289" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">Backlog · Deploy-Verlauf</text>
+      <rect x="541.0" y="242" width="38.0" height="15" rx="7.5" fill="var(--ink)"/>
+      <text x="560.0" y="253" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#fff">:3001</text>
+      </g>
+      <g><rect x="615" y="250" width="145" height="54" rx="10" fill="var(--surface)" stroke="var(--accent-2)" stroke-width="1.4"/>
+      <text x="687.5" y="272" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12.5" fill="var(--ink)">Anomalie-Poller</text>
+      <text x="687.5" y="289" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">n8n · Statistik oder ML</text>
+      </g>
+      <g><rect x="790" y="250" width="145" height="54" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4"/>
+      <text x="862.5" y="272" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">n8n</text>
+      <text x="862.5" y="289" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">führt alle Agenten aus</text>
+      <rect x="891.0" y="242" width="38.0" height="15" rx="7.5" fill="var(--ink)"/>
+      <text x="910.0" y="253" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#fff">:5678</text>
+      </g>
+      <g><rect x="515" y="352" width="170" height="54" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4"/>
+      <text x="600.0" y="374" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Orchestrator-Agent</text>
+      <text x="600.0" y="391" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">A2A-Server + -Client</text>
+      </g>
+      <g><rect x="300" y="446" width="160" height="54" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4"/>
+      <text x="380.0" y="468" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">DB-Agent</text>
+      <text x="380.0" y="485" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">A2A · SQL · Chat</text>
+      </g>
+      <g><rect x="520" y="446" width="160" height="54" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4"/>
+      <text x="600.0" y="468" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Wartungs-Agent</text>
+      <text x="600.0" y="485" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">LAP-Instrument</text>
+      </g>
+      <g><rect x="740" y="446" width="160" height="54" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4"/>
+      <text x="820.0" y="468" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Report-Agent</text>
+      <text x="820.0" y="485" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">A2A · LLM optional</text>
+      </g>
+      <g><rect x="520" y="512" width="160" height="20" rx="6" fill="var(--surface)" stroke="var(--accent-bright)" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <text x="600" y="526" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-soft)">Zusatzgerät (Diagnose)</text>
+      </g>
+      <g><rect x="265" y="556" width="670" height="38" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.2"/>
+      <text x="282" y="580" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="11" fill="var(--ink)">💾  Datensicherung</text>
+      <text x="400" y="580" text-anchor="start" font-family="JetBrains Mono" font-size="9.5" fill="var(--ink-faint)">MariaDB, InfluxDB, Forgejo, Grafana, n8n, Node-RED auf USB-Stick · täglich oder von Hand</text>
+      </g>
+      <g><rect x="30" y="90" width="192" height="54" rx="10" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.4"/>
+      <text x="126.0" y="112" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Akustik-KI</text>
+      <text x="126.0" y="129" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">Arduino UNO Q · live</text>
+      </g>
+      <g><rect x="30" y="160" width="192" height="54" rx="10" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <text x="126.0" y="182" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Objekterkennung</text>
+      <text x="126.0" y="199" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">Arduino UNO Q · geplant</text>
+      </g>
+      <g><rect x="30" y="240" width="192" height="180" rx="10" fill="var(--surface)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+      <text x="126" y="264" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Modellanlage</text>
+      <text x="126" y="280" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">10 SPSen · nur lesend</text>
+      <rect x="66" y="296" width="18" height="18" rx="3" fill="none" stroke="var(--ink-faint)" stroke-width="1.2"/>
+      <rect x="98" y="296" width="18" height="18" rx="3" fill="none" stroke="var(--ink-faint)" stroke-width="1.2"/>
+      <rect x="130" y="296" width="18" height="18" rx="3" fill="none" stroke="var(--ink-faint)" stroke-width="1.2"/>
+      <rect x="162" y="296" width="18" height="18" rx="3" fill="none" stroke="var(--ink-faint)" stroke-width="1.2"/>
+      <rect x="36" y="336" width="18" height="18" rx="3" fill="none" stroke="var(--ink-faint)" stroke-width="1.2"/>
+      <rect x="196" y="336" width="18" height="18" rx="3" fill="none" stroke="var(--ink-faint)" stroke-width="1.2"/>
+      <rect x="66" y="376" width="18" height="18" rx="3" fill="none" stroke="var(--ink-faint)" stroke-width="1.2"/>
+      <rect x="98" y="376" width="18" height="18" rx="3" fill="none" stroke="var(--ink-faint)" stroke-width="1.2"/>
+      <rect x="130" y="376" width="18" height="18" rx="3" fill="none" stroke="var(--ink-faint)" stroke-width="1.2"/>
+      <rect x="162" y="376" width="18" height="18" rx="3" fill="none" stroke="var(--ink-faint)" stroke-width="1.2"/>
+      <text x="126" y="410" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="var(--ink-faint)">Anlagen-Netz 192.168.36.x</text>
+      </g>
+      <g><rect x="982" y="88" width="206" height="100" rx="10" fill="var(--surface)" stroke="var(--accent-2)" stroke-width="1.4"/>
+      <text x="1085.0" y="110" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Data-Lake-Server</text>
+      <text x="1085.0" y="127" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">MinIO · Nessie · Spark</text>
+      </g>
+      <text x="1085" y="150" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">Jupyter · eigener Rechner</text>
+      <text x="1085" y="166" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="var(--ink-faint)">(zu schwer für den Pi)</text>
+      <rect x="972" y="206" width="226" height="230" rx="12" fill="var(--surface-2)" fill-opacity="0.4" stroke="var(--line)" stroke-width="1.4"/>
+      <text x="986" y="224" text-anchor="start" font-family="JetBrains Mono" font-size="10" fill="var(--ink-faint)">PC der Lehrkraft</text>
+      <g><rect x="988" y="232" width="194" height="26" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4"/>
+      <text x="1085.0" y="250.0" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12" fill="var(--ink)">MCP-Server</text>
+      </g>
+      <g><rect x="988" y="278" width="194" height="44" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4"/>
+      <text x="1085.0" y="300" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12.5" fill="var(--ink)">Claude Desktop</text>
+      <text x="1085.0" y="317" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">MCP-Client</text>
+      </g>
+      <g><rect x="988" y="350" width="194" height="50" rx="10" fill="var(--surface)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+      <text x="1085.0" y="372" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12.5" fill="var(--ink)">LM Studio</text>
+      <text x="1085.0" y="389" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">lokales Sprachmodell</text>
+      <rect x="1138.0" y="342" width="38.0" height="15" rx="7.5" fill="var(--ink)"/>
+      <text x="1157.0" y="353" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#fff">:1234</text>
+      </g>
+      <text x="1085" y="424" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="var(--ink-faint)">für Agenten und Chat</text>
+      <g><rect x="982" y="522" width="206" height="54" rx="10" fill="var(--surface)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+      <text x="1085.0" y="544" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Browser</text>
+      <text x="1085.0" y="561" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">Laptop im Schulnetz</text>
+      </g>
+      <circle cx="40" cy="640" r="4" fill="var(--accent)"/>
+      <text x="50" y="644" text-anchor="start" font-family="JetBrains Mono" font-size="10.5" fill="var(--ink-soft)">MCP</text>
+      <circle cx="107.6" cy="640" r="4" fill="var(--ink-soft)"/>
+      <text x="117.6" y="644" text-anchor="start" font-family="JetBrains Mono" font-size="10.5" fill="var(--ink-soft)">A2A</text>
+      <circle cx="175.2" cy="640" r="4" fill="var(--accent-bright)"/>
+      <text x="185.2" y="644" text-anchor="start" font-family="JetBrains Mono" font-size="10.5" fill="var(--ink-soft)">LAP</text>
+      <circle cx="242.79999999999998" cy="640" r="4" fill="#2A5F8A"/>
+      <text x="252.79999999999998" y="644" text-anchor="start" font-family="JetBrains Mono" font-size="10.5" fill="var(--ink-soft)">MQTT / OPC-UA</text>
+      <circle cx="382.4" cy="640" r="4" fill="var(--ink-faint)"/>
+      <text x="392.4" y="644" text-anchor="start" font-family="JetBrains Mono" font-size="10.5" fill="var(--ink-soft)">SQL / HTTP / Datenfluss</text>
+      <line x1="594.0" y1="640" x2="618.0" y2="640" stroke="var(--ink-faint)" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <text x="626.0" y="644" text-anchor="start" font-family="JetBrains Mono" font-size="10.5" fill="var(--ink-soft)">geplant / Ersatz / periodisch</text>
+      <rect x="864.0" y="633" width="40" height="15" rx="7.5" fill="var(--ink)"/>
+      <text x="884.0" y="644" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#fff">:3000</text>
+      <text x="912.0" y="644" text-anchor="start" font-family="JetBrains Mono" font-size="10.5" fill="var(--ink-soft)">im Browser unter datenkrake.local:Port</text>
+    </svg>
+    <div class="chart-note">Der Orchestrator-Agent überwacht die Datenkrake und greift bei Bedarf per LAP auf sein eigenes Zusatzgerät zu — nie auf eine Produktionssteuerung. Die Objekterkennung ist als "geplant" markiert. Ein schwarzes Port-Schild heißt: im Browser unter datenkrake.local und diesem Port erreichbar.</div>
+  </section>
+
+  <div id="archOverlay" role="dialog" aria-modal="true" aria-labelledby="archOverlayHeading">
+    <div class="arch-overlay-card">
+      <div class="arch-overlay-head">
+        <div>
+          <h2 id="archOverlayHeading">Architektur-Komponenten &amp; Protokolle</h2>
+          <p>Alle Bausteine aus dem Diagramm oben, gegliedert nach Datenerhebung, Verarbeiten/Bereitstellen (Datenkrake · Raspberry Pi 5) und Analyse — jeweils mit Zielsystem, Protokoll und Richtung.</p>
+        </div>
+        <button class="arch-overlay-close" id="archOverlayClose" type="button" aria-label="Schließen">✕</button>
+      </div>
+
+      <div class="arch-zone">
+        <div class="arch-zone-head"><span class="bar bar-ink-soft"></span>Datenerhebung</div>
+        <div class="arch-grid">
+          <div class="arch-card">
+            <h4>Akustik-KI</h4>
+            <div class="arch-desc">Arduino UNO Q · Edge-Gerät, live</div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">Mosquitto</span><span class="badge badge-net">MQTT</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>Objekterkennung</h4>
+            <div class="arch-desc">Zweiter Arduino UNO Q (Palette-Detektor) · Durchlaufzeiten per Kamera, geplant</div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">Mosquitto</span><span class="badge badge-net">MQTT</span><span class="dir">(geplant)</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>Modellanlage</h4>
+            <div class="arch-desc">Zehn SPSen im Anlagen-Netz, ausschließlich lesender Zugriff</div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">Node-RED</span><span class="badge badge-net">OPC-UA</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-zone">
+        <div class="arch-zone-head"><span class="bar bar-blue"></span>Verarbeiten + Bereitstellen (Datenkrake · Raspberry Pi 5)</div>
+        <div class="arch-grid">
+          <div class="arch-card">
+            <h4>Mosquitto</h4>
+            <div class="arch-desc">MQTT-Broker · Port 1883</div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">Akustik-KI, Node-RED</span><span class="badge badge-net">MQTT</span><span class="dir">eingehend</span></div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">Subscriber, Historian-Bridge</span><span class="badge badge-net">MQTT</span><span class="dir">abonniert</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>Node-RED</h4>
+            <div class="arch-desc">Brücke zwischen SPS-Welt (OPC-UA) und IoT-Welt (MQTT) · Port 1880</div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">Modellanlage oder OPC-UA-Demo</span><span class="badge badge-net">OPC-UA</span><span class="dir">liest SPS-Tags</span></div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">Mosquitto</span><span class="badge badge-net">MQTT</span><span class="dir">plc/&lt;station&gt;/&lt;tag&gt;</span></div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">Forgejo</span><span class="badge badge-feed">Deploy</span><span class="dir">als Commit gesichert</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>OPC-UA-Demo-Server</h4>
+            <div class="arch-desc">Ersatz für die Anlage im Unterricht: zehn nachgebildete SPSen mit echten Aufzeichnungen · Ports 4841–4850</div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">Node-RED</span><span class="badge badge-net">OPC-UA</span><span class="dir">nach Umschalten</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>Subscriber</h4>
+            <div class="arch-desc">Python-Dienst</div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">Mosquitto</span><span class="badge badge-net">MQTT</span><span class="dir">audio/spectrum, plc/#</span></div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">MariaDB</span><span class="badge badge-feed">SQL</span><span class="dir">schreibt Messwerte</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>Historian-Bridge</h4>
+            <div class="arch-desc">Python-Dienst</div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">Mosquitto</span><span class="badge badge-net">MQTT</span><span class="dir">dieselben Topics</span></div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">InfluxDB</span><span class="badge badge-feed">HTTP</span><span class="dir">skalare Werte</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>MariaDB</h4>
+            <div class="arch-desc">Zentrale Datenquelle, vollständige Telemetrie + Trainingsdaten · Port 3306</div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">Subscriber</span><span class="badge badge-feed">SQL</span><span class="dir">eingehend</span></div>
+            <div class="arch-conn"><span class="arrow">↔</span><span class="target">Anomalie-Poller, DB-Agent, Report-Agent</span><span class="badge badge-feed">SQL</span></div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">Webserver</span><span class="badge badge-feed">SQL</span><span class="dir">PHP-Übersichten</span></div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">Data-Lake-Server</span><span class="badge badge-feed">Batch Import</span><span class="dir">periodisch</span></div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">MCP-Server</span><span class="badge badge-feed">SQL (Netzwerk)</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>InfluxDB</h4>
+            <div class="arch-desc">Operational Historian, nur skalare Werte (kein FFT-Array) · Port 8086</div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">Historian-Bridge</span><span class="badge badge-feed">HTTP</span><span class="dir">eingehend</span></div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">Grafana, Anomalie-Poller</span><span class="badge badge-feed">Flux-Query</span><span class="dir">liefert Zeitreihen</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>Grafana</h4>
+            <div class="arch-desc">Live-Dashboard der Stationen · Port 3000</div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">InfluxDB</span><span class="badge badge-feed">Flux-Query</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>Webserver</h4>
+            <div class="arch-desc">Apache/PHP · Hauptseite, Zwilling, Audio- und PLC-Übersicht · Port 80</div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">MariaDB</span><span class="badge badge-feed">SQL</span></div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">Browser</span><span class="badge badge-feed">HTTP</span><span class="dir">eingehend</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>Forgejo</h4>
+            <div class="arch-desc">Backlog, Kanban-Board und Deploy-Verlauf · Port 3001</div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">Node-RED</span><span class="badge badge-feed">Commit</span><span class="dir">jeder Deploy</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>Anomalie-Poller</h4>
+            <div class="arch-desc">n8n-Workflow 1: prüft neue Messwerte mit Faustregel oder Isolation Forest, legt offene Anomalien an</div>
+            <div class="arch-conn"><span class="arrow">↔</span><span class="target">MariaDB</span><span class="badge badge-feed">SQL</span></div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">InfluxDB</span><span class="badge badge-feed">Flux-Query</span></div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">Orchestrator-Agent</span><span class="badge badge-feed">Trigger</span><span class="dir">offene Fälle</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>Orchestrator-Agent</h4>
+            <div class="arch-desc">n8n-Workflow 5: A2A-Server + -Client, arbeitet offene Fälle ab</div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">Wartungs-Agent</span><span class="badge badge-lap">LAP</span><span class="dir">reservieren, anfragen, bestätigen</span></div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">Report-Agent</span><span class="badge badge-a2a">A2A</span><span class="dir">message/send</span></div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">LM Studio</span><span class="badge badge-feed">HTTP</span><span class="dir">optional</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>DB-Agent</h4>
+            <div class="arch-desc">n8n-Workflow 4: A2A-Server, Chat, drei SQL-Werkzeuge</div>
+            <div class="arch-conn"><span class="arrow">↔</span><span class="target">MariaDB</span><span class="badge badge-feed">SQL</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>Wartungs-Agent</h4>
+            <div class="arch-desc">n8n-Workflow 2: LAP-Instrument mit Sicherheitsfreigabe (Token)</div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">Zusatzgerät (Diagnose)</span><span class="badge badge-lap">LAP</span><span class="dir">nie Modellanlage</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>Report-Agent</h4>
+            <div class="arch-desc">n8n-Workflow 3: A2A-Server, formuliert Meldungen</div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">LM Studio</span><span class="badge badge-feed">HTTP</span><span class="dir">optional</span></div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">Browser</span><span class="badge badge-feed">HTTP</span><span class="dir">Agenten-Konsole</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>Zusatzgerät (Diagnose)</h4>
+            <div class="arch-desc">Physisches Diagnosegerät, kein Produktionssystem</div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">Wartungs-Agent</span><span class="badge badge-lap">LAP</span><span class="dir">nach Sicherheitsbestätigung</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>n8n</h4>
+            <div class="arch-desc">Führt alle Agenten als Workflows aus (0–8), Editor nur für die Lehrkraft · Port 5678</div>
+            <div class="arch-conn"><span class="arrow">↔</span><span class="target">MariaDB</span><span class="badge badge-feed">SQL</span><span class="dir">Messwerte, Anomalien, Modelle</span></div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">InfluxDB</span><span class="badge badge-feed">Flux-Query</span></div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">Mosquitto</span><span class="badge badge-net">MQTT</span><span class="dir">Testsignal</span></div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">LM Studio</span><span class="badge badge-feed">HTTP</span><span class="dir">optional</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>Datensicherung</h4>
+            <div class="arch-desc">Skript auf dem Pi, täglich 17:00 oder von Hand</div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">USB-Stick</span><span class="badge badge-feed">Dateien</span><span class="dir">MariaDB, InfluxDB, Forgejo, Grafana, n8n, Node-RED</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-zone">
+        <div class="arch-zone-head"><span class="bar bar-accent-2"></span>Analyse + Arbeitsplätze</div>
+        <div class="arch-grid">
+          <div class="arch-card">
+            <h4>Data-Lake-Server</h4>
+            <div class="arch-desc">MinIO · Nessie · Spark + Jupyter — separater, stärkerer Rechner (nicht der Pi)</div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">MariaDB</span><span class="badge badge-feed">Batch Import</span><span class="dir">periodisch</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>MCP-Server</h4>
+            <div class="arch-desc">mcpserver.py · lokal auf dem PC, stdio-Anbindung</div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">MariaDB</span><span class="badge badge-feed">SQL (Netzwerk)</span></div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">Claude Desktop</span><span class="badge badge-mcp">MCP</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>Claude Desktop</h4>
+            <div class="arch-desc">Fertige Chat-App mit MCP-Unterstützung, ein MCP-Client unter mehreren</div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">MCP-Server</span><span class="badge badge-mcp">MCP</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>LM Studio</h4>
+            <div class="arch-desc">Lokales Sprachmodell auf dem PC (OpenAI-kompatibel) · Port 1234</div>
+            <div class="arch-conn"><span class="arrow">←</span><span class="target">Agenten in n8n, LLM-Chat</span><span class="badge badge-feed">HTTP</span></div>
+          </div>
+          <div class="arch-card">
+            <h4>Browser</h4>
+            <div class="arch-desc">Laptop im Schulnetz</div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">Webserver, Grafana, Node-RED, Forgejo, n8n</span><span class="badge badge-feed">HTTP</span><span class="dir">über Port</span></div>
+            <div class="arch-conn"><span class="arrow">→</span><span class="target">DB-, Report-, Orchestrator-Agent</span><span class="badge badge-a2a">A2A</span><span class="dir">Agenten-Konsole, Agent Cards</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-legend">
+        <div class="item"><span class="badge badge-mcp badge-legend">MCP</span>Sprachmodell ↔ Werkzeug</div>
+        <div class="item"><span class="badge badge-a2a badge-legend">A2A</span>Agent ↔ Agent</div>
+        <div class="item"><span class="badge badge-lap badge-legend">LAP</span>Agent ↔ physisches Gerät</div>
+        <div class="item"><span class="badge badge-net badge-legend">MQTT / OPC-UA</span>Industrie-4.0-Kommunikation</div>
+        <div class="item"><span class="badge badge-feed badge-legend">SQL / HTTP / …</span>sonstiger Datenfluss</div>
+      </div>
+    </div>
+  </div>
+
   <div class="panel">
     <div class="panel-head"><h2>Netzwerktopologie</h2></div>
-    <svg viewBox="0 0 1280 570" width="100%" role="img" class="svg-responsive">
+    <svg viewBox="0 0 1280 590" width="100%" role="img" class="svg-responsive">
       <title>Netzwerktopologie Datenkrake Raspberry Pi 5</title>
-      <desc>Der Raspberry Pi 5 hängt mit Ethernet im Anlagen-Netz 192.168.36.0/24 mit Leitstand und den zehn OPC-UA-Stationen der Modellanlage (angeordnet wie in der realen Aufstellung), plus separatem Hochregallager-IPC ohne OPC-UA-Anbindung. Zusätzlich ist der Pi per WLAN als Client in ein vorhandenes DMZ-Netz eingebucht, in dem Laptop, Akustik-KI und YOLO-System liegen. Der Pi ist dabei kein eigener Access Point.</desc>
-      <defs>
-        <marker id="arNetTopo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M1 1L8 5L1 9Z" fill="#2A5F8A"/>
-        </marker>
-      </defs>
-
-      <g>
-        <rect x="560" y="30" width="160" height="54" rx="10" fill="var(--surface)" stroke="var(--ink-soft)" stroke-width="1.4"/>
-        <text x="640" y="52" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="14" fill="var(--ink)">Raspberry Pi 5</text>
-        <text x="640" y="69" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="var(--ink-faint)">Datenkrake</text>
+      <desc>Der Raspberry Pi 5 verbindet zwei Netze. Per Ethernet (eth0, 192.168.36.20) hängt er über einen Switch im Anlagen-Netz 192.168.36.0/24 mit dem Leitstand (.1) und den OPC-UA-Stationen der Modellanlage, angeordnet wie in der realen Aufstellung: Palettenlager 2 (.8), Presse (.7), Handling Saugarm (.6), Qualität Kamera (.5), Transfersystem Hochregallager (.10), Transfersystem Roboter (.9), Palettenlager 1 (.2), Rohlager Dosen (.3), Abfüllen (.4) sowie ein Hochregallager-IPC ohne OPC-UA. Per WLAN (wlan0) ist der Pi als Client in die WLAN-DMZ eingebucht, in der Laptops und der PC der Lehrkraft, die Akustik-KI und die geplante Objekterkennung liegen. Zwischen den Netzen gibt es kein Routing.</desc>
+      <g><rect x="500" y="20" width="280" height="86" rx="14" fill="var(--ink)"/>
+      <text x="640" y="50" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="15" fill="#fff">Raspberry Pi 5 · Datenkrake</text>
+      <text x="640" y="68" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#C9C4BA">datenkrake.local</text>
+      <rect x="516" y="78" width="120" height="18" rx="9" fill="#2A5F8A"/>
+      <text x="576" y="91" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#fff">eth0 · .36.20</text>
+      <rect x="644" y="78" width="120" height="18" rx="9" fill="var(--accent-2)"/>
+      <text x="704" y="91" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#fff">wlan0 · DHCP</text>
       </g>
-
-      <path d="M580,84 L460,150" fill="none" stroke="#2A5F8A" stroke-width="1.6" marker-end="url(#arNetTopo)"/>
-      <text x="270" y="118" font-family="JetBrains Mono" font-size="9.5" fill="#2A5F8A">eth0 · 192.168.36.20</text>
-
-      <g aria-label="WLAN-Verbindung (Pi)" transform="translate(24,0) rotate(120 704 103)">
-        <path d="M690,92 A18 18 0 0 1 718 92" fill="none" stroke="#2A5F8A" stroke-width="1.6"/>
-        <path d="M694,96 A14 14 0 0 1 714 96" fill="none" stroke="#2A5F8A" stroke-width="1.6"/>
-        <path d="M698,100 A10 10 0 0 1 710 100" fill="none" stroke="#2A5F8A" stroke-width="1.6"/>
-        <circle cx="704" cy="103" r="1.8" fill="#2A5F8A"/>
+      <rect x="30" y="140" width="820" height="400" rx="16" fill="#EEF3F8" stroke="#C9D7E6" stroke-width="1.4"/>
+      <rect x="50" y="128" width="250" height="26" rx="13" fill="#2A5F8A"/>
+      <text x="175" y="145" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#fff">Anlagen-Netz · 192.168.36.0/24</text>
+      <text x="830" y="162" text-anchor="end" font-family="JetBrains Mono" font-size="9.5" fill="#2A5F8A">Ethernet · feste IPs</text>
+      <path d="M576,106 L576,170" stroke="#2A5F8A" stroke-width="2.2" fill="none"/>
+      <rect x="500" y="170" width="152" height="28" rx="7" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.4"/>
+      <rect x="512" y="186" width="9" height="6" rx="1" fill="#2A5F8A" fill-opacity="0.55"/>
+      <rect x="528" y="186" width="9" height="6" rx="1" fill="#2A5F8A" fill-opacity="0.55"/>
+      <rect x="544" y="186" width="9" height="6" rx="1" fill="#2A5F8A" fill-opacity="0.55"/>
+      <rect x="560" y="186" width="9" height="6" rx="1" fill="#2A5F8A" fill-opacity="0.55"/>
+      <rect x="576" y="186" width="9" height="6" rx="1" fill="#2A5F8A" fill-opacity="0.55"/>
+      <rect x="592" y="186" width="9" height="6" rx="1" fill="#2A5F8A" fill-opacity="0.55"/>
+      <rect x="608" y="186" width="9" height="6" rx="1" fill="#2A5F8A" fill-opacity="0.55"/>
+      <rect x="624" y="186" width="9" height="6" rx="1" fill="#2A5F8A" fill-opacity="0.55"/>
+      <text x="576" y="183" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#2A5F8A">Switch</text>
+      <path d="M500,184 L470,184 L470,214" stroke="#2A5F8A" stroke-width="1.6" fill="none"/>
+      <g><rect x="380" y="214" width="180" height="58" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8"/>
+      <circle cx="407" cy="243" r="16" fill="var(--accent)"/>
+      <text x="407" y="247" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="11" fill="#fff">.1</text>
+      <text x="432" y="241" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="12.5" fill="var(--ink)">Leitstand</text>
+      <text x="432" y="257" text-anchor="start" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">SPS · OPC-UA :4840</text>
       </g>
-      <g aria-label="WLAN-Verbindung (DMZ)" transform="translate(0,-16) rotate(-30 1060 173)">
-        <path d="M1046,162 A18 18 0 0 1 1074 162" fill="none" stroke="#2A5F8A" stroke-width="1.6"/>
-        <path d="M1050,166 A14 14 0 0 1 1070 166" fill="none" stroke="#2A5F8A" stroke-width="1.6"/>
-        <path d="M1054,170 A10 10 0 0 1 1066 170" fill="none" stroke="#2A5F8A" stroke-width="1.6"/>
-        <circle cx="1060" cy="173" r="1.8" fill="#2A5F8A"/>
+      <g><rect x="60" y="296" width="180" height="58" rx="12" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.3"/>
+      <circle cx="87" cy="325" r="16" fill="#2A5F8A"/>
+      <text x="87" y="329" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="11" fill="#fff">.8</text>
+      <text x="112" y="323" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="12.5" fill="var(--ink)">Palettenlager 2</text>
+      <text x="112" y="339" text-anchor="start" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">OPC-UA</text>
       </g>
-
-      <line x1="885" y1="160" x2="885" y2="514" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="2 4"/>
-
-      <!-- ================= Anlagen-Netz: Leitstand + reale Aufstellung der Stationen ================= -->
-      <rect x="40" y="150" width="830" height="364" rx="14" fill="var(--surface-2)" fill-opacity="0.35" stroke="var(--line)" stroke-width="1.4"/>
-      <text x="455" y="176" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Anlagen-Netz</text>
-      <text x="455" y="192" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="var(--ink-faint)">192.168.36.0/24 · Ethernet</text>
-
-      <g>
-        <rect x="345" y="204" width="220" height="50" rx="10" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.6"/>
-        <text x="455" y="224" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13" fill="var(--ink)">Leitstand (SPS)</text>
-        <text x="455" y="241" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">.1 · OPC-UA · Port 4840</text>
+      <g><rect x="255" y="296" width="180" height="58" rx="12" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.3"/>
+      <circle cx="282" cy="325" r="16" fill="#2A5F8A"/>
+      <text x="282" y="329" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="11" fill="#fff">.7</text>
+      <text x="307" y="323" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="12.5" fill="var(--ink)">Presse</text>
+      <text x="307" y="339" text-anchor="start" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">OPC-UA</text>
       </g>
-
-      <!-- Reihe 1 -->
-      <g>
-        <rect x="70" y="270" width="170" height="64" rx="10" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.4"/>
-        <text x="155" y="298" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12.5" fill="var(--ink)">Palettenlager 2</text>
-        <text x="155" y="316" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">.8 · OPC-UA</text>
+      <g><rect x="450" y="296" width="180" height="58" rx="12" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.3"/>
+      <circle cx="477" cy="325" r="16" fill="#2A5F8A"/>
+      <text x="477" y="329" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="11" fill="#fff">.6</text>
+      <text x="502" y="317" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="12" fill="var(--ink)">Handling</text>
+      <text x="502" y="331" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="12" fill="var(--ink)">Saugarm</text>
+      <text x="502" y="345" text-anchor="start" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">OPC-UA</text>
       </g>
-      <g>
-        <rect x="260" y="270" width="170" height="64" rx="10" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.4"/>
-        <text x="345" y="298" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12.5" fill="var(--ink)">Presse</text>
-        <text x="345" y="316" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">.7 · OPC-UA</text>
+      <g><rect x="645" y="296" width="180" height="58" rx="12" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.3"/>
+      <circle cx="672" cy="325" r="16" fill="#2A5F8A"/>
+      <text x="672" y="329" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="11" fill="#fff">.5</text>
+      <text x="697" y="317" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="12" fill="var(--ink)">Qualität</text>
+      <text x="697" y="331" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="12" fill="var(--ink)">Kamera</text>
+      <text x="697" y="345" text-anchor="start" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">OPC-UA</text>
       </g>
-      <g>
-        <rect x="450" y="270" width="170" height="64" rx="10" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.4"/>
-        <text x="535" y="292" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12" fill="var(--ink)">Handling</text>
-        <text x="535" y="306" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12" fill="var(--ink)">Saugarm</text>
-        <text x="535" y="323" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">.6 · OPC-UA</text>
+      <g><rect x="158" y="374" width="180" height="58" rx="12" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.3"/>
+      <circle cx="185" cy="403" r="16" fill="#2A5F8A"/>
+      <text x="185" y="407" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="10" fill="#fff">.10</text>
+      <text x="210" y="395" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="12" fill="var(--ink)">Transfersystem</text>
+      <text x="210" y="409" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="12" fill="var(--ink)">Hochregallager</text>
+      <text x="210" y="423" text-anchor="start" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">OPC-UA</text>
       </g>
-      <g>
-        <rect x="640" y="270" width="170" height="64" rx="10" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.4"/>
-        <text x="725" y="292" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12" fill="var(--ink)">Qualität</text>
-        <text x="725" y="306" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12" fill="var(--ink)">Kamera</text>
-        <text x="725" y="323" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">.5 · OPC-UA</text>
+      <g><rect x="645" y="374" width="180" height="58" rx="12" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.3"/>
+      <circle cx="672" cy="403" r="16" fill="#2A5F8A"/>
+      <text x="672" y="407" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="11" fill="#fff">.9</text>
+      <text x="697" y="395" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="12" fill="var(--ink)">Transfersystem</text>
+      <text x="697" y="409" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="12" fill="var(--ink)">Roboter</text>
+      <text x="697" y="423" text-anchor="start" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">OPC-UA</text>
       </g>
-
-      <!-- Reihe 2 (versetzt, wie in der realen Aufstellung) -->
-      <g>
-        <rect x="165" y="348" width="170" height="64" rx="10" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.4"/>
-        <text x="250" y="370" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12" fill="var(--ink)">Transfersystem</text>
-        <text x="250" y="384" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12" fill="var(--ink)">Hochregallager</text>
-        <text x="250" y="401" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">.10 · OPC-UA</text>
+      <g><rect x="60" y="452" width="180" height="58" rx="12" fill="var(--surface)" stroke="var(--ink-faint)" stroke-width="1.3" stroke-dasharray="4 3"/>
+      <circle cx="87" cy="481" r="16" fill="var(--ink-faint)"/>
+      <text x="87" y="485" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="10" fill="#fff">IPC</text>
+      <text x="112" y="479" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="12.5" fill="var(--ink)">Hochregallager</text>
+      <text x="112" y="495" text-anchor="start" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">IPC · kein OPC-UA</text>
       </g>
-      <g>
-        <rect x="660" y="348" width="170" height="64" rx="10" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.4"/>
-        <text x="745" y="370" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12" fill="var(--ink)">Transfersystem</text>
-        <text x="745" y="384" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12" fill="var(--ink)">Roboter</text>
-        <text x="745" y="401" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">.9 · OPC-UA</text>
+      <g><rect x="255" y="452" width="180" height="58" rx="12" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.3"/>
+      <circle cx="282" cy="481" r="16" fill="#2A5F8A"/>
+      <text x="282" y="485" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="11" fill="#fff">.2</text>
+      <text x="307" y="479" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="12.5" fill="var(--ink)">Palettenlager 1</text>
+      <text x="307" y="495" text-anchor="start" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">OPC-UA</text>
       </g>
-
-      <!-- Reihe 3 -->
-      <g>
-        <rect x="70" y="426" width="170" height="64" rx="10" fill="var(--surface)" stroke="var(--ink-soft)" stroke-width="1.4" stroke-dasharray="3 3"/>
-        <text x="155" y="454" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12.5" fill="var(--ink)">Hochregallager</text>
-        <text x="155" y="472" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">IPC</text>
+      <g><rect x="450" y="452" width="180" height="58" rx="12" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.3"/>
+      <circle cx="477" cy="481" r="16" fill="#2A5F8A"/>
+      <text x="477" y="485" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="11" fill="#fff">.3</text>
+      <text x="502" y="479" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="12.5" fill="var(--ink)">Rohlager Dosen</text>
+      <text x="502" y="495" text-anchor="start" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">OPC-UA</text>
       </g>
-      <g>
-        <rect x="260" y="426" width="170" height="64" rx="10" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.4"/>
-        <text x="345" y="454" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12.5" fill="var(--ink)">Palettenlager 1</text>
-        <text x="345" y="472" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">.2 · OPC-UA</text>
+      <g><rect x="645" y="452" width="180" height="58" rx="12" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.3"/>
+      <circle cx="672" cy="481" r="16" fill="#2A5F8A"/>
+      <text x="672" y="485" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="11" fill="#fff">.4</text>
+      <text x="697" y="479" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="12.5" fill="var(--ink)">Abfüllen</text>
+      <text x="697" y="495" text-anchor="start" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">OPC-UA</text>
       </g>
-      <g>
-        <rect x="450" y="426" width="170" height="64" rx="10" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.4"/>
-        <text x="535" y="454" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12.5" fill="var(--ink)">Rohlager Dosen</text>
-        <text x="535" y="472" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">.3 · OPC-UA</text>
+      <text x="440" y="532" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">Anordnung wie in der realen Aufstellung · OPC-UA-Port der Stationen: 4840</text>
+      <line x1="870" y1="150" x2="870" y2="540" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="6 5"/>
+      <rect x="858" y="314" width="24" height="68" rx="12" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.2"/>
+      <text x="873" y="348" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="var(--accent)" transform="rotate(-90 873 348)">kein Routing</text>
+      <rect x="890" y="140" width="360" height="400" rx="16" fill="#F8F1E6" stroke="#E6D3B3" stroke-width="1.4"/>
+      <rect x="910" y="128" width="190" height="26" rx="13" fill="var(--accent-2)"/>
+      <text x="1005" y="145" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#fff">WLAN-DMZ (Schulnetz)</text>
+      <text x="1232" y="162" text-anchor="end" font-family="JetBrains Mono" font-size="9.5" fill="var(--accent-2)">Pi ist nur Client, kein AP</text>
+      <path d="M764,87 C860,87 960,92 985,126" stroke="var(--accent-2)" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round" fill="none"/>
+      <g transform="translate(905,80)">
+      <path d="M-16,0 A16 16 0 0 1 16 0" fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M-11,0 A11 11 0 0 1 11 0" fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M-6,0 A6 6 0 0 1 6 0" fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="0" cy="2" r="2.2" fill="var(--accent-2)"/></g>
+      <g><rect x="910" y="180" width="320" height="62" rx="12" fill="var(--surface)" stroke="var(--accent-2)" stroke-width="1.3"/>
+      <circle cx="942" cy="211" r="18" fill="#F3E6D0"/>
+      <text x="942" y="217" text-anchor="middle" font-family="JetBrains Mono" font-size="17" fill="var(--ink)">💻</text>
+      <text x="972" y="208" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="13" fill="var(--ink)">Laptops &amp; PC der Lehrkraft</text>
+      <text x="972" y="225" text-anchor="start" font-family="JetBrains Mono" font-size="9.5" fill="var(--ink-faint)">Browser · Claude Desktop · LM Studio</text>
       </g>
-      <g>
-        <rect x="640" y="426" width="170" height="64" rx="10" fill="var(--surface)" stroke="#2A5F8A" stroke-width="1.4"/>
-        <text x="725" y="454" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="12.5" fill="var(--ink)">Abfüllen</text>
-        <text x="725" y="472" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--ink-faint)">.4 · OPC-UA</text>
+      <g><rect x="910" y="256" width="320" height="62" rx="12" fill="var(--surface)" stroke="var(--accent-2)" stroke-width="1.3"/>
+      <circle cx="942" cy="287" r="18" fill="#F3E6D0"/>
+      <text x="942" y="293" text-anchor="middle" font-family="JetBrains Mono" font-size="17" fill="var(--ink)">🎙</text>
+      <text x="972" y="284" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="13" fill="var(--ink)">Akustik-KI</text>
+      <text x="972" y="301" text-anchor="start" font-family="JetBrains Mono" font-size="9.5" fill="var(--ink-faint)">Arduino UNO Q · MQTT an den Pi</text>
       </g>
-
-      <!-- ================= WLAN-DMZ ================= -->
-      <rect x="900" y="150" width="340" height="364" rx="14" fill="var(--surface-2)" fill-opacity="0.35" stroke="var(--line)" stroke-width="1.4"/>
-      <text x="1070" y="176" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">WLAN-DMZ</text>
-      <text x="1070" y="192" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="var(--ink-faint)">Pi als WLAN-Client (kein AP)</text>
-
-      <g>
-        <rect x="930" y="250" width="280" height="54" rx="10" fill="var(--surface)" stroke="var(--accent-2)" stroke-width="1.4"/>
-        <text x="1070" y="272" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Laptop</text>
-        <text x="1070" y="289" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="var(--ink-faint)">DHCP · Claude/MCP-Zugriff</text>
+      <g><rect x="910" y="332" width="320" height="62" rx="12" fill="var(--surface)" stroke="var(--accent-2)" stroke-width="1.3" stroke-dasharray="4 3"/>
+      <circle cx="942" cy="363" r="18" fill="#F3E6D0"/>
+      <text x="942" y="369" text-anchor="middle" font-family="JetBrains Mono" font-size="17" fill="var(--ink)">📷</text>
+      <text x="972" y="360" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="13" fill="var(--ink)">Objekterkennung</text>
+      <text x="972" y="377" text-anchor="start" font-family="JetBrains Mono" font-size="9.5" fill="var(--ink-faint)">zweiter Arduino UNO Q · geplant</text>
       </g>
-      <g>
-        <rect x="930" y="330" width="280" height="54" rx="10" fill="var(--surface)" stroke="var(--accent-2)" stroke-width="1.4"/>
-        <text x="1070" y="352" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">Akustik-KI</text>
-        <text x="1070" y="369" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="var(--ink-faint)">Arduino UNO Q · DHCP</text>
+      <g><rect x="910" y="408" width="320" height="112" rx="12" fill="none" stroke="#E6D3B3" stroke-width="1.2"/>
+      <text x="926" y="430" text-anchor="start" font-family="Quicksand" font-weight="700" font-size="11" fill="var(--ink)">Was hier erreichbar ist</text>
+      <text x="926" y="450" text-anchor="start" font-family="JetBrains Mono" font-size="9.5" fill="var(--ink-soft)">· datenkrake.local (Hauptseite, :80)</text>
+      <text x="926" y="467" text-anchor="start" font-family="JetBrains Mono" font-size="9.5" fill="var(--ink-soft)">· Grafana :3000 · Node-RED :1880</text>
+      <text x="926" y="484" text-anchor="start" font-family="JetBrains Mono" font-size="9.5" fill="var(--ink-soft)">· Forgejo :3001 · n8n :5678</text>
+      <text x="926" y="501" text-anchor="start" font-family="JetBrains Mono" font-size="9.5" fill="var(--ink-soft)">· MQTT :1883 · MariaDB :3306</text>
       </g>
-      <g>
-        <rect x="930" y="410" width="280" height="54" rx="10" fill="var(--surface)" stroke="var(--accent-2)" stroke-width="1.4" stroke-dasharray="3 3"/>
-        <text x="1070" y="432" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="13.5" fill="var(--ink)">YOLO-System</text>
-        <text x="1070" y="449" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="var(--ink-faint)">Arduino UNO Q · geplant</text>
-      </g>
-
-      <text x="640" y="544" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="var(--ink-faint)">Kein Routing zwischen den Netzen — nur der Pi ist aus beiden erreichbar</text>
+      <text x="640" y="570" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" fill="var(--ink-soft)">Nur der Pi hängt in beiden Netzen: Er liest die SPSen per OPC-UA und stellt die Daten im WLAN bereit. Euer Laptop erreicht die SPS nie direkt.</text>
     </svg>
   </div>
 </section>

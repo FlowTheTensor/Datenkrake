@@ -9,11 +9,11 @@ nutzbar, man kann also klein anfangen und später erweitern.
 
 | Stufe | Was dazukommt | Einrichtung | Damit möglich |
 | --- | --- | --- | --- |
-| **0 · Nur Browser** | nichts, nur Internetzugang | keine | Kapitel lesen, Quiz, Glossar, Zwilling-Demo, LangGraph-Werkstatt |
+| **0 · Nur Browser** | nichts, nur Internetzugang | keine | Kapitel lesen, Quiz, Glossar, Zwilling-Demo, Agentenabläufe als Diagramm, n8n-Werkstatt |
 | **1 · Raspberry Pi** | Raspberry Pi 4/5 mit Docker-Stack | ca. 1 Stunde | eigener Leitstand, MQTT, Node-RED, Datenbanken, Grafana, Forgejo für agiles Arbeiten |
 | **2 · Akustik** | Arduino UNO Q, USB-Mikrofon/Webcam, PD-Dockingstation | ca. 1–2 Stunden | echte Messdaten, Machine Learning, Anomalie-Erkennung |
 | **3 · Echte SPS** | eine oder mehrere SPSen mit OPC-UA-Server | je nach Anlage | Industrie-4.0-Datenerhebung, Stationsteams, digitaler Zwilling mit eigenen Daten |
-| **4 · Agenten** | PC mit Python, optional LM Studio oder Claude Desktop | ca. 1 Stunde | Agentensystem mit MCP, A2A und LAP |
+| **4 · Agenten** | nichts Neues: n8n läuft auf dem Pi; optional LM Studio oder Claude Desktop | ca. 30 Minuten | Agenten als n8n-Workflows mit A2A und LAP, MCP |
 | **5 · Data Lake** | zweiter, stärkerer Rechner mit Docker | ca. 1 Stunde | Lakehouse mit MinIO, Nessie, Spark/Jupyter |
 
 Die Zeiten sind grobe Richtwerte für jemanden, der schon einmal mit der
@@ -37,15 +37,15 @@ arbeiten am laufenden System.
 | D Datenerhebung | 0 (Zwilling-Demo) | 2 (Akustik) bzw. 3 (SPS) |
 | E Kommunikation & Industrie 4.0 | 0 | 1 (MQTT, Node-RED, OPC-UA-Demo-Server) |
 | F Datenhaltung und -analyse | 0 | 1, mit echten Daten ab 2; Data Lake ab 5 |
-| G Machine Learning | 0 | 1 (LSTM mit synthetischen Daten), 2 (Akustik) |
-| H Agentensysteme | 0 (LangGraph-Werkstatt) | 4 |
+| G Machine Learning | 0 | 1 (LSTM in n8n mit synthetischen Daten), 2 (Akustik, Isolation Forest) |
+| H Agentensysteme | 0 (n8n-Werkstatt) | 4 |
 
 ---
 
 ## Stufe 0 · Nur Browser
 
-**Braucht:** einen Browser. Für die LangGraph-Werkstatt zusätzlich Python 3.10
-oder neuer auf den Schülerrechnern.
+**Braucht:** einen Browser. Für die n8n-Werkstatt zusätzlich Docker Desktop
+oder Node.js 24 auf den Schülerrechnern.
 
 **Damit geht:**
 
@@ -58,10 +58,12 @@ oder neuer auf den Schülerrechnern.
   spielt eine aufgezeichnete Produktion der Modellanlage ab. Daran lässt sich
   zeigen, wie Sensorimpulse und Motorlauf zusammenhängen, ohne eine Anlage
   zu besitzen.
-- Die **LangGraph-Werkstatt** läuft auf jedem Schülerlaptop. Dort modellieren
-  die Schülerinnen und Schüler Agentenabläufe in Python und sehen sie als
-  Diagramm. Sie arbeitet mit simulierten Agenten und braucht kein Datenkrake-Netz.
-  Anleitung: [`Agentensystem/langgraph-werkstatt/README.md`](Agentensystem/langgraph-werkstatt/README.md).
+- Auf der Seite **Werkzeuge** zeigt der Tab „Agenten-Graphen“ jeden
+  Agenten-Workflow als Diagramm, auch ohne Raspberry.
+- Die **n8n-Werkstatt** läuft auf jedem Schülerlaptop in einem eigenen n8n.
+  Dort bauen die Schülerinnen und Schüler Agentenabläufe aus Knoten und
+  Pfeilen, mit Beispieldaten und ohne Datenkrake-Netz.
+  Anleitung: [`n8n-werkstatt/README.md`](n8n-werkstatt/README.md).
 
 **Geht noch nicht:** alles, was live ist: Agenten-Konsole, Links zu Node-RED,
 Grafana und Forgejo, eigene Daten.
@@ -101,9 +103,9 @@ erste Sicherung). Schritt für Schritt im [Haupt-README](README.md#schnellstart-
 - **Forgejo** mit Backlog, Kanban-Board und Schülerkonten. Damit funktioniert
   Kapitel A „Agiles Arbeiten“ vollständig: Jeder Deploy in Node-RED wird
   automatisch als Commit gesichert.
-- Das **LSTM-Training** (Kapitel G) erzeugt bei fehlenden Anlagendaten
-  selbst einen gekennzeichneten synthetischen Datensatz
-  ([`Agentensystem/ml_training/README.md`](Agentensystem/ml_training/README.md)).
+- Das **LSTM-Training** (Kapitel G, n8n-Workflow 8) erzeugt bei fehlenden
+  Anlagendaten selbst einen gekennzeichneten synthetischen Datensatz
+  ([`Raspberry/n8n/README.md`](Raspberry/n8n/README.md)).
 
 **Grenzen:** Ohne Akustik oder SPS kommen nur die Werte des Demo-Servers
 in die Datenbank. Der digitale Zwilling auf dem Pi spielt die
@@ -131,10 +133,10 @@ sich die Dockingstation nicht korrekt als USB-Hub.
 - Der Arduino berechnet aus dem Mikrofonsignal ein **Spektrum (FFT)** und schickt
   es per MQTT an den Pi. Dort landet es in der Tabelle `audio_spectrum`.
 - Messungen lassen sich als **gut/schlecht** labeln. Das ist die Grundlage für
-  Kapitel G: ML-Verfahren vergleichen, einen **Isolation Forest** trainieren,
-  den Anomalie-Detektor bewerten.
+  Kapitel G: ML-Verfahren vergleichen, einen **Isolation Forest** trainieren
+  (n8n-Workflow 7), den Anomalie-Detektor bewerten.
 - Der **Anomalie-Poller** prüft die Akustikdaten laufend und meldet Auffälligkeiten.
-  Das ist später der Auslöser für das Agentensystem (Stufe 4).
+  Das ist später der Auslöser für die Agenten (Stufe 4).
 - Ein **echter CRISP-DM-Durchlauf** von der Frage bis zum Modell mit eigenen Daten.
 
 **Ohne Modellanlage:** Das Mikrofon braucht keine SPS-Anlage. Denkbar ist jede
@@ -188,28 +190,33 @@ Code und Einrichtung: [`ArduinoUnoQ/`](ArduinoUnoQ).
 
 ---
 
-## Stufe 4 · Agentensystem
+## Stufe 4 · Agenten in n8n
 
 **Braucht:**
 
-- einen PC mit Python, der die MariaDB auf dem Pi erreicht
-- optional **LM Studio** für ein lokales Sprachmodell. Ohne Sprachmodell laufen
-  alle Agenten mit fester, regelbasierter Logik weiter.
+- nichts Neues: **n8n** läuft schon als Container auf dem Pi (Stufe 1)
+- optional **LM Studio** auf einem PC im Schulnetz für ein lokales
+  Sprachmodell. Ohne Sprachmodell laufen alle Agenten mit fester,
+  regelbasierter Logik weiter.
 - optional **Claude Desktop** für den MCP-Server; dafür braucht man ein Konto bei Anthropic
 
-**Einrichtung:** `.env` aus der Vorlage anlegen, Python-Umgebung einrichten,
-Agenten in der vorgegebenen Reihenfolge starten
-([`Agentensystem/README.md`](Agentensystem/README.md),
+**Einrichtung:** einmal `Raspberry/n8n/n8n_einrichten.py lehrkraft` auf dem Pi
+ausführen. Das legt das Lehrkraft-Konto, die Zugänge und alle Workflows an
+([`Raspberry/n8n/README.md`](Raspberry/n8n/README.md),
 [`MCPLokalClaudeDesktop/README.md`](MCPLokalClaudeDesktop/README.md)).
 
 **Damit geht:**
 
+- Alle Agenten als **Workflows**: Jeder Schritt ist ein Knoten, jede Ausführung
+  lässt sich am Beamer Schritt für Schritt aufklappen.
 - **MCP:** Ein Sprachmodell fragt die Datenbank über Werkzeuge ab, nur lesend.
-- **A2A:** Der Orchestrator-Agent verteilt Aufgaben an DB- und Report-Agent.
+- **A2A:** Der Orchestrator meldet Ergebnisse an den Report-Agent, DB- und
+  Report-Agent beantworten Anfragen anderer Agenten (JSON-RPC, Agent Cards).
 - **LAP:** Der Wartungs-Agent steuert ein Diagnosegerät, aber erst nach
   ausdrücklicher Sicherheitsbestätigung und nie die Produktionssteuerung.
-- Die **Agenten-Konsole** im Leitstand spricht die Agenten live an und zeigt ihren
-  Ablauf als Graph.
+  Auf Wunsch entscheidet ein Mensch per Formular.
+- Die **Agenten-Konsole** im Leitstand spricht die Agenten live an.
+- **Modelle trainieren** (Kapitel G): Isolation Forest und LSTM als Workflows.
 
 **Sinnvoll erst mit Stufe 2 oder 3**, weil die Agenten auf echte Anomalien
 reagieren sollen.
@@ -241,9 +248,9 @@ Jupyter-Notebooks mit Spark auswerten.
   im Schulnetz.
 - **Netzwerk:** Steuerungen gehören nicht ins normale Schulnetz. Die
   IT-Betreuung frühzeitig einbinden, wenn der Pi zwei Netze verbinden soll.
-- **Schülergeräte:** Für die LangGraph-Werkstatt und die ML-Skripte muss Python
+- **Schülergeräte:** Für die n8n-Werkstatt muss Docker Desktop oder Node.js
   installiert oder freigegeben sein. Auf verwalteten Geräten ist das oft der
-  größte Zeitfresser.
+  größte Zeitfresser. Alles andere läuft im Browser.
 
 ## Lizenz und Mitmachen
 

@@ -184,16 +184,16 @@
           text:'Der Subscriber speichert die <b>komplette Messung</b> mit Spektrum in der Tabelle <code>audio_spectrum</code>. Das wird fürs Trainieren gebraucht. Die Historian-Bridge schreibt nach InfluxDB nur <b>Label, Frequenz und Pegel</b>, keine 641 Werte. Für Verläufe in Grafana reicht das, und InfluxDB bleibt schnell.',
           gepaeckKopf:'neue Zeile in audio_spectrum', gepaeck:'ts           2026-10-25 10:14:03\nlabel        gut\npeak_freq    1210.9\npeak_db      -23.4\nspectrum     [641 Werte]\nsample_rate  16000',
           kapitel:['F'], repo:'Raspberry/subscriber/', live:['Audio-Übersicht öffnen','http://datenkrake.local/audiodaten.php'] },
-        { kurz:'Anomalie?', titel:'Der Anomalie-Poller vergleicht mit den letzten Messungen', ort:'Agentensystem/anomalie_poller · alle 15 s',
-          text:'Alle 15 Sekunden nimmt der Poller die <b>letzten 20 Messungen</b>. Aus den 19 älteren berechnet er Mittelwert und Standardabweichung von <code>peak_db</code>. Weicht die neueste Messung um mehr als das <b>2,5-Fache der Standardabweichung</b> vom Mittelwert ab, gilt sie als auffällig. Dann schreibt er einen Eintrag in <code>audio_anomalien</code>. Statt dieser einfachen Statistik kann er auch ein selbst trainiertes Modell nutzen (Isolation Forest).',
+        { kurz:'Anomalie?', titel:'Der Anomalie-Poller vergleicht mit den letzten Messungen', ort:'n8n · Workflow 1 Anomalie-Poller · alle 15 s',
+          text:'Alle 15 Sekunden nimmt der Poller die <b>letzten 20 Messungen</b>. Aus den 19 älteren berechnet er Mittelwert und Standardabweichung von <code>peak_db</code>. Weicht die neueste Messung um mehr als das <b>2,5-Fache der Standardabweichung</b> vom Mittelwert ab, gilt sie als auffällig. Dann schreibt er einen Eintrag in <code>audio_anomalien</code>. Statt dieser einfachen Statistik kann er auch ein selbst trainiertes Modell nutzen (Isolation Forest, trainiert in Workflow 7).',
           gepaeckKopf:'Prüfung (Beispiel)', gepaeck:'Mittelwert der letzten 19:  -23.1 dB\nStandardabweichung:         0.6 dB\nGrenze:                     ± 1.5 dB\nneueste Messung:            -18.2 dB   → 4.9 dB daneben\nErgebnis:                   AUFFÄLLIG → neuer Eintrag in audio_anomalien',
           stolper:'<b>Auffällig ist nicht gleich defekt.</b> Eine zuschlagende Tür oder ein lautes Gespräch neben dem Mikrofon reichen für einen Treffer. Ob die Regel taugt, muss man an echten Daten prüfen. Das ist die Evaluation-Phase von CRISP-DM.',
-          kapitel:['G','B'], repo:'Agentensystem/anomalie_poller/' },
-        { kurz:'Agenten', titel:'Die Agenten reagieren', ort:'Orchestrator · Wartungs-Agent · Report-Agent',
+          kapitel:['G','B'], repo:'Raspberry/n8n/vorlagen/', live:['n8n öffnen','http://datenkrake.local:5678'] },
+        { kurz:'Agenten', titel:'Die Agenten reagieren', ort:'n8n · Orchestrator · Wartungs-Agent · Report-Agent',
           text:'Der <b>Orchestrator</b> schaut alle 20 Sekunden nach offenen Anomalien. Für jede fordert er beim <b>Wartungs-Agenten</b> über <b>LAP</b> einen Schmierzyklus an. Der Wartungs-Agent führt ihn erst nach einer ausdrücklichen Bestätigung aus. Danach markiert der Orchestrator die Anomalie als erledigt und schickt einen Bericht per <b>A2A</b> an den <b>Report-Agenten</b>.',
           gepaeckKopf:'Bericht (Beispiel)', gepaeck:'Anomalie #17 bearbeitet\npeak_db -18.2 dB statt ca. -23.1 dB\nWartungs-Agent: Schmierzyklus nach Bestätigung ausgeführt\nErgebnis: …',
           stolper:'<b>Die KI fasst die Anlage nicht an.</b> Der Wartungs-Agent darf nur sein eigenes Diagnosegerät bedienen, nie die Produktionssteuerung, und auch das nur nach Bestätigung.',
-          kapitel:['H'], repo:'Agentensystem/' }
+          kapitel:['H'], repo:'Raspberry/n8n/', live:['Abläufe als Diagramm','werkzeuge.html#chatConsolePanel'] }
       ],
       fazit:'Aus 16 000 Zahlen pro Sekunde werden 641 Frequenzwerte, daraus eine einzige Zahl, die gegen eine Grenze geprüft wird, und daraus eine Entscheidung. Jede Verdichtung wirft Information weg. Die Frage ist immer, ob es die richtige war.'
     }
@@ -269,7 +269,7 @@
       var fuss = el('div', 'schritt-fuss');
       s.kapitel.forEach(function(k){
         var a = txt('a', 'kap', 'Kapitel '+k+' · '+KAPITEL[k][1]);
-        a.href = 'index.html#'+KAPITEL[k][0];
+        a.href = 'kapitel.html#'+k;
         fuss.appendChild(a);
       });
       [].concat(s.repo).forEach(function(pfad){

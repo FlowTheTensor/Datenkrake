@@ -1,5 +1,5 @@
 -- Erweiterung des bestehenden Schemas (00-create-database.sql) um Tabellen
--- für das Agentensystem (siehe /Agentensystem/README.md).
+-- für die Agenten in n8n (siehe Raspberry/n8n/README.md).
 --
 -- Läuft bei einer NEUEN Installation automatisch mit (Docker führt alle
 -- *.sql-Dateien in mariadb/init/ alphabetisch aus, sobald das data-Volume
@@ -8,7 +8,7 @@
 
 USE telemetry;
 
--- Ergebnisse des Anomalie-Pollers (siehe Agentensystem/anomalie_poller/).
+-- Ergebnisse des Anomalie-Pollers (Workflow 1 Anomalie-Poller in n8n).
 -- bezug_id verweist auf den audio_spectrum-Eintrag, der den Ausschlag ausgeloest hat.
 CREATE TABLE IF NOT EXISTS audio_anomalien (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,

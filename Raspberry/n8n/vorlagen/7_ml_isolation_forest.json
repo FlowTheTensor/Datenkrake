@@ -1,0 +1,186 @@
+{
+  "name": "7 ML: Isolation Forest trainieren",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# 7 ML: Isolation Forest trainieren\nLernt aus den Schallmessungen, wie **normaler Betrieb** klingt (Merkmale `peak_freq` und `peak_db`). Trainiert wird nur mit Messungen, die als `gut` gelabelt sind (mindestens 30). Gibt es zu wenige, nimmt er alle Messungen.\n\n**So geht's:** *Execute workflow* klicken. Das Modell landet in der Tabelle `ml_modelle`. Danach im **1 Anomalie-Poller** `methode: isolation_forest` einstellen.\n\nIdee: Ausreißer lassen sich mit wenigen zufälligen Schnitten von allen anderen Punkten trennen. 200 Zufallsbäume, wie `n_estimators=200` in scikit-learn.",
+        "height": 300,
+        "width": 1100,
+        "color": 5
+      },
+      "id": "1002b820-c49b-5a86-ba7b-25db8b9c5654",
+      "name": "Erklärung",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Lernen\nIm Code-Knoten steht der ganze Algorithmus, ohne Zusatzbibliothek. Ändere `ANTEIL_AUSREISSER` (wie `contamination`) und vergleiche die Validierung.",
+        "height": 360,
+        "width": 300,
+        "color": 1
+      },
+      "id": "7a411f48-d473-5bd3-8652-b601a8aba232",
+      "name": "Schritt Lernen",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        480,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Speichern\nKonto **anomalie_writer** darf in `ml_modelle` schreiben. Ein neues Training ersetzt das alte Modell.",
+        "height": 360,
+        "width": 540,
+        "color": 4
+      },
+      "id": "3396e8e5-a52b-5212-9efa-63b598da1b72",
+      "name": "Schritt Speichern",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        800,
+        -40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "75a0ef9c-76eb-5f4f-9cc9-8f87ff0ebb20",
+      "name": "Ausführen-Knopf",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT label, peak_freq, peak_db FROM audio_spectrum ORDER BY ts",
+        "options": {}
+      },
+      "id": "59ab06f2-d161-5fd2-b55c-c2b07f73ef34",
+      "name": "Messungen lesen",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        240,
+        140
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "dkMariaDbLesen00",
+          "name": "MariaDB lesen (mcp_read)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== Isolation Forest trainieren (ohne Zusatzbibliothek) =====\n// Idee: Ausreißer lassen sich mit wenigen zufälligen Schnitten von allen\n// anderen Punkten trennen. Viele zufällige Bäume -> mittlere Pfadlänge.\n// Kurzer Pfad = leicht zu isolieren = verdächtig.\nconst BAEUME = 200;          // wie n_estimators in scikit-learn\nconst STICHPROBE = 256;      // Punkte pro Baum\nconst ANTEIL_AUSREISSER = 0.05; // wie contamination=0.05\nconst MIN_DATEN = 30;\n\nconst alle = $input.all().map(i => i.json).filter(z => z.peak_freq != null && z.peak_db != null);\nconst gute = alle.filter(z => z.label === 'gut');\nconst daten = gute.length >= MIN_DATEN ? gute : alle;\nif (daten.length < MIN_DATEN) {\n  throw new Error(`Nur ${daten.length} Messungen, mindestens ${MIN_DATEN} nötig. Erst Daten sammeln (z. B. Workflow 6 Testsignal).`);\n}\nconst X = daten.map(z => [Number(z.peak_freq), Number(z.peak_db)]);\n\n// c(n): mittlere Pfadlänge einer erfolglosen Suche im Binärbaum\nconst c = n => n <= 1 ? 0 : 2 * (Math.log(n - 1) + 0.5772156649) - 2 * (n - 1) / n;\n\nfunction baum(punkte, tiefe, maxTiefe) {\n  // Blatt = Zahl (wie viele Punkte hier landen), Verzweigung = [Merkmal, Schnitt, links, rechts]\n  if (tiefe >= maxTiefe || punkte.length <= 1) return punkte.length;\n  const f = Math.floor(Math.random() * 2);\n  const werte = punkte.map(p => p[f]);\n  const min = Math.min(...werte), max = Math.max(...werte);\n  if (min === max) return punkte.length;\n  const s = min + Math.random() * (max - min);\n  const schnitt = Math.round(s * 1000) / 1000;\n  return [f, schnitt, baum(punkte.filter(p => p[f] < schnitt), tiefe + 1, maxTiefe),\n                      baum(punkte.filter(p => p[f] >= schnitt), tiefe + 1, maxTiefe)];\n}\nfunction pfad(knoten, p, tiefe) {\n  if (typeof knoten === 'number') return tiefe + c(knoten);\n  return pfad(p[knoten[0]] < knoten[1] ? knoten[2] : knoten[3], p, tiefe + 1);\n}\n\nconst psi = Math.min(STICHPROBE, X.length);\nconst maxTiefe = Math.ceil(Math.log2(psi));\nconst baeume = [];\nfor (let b = 0; b < BAEUME; b++) {\n  const stichprobe = [];\n  const pool = X.slice();\n  for (let i = 0; i < psi; i++) stichprobe.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);\n  baeume.push(baum(stichprobe, 0, maxTiefe));\n}\n// Score wie scikit-learn score_samples: zwischen -1 (sehr auffällig) und ~ -0,3 (normal)\nconst score = p => -Math.pow(2, -(baeume.reduce((s, t) => s + pfad(t, p, 0), 0) / baeume.length) / c(psi));\nconst scores = X.map(score).sort((a, b) => a - b);\nconst schwelle = scores[Math.floor(ANTEIL_AUSREISSER * scores.length)];\n\n// Kontrolle: Wie viele als \"schlecht\" gelabelte Messungen erkennt das Modell?\nconst schlechte = alle.filter(z => z.label === 'schlecht').map(z => [Number(z.peak_freq), Number(z.peak_db)]);\nconst erkannt = schlechte.filter(p => score(p) < schwelle).length;\n\nconst modell = { typ: 'isolation_forest', merkmale: ['peak_freq', 'peak_db'], psi, schwelle, baeume };\nreturn [{ json: {\n  name: 'isolation_forest_akustik',\n  typ: 'isolation_forest',\n  modell: JSON.stringify(modell),\n  info: JSON.stringify({\n    trainiert_auf: daten === gute ? `${gute.length} mit 'gut' gelabelte Messungen` : `alle ${alle.length} Messungen (zu wenige 'gut'-Labels)`,\n    baeume: BAEUME, stichprobe: psi, schwelle: Math.round(schwelle * 1000) / 1000,\n    validierung: schlechte.length ? `${erkannt} von ${schlechte.length} 'schlecht'-Messungen als Anomalie erkannt` : 'keine schlecht-Labels vorhanden',\n  }),\n} }];\n"
+      },
+      "id": "f65129e6-a299-54f4-8e18-79ad4a5beaf3",
+      "name": "Isolation Forest trainieren",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO ml_modelle (name, typ, modell, info) VALUES ($1, $2, $3, $4) ON DUPLICATE KEY UPDATE typ = VALUES(typ), modell = VALUES(modell), info = VALUES(info), trainiert_am = NOW()",
+        "options": {
+          "queryReplacement": "={{ [$json.name, $json.typ, $json.modell, $json.info] }}"
+        }
+      },
+      "id": "adc40e3d-263b-59ac-b55e-0dcf921eee6a",
+      "name": "Modell speichern",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        860,
+        140
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "dkMariaDbSchreib",
+          "name": "MariaDB schreiben (anomalie_writer)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Kurzfassung ohne die vielen Baum-Daten\nconst m = $('Isolation Forest trainieren').first().json;\nreturn [{ json: { gespeichert_als: m.name, ...JSON.parse(m.info) } }];\n"
+      },
+      "id": "12ee0565-a825-5db4-9b7c-0ddc44e614bb",
+      "name": "Ergebnis anzeigen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "Ausführen-Knopf": {
+      "main": [
+        [
+          {
+            "node": "Messungen lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Messungen lesen": {
+      "main": [
+        [
+          {
+            "node": "Isolation Forest trainieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Isolation Forest trainieren": {
+      "main": [
+        [
+          {
+            "node": "Modell speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modell speichern": {
+      "main": [
+        [
+          {
+            "node": "Ergebnis anzeigen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  },
+  "pinData": {},
+  "meta": {}
+}

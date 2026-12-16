@@ -3,9 +3,6 @@
 __pycache__/
 *.pyc
 
-# Selbst trainierte ML-Modelle (siehe Agentensystem/ml_training/)
-Agentensystem/ml_training/models/
-
 # Node-RED data – nur die versionierten Dateien behalten
 nodered/data/*
 !nodered/data/flows.json

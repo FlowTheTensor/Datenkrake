@@ -1,0 +1,91 @@
+<section class="theme-section" id="werkzeuge" aria-labelledby="werkzeuge-heading" data-kein-glossar>
+  <div class="theme-head">
+    <div class="theme-letter bg-ink-soft">⚙</div>
+    <div><h2 id="werkzeuge-heading">Werkzeuge: Chat, Agenten und Endpunkte</h2>
+    <div class="eyebrow">Live-Zugriff auf die Agenten, nur im Schulnetz</div></div>
+    <div class="werkzeuge-aktionen">
+      <div class="status-pill"><span class="dot" id="statusDot"></span><span id="statusText">prüfe Verbindungen …</span></div>
+      <button class="gear-btn" id="settingsToggle" aria-expanded="false" aria-controls="settingsDrawer">⚙ Endpunkte</button>
+    </div>
+  </div>
+
+  <div id="settingsDrawer">
+    <h3>Endpunkte (nur für diese Sitzung gespeichert, kein localStorage)</h3>
+    <div class="settings-grid">
+      <div class="field"><label for="urlN8n">n8n-Webhooks der Agenten</label><input id="urlN8n" value="http://datenkrake.local:5678/webhook/dk"></div>
+      <div class="field"><label for="urlLmStudio">LM Studio Endpunkt</label><input id="urlLmStudio" value="http://localhost:1234"></div>
+      <div class="field"><label for="lmModel">LM Studio Modellname</label><input id="lmModel" placeholder="z.B. llama-3-8b-instruct"></div>
+      <div class="field"><label for="lmKey">API-Key (optional)</label><input id="lmKey" type="password" placeholder="nur falls Endpunkt einen verlangt"></div>
+    </div>
+    <div class="settings-note">Die Agenten laufen als Workflows in n8n auf dem Raspberry. Live-Abrufe klappen nur im Schulnetz und nur, wenn die Workflows in n8n veröffentlicht sind (Wartungs-, Report- und DB-Agent sind es nach der Einrichtung, der Orchestrator erst, wenn die Lehrkraft ihn startet). Ist ein Agent nicht erreichbar, zeigen die Cards Demo-Daten.</div>
+  </div>
+
+  <section class="panel" id="chatConsolePanel" aria-labelledby="chatHeading">
+    <div class="panel-head"><h2 id="chatHeading">Chat &amp; Konsole</h2></div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="llm">LLM-Chat</button>
+      <button class="tab-btn" data-tab="agents">Agenten-Konsole</button>
+      <button class="tab-btn" data-tab="graphs">Agenten-Graphen</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-llm">
+      <div class="chat-side">
+        <div class="chat-log" id="llmLog">
+          <div class="msg sys">Verbunden mit lokalem LLM über LM Studio (OpenAI-kompatibel). Endpunkt oben unter ⚙ Endpunkte anpassen.</div>
+        </div>
+        <div class="chat-row">
+          <input id="llmInput" placeholder="Frage an das lokale LLM…" autocomplete="off">
+          <button class="send-btn" id="llmSend">Senden</button>
+        </div>
+      </div>
+      <div class="hint">Erwartet einen laufenden lokalen Server unter LM Studio → "Local Server" → Start. Antworten laufen über einen Systemprompt mit Kontext zum Datenkrake-Agentensystem.</div>
+    </div>
+
+    <div class="tab-panel" id="tab-agents">
+      <div class="chat-side">
+        <div class="chat-log" id="agentLog">
+          <div class="msg sys">Sendet eine Textnachricht per A2A (JSON-RPC "message/send") an den gewählten Agenten in n8n.</div>
+        </div>
+        <div class="chat-row">
+          <select id="agentSelect" title="Agent auswählen" aria-label="Agent auswählen">
+            <option value="db-agent">DB-Agent</option>
+            <option value="report">Report-Agent</option>
+            <option value="orchestrator">Orchestrator-Agent</option>
+          </select>
+          <input id="agentInput" placeholder="z.B. 'Welche Anomalien sind offen?'" autocomplete="off">
+          <button class="send-btn" id="agentSend">Senden</button>
+        </div>
+      </div>
+      <div class="hint">Der DB-Agent kennt ohne Sprachmodell die Stichwörter <em>anomalie</em>, <em>statistik</em> und <em>station</em>. Was genau hin- und zurückging, steht unter „A2A-Nachricht anzeigen“ und in n8n im Reiter <em>Executions</em> des Workflows.</div>
+    </div>
+
+    <div class="tab-panel" id="tab-graphs">
+      <div class="chat-side">
+        <div class="chat-row">
+          <select id="graphSelect" title="Workflow auswählen" aria-label="Workflow auswählen">
+            <option value="0_ueberblick">0 Überblick</option>
+            <option value="1_anomalie_poller">1 Anomalie-Poller</option>
+            <option value="2_wartungs_agent">2 Wartungs-Agent (LAP)</option>
+            <option value="3_report_agent">3 Report-Agent (A2A)</option>
+            <option value="4_db_agent">4 DB-Agent (A2A)</option>
+            <option value="5_orchestrator_agent" selected>5 Orchestrator-Agent</option>
+            <option value="6_testsignal">6 Testsignal</option>
+            <option value="7_ml_isolation_forest">7 ML: Isolation Forest</option>
+            <option value="8_ml_lstm_durchlaufzeit">8 ML: LSTM Durchlaufzeit</option>
+          </select>
+          <button class="send-btn" id="graphLoad">Ablauf anzeigen</button>
+        </div>
+        <div id="graphInfo" class="graph-info"></div>
+        <div id="graphContainer" class="graph-container">
+          <div class="msg sys">Zeigt die Knoten und Pfeile eines n8n-Workflows als Diagramm. Die Daten stammen aus den Vorlagen im Repo (<code>Raspberry/n8n/vorlagen/</code>), das klappt also auch ohne Schulnetz.</div>
+        </div>
+      </div>
+      <div class="hint">Legende: abgerundet = Auslöser (Zeitplan, Webhook, Knopf), Raute = Entscheidung, Zylinder = Datenbank, Sechseck = Sprachmodell, gestrichelt = Werkzeug oder Modell eines KI-Knotens. Im echten n8n unter <a href="http://datenkrake.local:5678">datenkrake.local:5678</a> lässt sich jeder Knoten öffnen. Zum Selberbauen: <a href="https://github.com/FlowTheTensor/Datenkrake/tree/main/n8n-werkstatt">n8n-Werkstatt</a>.</div>
+    </div>
+  </section>
+
+  <section aria-labelledby="cardsHeading">
+    <span class="eyebrow" id="cardsHeading">Agent- &amp; Instrument-Cards</span>
+    <div class="cards-row" id="cardsRow"></div>
+  </section>
+</section>

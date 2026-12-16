@@ -54,7 +54,9 @@
         "httpMethod": "GET",
         "path": "dk/wartung/instrument-card",
         "responseMode": "responseNode",
-        "options": {}
+        "options": {
+          "allowedOrigins": "*"
+        }
       },
       "id": "f256c3cf-c943-538c-8f8a-79fbae8aa57c",
       "name": "GET instrument-card",
@@ -115,7 +117,9 @@
         "httpMethod": "POST",
         "path": "dk/wartung/reserve",
         "responseMode": "responseNode",
-        "options": {}
+        "options": {
+          "allowedOrigins": "*"
+        }
       },
       "id": "46db3c91-c0df-5166-a52b-30ba21817f51",
       "name": "POST reserve",
@@ -178,7 +182,9 @@
         "httpMethod": "POST",
         "path": "dk/wartung/request-action",
         "responseMode": "responseNode",
-        "options": {}
+        "options": {
+          "allowedOrigins": "*"
+        }
       },
       "id": "7e3c85da-b028-5d80-9c56-015563c955b5",
       "name": "POST request-action",
@@ -347,7 +353,9 @@
         "httpMethod": "POST",
         "path": "dk/wartung/confirm-action",
         "responseMode": "responseNode",
-        "options": {}
+        "options": {
+          "allowedOrigins": "*"
+        }
       },
       "id": "f1d4d6f3-4cb5-5ed2-909c-42b5146045cb",
       "name": "POST confirm-action",
@@ -456,9 +464,9 @@
     },
     {
       "parameters": {
-        "content": "### Gerät arbeiten lassen\nDie Messung ist simuliert (Zufallswert in mm/s). Gehört die Aktion zu einer Anomalie, wird sie in `wartungsereignisse` protokolliert.",
+        "content": "### Gerät arbeiten lassen\nDie Messung ist simuliert (Zufallswert in mm/s). Gehört die Aktion zu einer Anomalie, wird sie in `wartungsereignisse` protokolliert.\n\n**Optional:** Im Knoten *Einstellungen* `llm_nutzen: true` stellen. Dann ordnet LM Studio den Messwert in einem Satz ein (Feld `kommentar`). Das passiert **nach** der Aktion und ändert nichts an der Sicherheitsfreigabe. Ist LM Studio nicht erreichbar, geht es ohne Kommentar weiter.",
         "height": 900,
-        "width": 860,
+        "width": 1900,
         "color": 4
       },
       "id": "bbf94c5b-da34-52d6-804f-2ca5f189ab33",
@@ -513,7 +521,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1420,
+        2440,
         820
       ]
     },
@@ -530,7 +538,7 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        1700,
+        2700,
         720
       ],
       "credentials": {
@@ -543,7 +551,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ { status: 'abgeschlossen', ergebnis: $('Aktion ausführen (Messung)').item.json.ergebnis } }}",
+        "responseBody": "={{ { status: 'abgeschlossen', ergebnis: $('Ergebnis zusammenstellen').item.json.ergebnis } }}",
         "options": {}
       },
       "id": "efda8af4-9ca5-5ed4-abe3-8a2da02365f5",
@@ -551,7 +559,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1700,
+        2700,
         940
       ]
     },
@@ -576,7 +584,9 @@
         "httpMethod": "POST",
         "path": "dk/wartung/release",
         "responseMode": "responseNode",
-        "options": {}
+        "options": {
+          "allowedOrigins": "*"
+        }
       },
       "id": "ed3c5ba8-0130-5fe0-af07-f6db5ce70ccf",
       "name": "POST release",
@@ -614,6 +624,134 @@
       "position": [
         520,
         1420
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4e38ea76-5292-5d99-850e-02ce4154defc",
+              "name": "llm_nutzen",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "82ddc10c-2938-5dfa-8089-103f76b0abbb",
+              "name": "grenzwert_mm_s",
+              "value": 10,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "ad7f7316-00b2-570d-90d0-79db1f8ddcc9",
+      "name": "Einstellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1400,
+        820
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "577da733-1a47-52e0-8ac8-3a3cd8f9d4ed",
+              "leftValue": "={{ $json.llm_nutzen }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "519527c7-963c-55ca-befa-e6582f4743c9",
+      "name": "LLM-Kommentar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1620,
+        820
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Messwert: {{ $('Aktion ausführen (Messung)').item.json.ergebnis.value }} {{ $('Aktion ausführen (Messung)').item.json.ergebnis.unit }} ({{ $('Aktion ausführen (Messung)').item.json.ergebnis.quantity }}). Grenzwert: {{ $('Einstellungen').item.json.grenzwert_mm_s }} mm/s.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Du kommentierst eine Vibrationsmessung eines Wartungsgeräts kurz und sachlich auf Deutsch (ein Satz). Nur Einordnung des Messwerts, keine Handlungsempfehlung."
+            }
+          ]
+        }
+      },
+      "id": "8868a47e-6431-5727-8ba6-42ae1a78e100",
+      "name": "Messung kommentieren (LLM)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1860,
+        660
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "local-model",
+          "mode": "id"
+        },
+        "responsesApiEnabled": false,
+        "options": {
+          "temperature": 0.2,
+          "timeout": 30000,
+          "maxRetries": 1
+        }
+      },
+      "id": "265fd9e9-f959-5288-a059-782f7bec31c4",
+      "name": "LM Studio",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1860,
+        880
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "dkLmStudio000000",
+          "name": "LM Studio (lokales LLM)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Messung aus dem Gerät, dazu (falls vorhanden) der Satz vom Sprachmodell.\n// Der Kommentar ändert nichts an der Messung oder an der Freigabe.\nconst a = $('Aktion ausführen (Messung)').first().json;\nconst kommentar = $input.first().json.text;\nconst ergebnis = kommentar ? { ...a.ergebnis, kommentar: String(kommentar).trim() } : a.ergebnis;\nreturn [{ json: { ...a, ergebnis } }];\n"
+      },
+      "id": "a9b404c4-ddf8-5736-b8e5-f70ce13d511d",
+      "name": "Ergebnis zusammenstellen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        820
       ]
     }
   ],
@@ -753,7 +891,7 @@
       "main": [
         [
           {
-            "node": "Zu einer Anomalie?",
+            "node": "Einstellungen",
             "type": "main",
             "index": 0
           }
@@ -805,6 +943,75 @@
         [
           {
             "node": "Antwort release",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einstellungen": {
+      "main": [
+        [
+          {
+            "node": "LLM-Kommentar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM-Kommentar?": {
+      "main": [
+        [
+          {
+            "node": "Messung kommentieren (LLM)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ergebnis zusammenstellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Messung kommentieren (LLM)": {
+      "main": [
+        [
+          {
+            "node": "Ergebnis zusammenstellen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ergebnis zusammenstellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LM Studio": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Messung kommentieren (LLM)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ergebnis zusammenstellen": {
+      "main": [
+        [
+          {
+            "node": "Zu einer Anomalie?",
             "type": "main",
             "index": 0
           }

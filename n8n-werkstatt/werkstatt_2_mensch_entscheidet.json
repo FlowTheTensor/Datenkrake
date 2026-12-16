@@ -1,0 +1,250 @@
+{
+  "name": "Werkstatt 2: Mensch entscheidet",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Werkstatt 2: Mensch entscheidet (Human in the loop)\nIn Werkstatt 1 steht die Entscheidung schon im Szenario. Hier **hält der Ablauf an** und wartet, bis ein Mensch im Browser antwortet.\n\n**So geht's:** *Execute workflow* klicken. Es öffnet sich ein Formular. Erst die Anomalie melden, dann auf der zweiten Seite freigeben oder ablehnen. Während du überlegst, steht die Ausführung im Reiter *Executions* auf **Waiting**.\n\nGleiches Prinzip wie im Orchestrator auf dem Raspberry mit `freigabe: mensch`.",
+        "height": 320,
+        "width": 1500,
+        "color": 5
+      },
+      "id": "63ce1bff-b8e5-5f65-833f-0951895e7e81",
+      "name": "Erklärung",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Anomalie melden",
+        "formDescription": "Was ist aufgefallen? (Übung, nichts davon erreicht die Anlage)",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Anomalie",
+              "placeholder": "z. B. Lager an Station 3 ist lauter",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Schwere",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "normal"
+                  },
+                  {
+                    "option": "kritisch"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0ff2bc13-0f42-51d4-94fc-589cda484522",
+      "name": "Anomalie melden",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        120
+      ],
+      "webhookId": "97e99a21-d6d5-54bf-bd06-c16c039a5c3a"
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Entscheidung",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "freigeben"
+                  },
+                  {
+                    "option": "ablehnen"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "formTitle": "Sicherheitsfreigabe",
+          "formDescription": "=Anomalie: {{ $json.Anomalie }} (Schwere: {{ $json.Schwere }}). Darf das Diagnosegerät genutzt werden?",
+          "buttonLabel": "Entscheiden"
+        }
+      },
+      "id": "d1300e7f-42de-503e-b5f4-7d6f16243b2f",
+      "name": "Sicherheitsfreigabe",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        260,
+        120
+      ],
+      "webhookId": "617843b6-6dcb-5200-892a-74d685999397"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e859963c-6c57-5d83-bef2-ce409afb97dd",
+              "leftValue": "={{ $json.Entscheidung }}",
+              "rightValue": "freigeben",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d48bf8d8-c4ed-56ff-824d-f4425d0ab92e",
+      "name": "Freigabe erteilt?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9a1b0372-ba56-5ccb-b45d-c7a5527c3789",
+              "name": "diagnose",
+              "value": "Vibration 1,4 mm/s, im Normalbereich",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "abdc7963-c0f8-57ca-88ea-b5194f67c152",
+      "name": "Diagnose",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        780,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "Report",
+        "completionMessage": "=Anomalie: {{ $('Anomalie melden').item.json.Anomalie }}. Diagnose: {{ $json.diagnose }}.",
+        "options": {}
+      },
+      "id": "5810c73f-a4d4-50c3-80ef-be56a9bcedc1",
+      "name": "Report zeigen",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        1040,
+        20
+      ],
+      "webhookId": "5f20010a-8da7-5c54-a853-7605f2a13744"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "Abgebrochen",
+        "completionMessage": "Keine Diagnose: die Freigabe wurde nicht erteilt.",
+        "options": {}
+      },
+      "id": "e1633686-a4f5-572e-9377-bdfc85e9d3ad",
+      "name": "Abbruch zeigen",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        780,
+        240
+      ],
+      "webhookId": "2892cc75-bcb2-5564-ba34-0a10939380e2"
+    }
+  ],
+  "connections": {
+    "Anomalie melden": {
+      "main": [
+        [
+          {
+            "node": "Sicherheitsfreigabe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sicherheitsfreigabe": {
+      "main": [
+        [
+          {
+            "node": "Freigabe erteilt?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Freigabe erteilt?": {
+      "main": [
+        [
+          {
+            "node": "Diagnose",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Abbruch zeigen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Diagnose": {
+      "main": [
+        [
+          {
+            "node": "Report zeigen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  },
+  "pinData": {},
+  "meta": {}
+}

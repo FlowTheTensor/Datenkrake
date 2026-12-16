@@ -46,8 +46,8 @@ Schülerinnen und Schüler einen von vier Lernpfaden wählen:
 | --- | --- | --- |
 | Erster Überblick | B → C → Reise eines Messwerts → D → H | Einstieg für alle |
 | Automatisierer | C → D → E → Reise (Halt 3/4) → E → F → A | SPS, OPC-UA, Node-RED, MQTT |
-| Datenanalyst | B → D → Reise (Akustik) → F → G → G | Datenbanken, CRISP-DM, ML |
-| KI-Agenten-Bauer | C → G → H → H → LangGraph-Werkstatt → H | MCP, A2A, LAP |
+| Datenanalyst | B → D → Reise (Akustik) → F → G → G → G | Datenbanken, CRISP-DM, ML |
+| KI-Agenten-Bauer | C → G → H → H → n8n-Werkstatt → H | MCP, A2A, LAP, n8n |
 
 Ein möglicher Ablauf: Alle starten mit „Erster Überblick“, danach wählen Gruppen
 unterschiedliche Pfade und stellen sich ihre Ergebnisse gegenseitig vor. Die
@@ -70,8 +70,8 @@ Kapitel H als Einstieg in KI-Agenten.
   Gut für Schülerinnen und Schüler, die den Zusammenhang noch nicht sehen.
 - **Digitaler Zwilling:** spielt aufgezeichnete Produktionen ab und ist ohne
   Anlage nutzbar.
-- **LangGraph-Werkstatt:** läuft auf jedem Schülerlaptop mit Python
-  ([Anleitung](../Agentensystem/langgraph-werkstatt/README.md)).
+- **n8n-Werkstatt:** eigene Agentenabläufe im n8n auf dem Schülerlaptop
+  (Docker Desktop oder Node.js, [Anleitung](../n8n-werkstatt/README.md)).
 
 ## Allgemeines Bewertungsraster
 

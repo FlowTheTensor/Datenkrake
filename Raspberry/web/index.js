@@ -5,7 +5,7 @@
   var rail = document.getElementById('sigRail');
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var shapes = ['dot','dot','dash'];
-  for (var i=0; i<26; i++){
+  for (var i=0; rail && i<26; i++){
     var el = document.createElement('span');
     el.className = shapes[i % shapes.length];
     if(!reduceMotion){
@@ -17,10 +17,12 @@
   /* ---------------- Settings drawer ---------------- */
   var toggle = document.getElementById('settingsToggle');
   var drawer = document.getElementById('settingsDrawer');
-  toggle.addEventListener('click', function(){
-    var open = drawer.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', open);
-  });
+  if(toggle && drawer){
+    toggle.addEventListener('click', function(){
+      var open = drawer.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open);
+    });
+  }
 
   /* ---------------- Overlays (Architektur + OPC-UA-Dokumentation) ---------------- */
   function setupOverlay(btnId, overlayId, closeId){
@@ -50,44 +52,9 @@
   setupOverlay('archOverlayBtn', 'archOverlay', 'archOverlayClose');
   setupOverlay('uaxOverlayBtn', 'uaxOverlay', 'uaxOverlayClose');
   setupOverlay('pollerOverlayBtn', 'pollerOverlay', 'pollerOverlayClose');
+  setupOverlay('diensteOverlayBtn', 'diensteOverlay', 'diensteOverlayClose');
 
   function urlOf(fieldId){ return document.getElementById(fieldId).value.replace(/\/$/,''); }
-
-  /* ---------------- Reihenfolge der Themenblöcke ---------------- */
-  (function reorderThemeSections(){
-    var main = document.querySelector('main');
-    var themaCrispDm = document.getElementById('thema-crispdm');
-    var themaA = document.getElementById('thema-a');
-    var themaB = document.getElementById('thema-b');
-    var themaC = document.getElementById('thema-c');
-    var themaD = document.getElementById('thema-d');
-    var themaE = document.getElementById('thema-e');
-    var themaML = document.getElementById('thema-ml');
-    var quiz = document.getElementById('quiz');
-    var chatPanel = document.getElementById('chatConsolePanel');
-    if(!main || !themaCrispDm || !themaA || !themaB || !themaC || !themaD || !themaE || !themaML || !quiz) return;
-
-    if(chatPanel){
-      var infoA = themaA.querySelector('.info-box');
-      if(infoA){
-        infoA.insertAdjacentElement('afterend', chatPanel);
-      }
-    }
-
-    var archPanel = themaA.querySelector('section[aria-labelledby="archHeading"]');
-    var netPanel = themaE.querySelector('.panel');
-    if(archPanel && netPanel){
-      themaE.insertBefore(archPanel, netPanel);
-    }
-
-    main.insertBefore(themaCrispDm, quiz);
-    main.insertBefore(themaE, quiz);
-    main.insertBefore(themaB, quiz);
-    main.insertBefore(themaD, quiz);
-    main.insertBefore(themaC, quiz);
-    main.insertBefore(themaML, quiz);
-    main.insertBefore(themaA, quiz);
-  })();
 
   /* ---------------- KI-System links ---------------- */
   function wireKiLink(inputId, linkId){
@@ -103,18 +70,20 @@
   wireKiLink('jupyterUrl','jupyterOpen');
 
   /* ---------------- Agent / Instrument Cards ---------------- */
+  // Die Agenten sind n8n-Workflows auf dem Raspberry, erreichbar unter
+  // <n8n-Webhooks>/<pfad> (siehe Raspberry/n8n/README.md).
   var CARD_DEFS = [
-    { kind:'A2A-AGENT', field:'urlOrchestrator', path:'/.well-known/agent-card.json',
-      fallback:{ name:'Orchestrator-Agent', description:'Überwacht die Datenkrake und delegiert Wartung per LAP.',
-                 skills:[{name:'wartungsstatus_melden'}] } },
-    { kind:'A2A-AGENT', field:'urlDb', path:'/.well-known/agent-card.json',
-      fallback:{ name:'DB-Agent (Datenkrake)', description:'Liest Akustik-Telemetrie und Anomalien aus der MariaDB.',
-                 skills:[{name:'telemetrie_abfragen'}] } },
-    { kind:'A2A-AGENT', field:'urlReport', path:'/.well-known/agent-card.json',
-      fallback:{ name:'Report-Agent', description:'Formuliert Meldungen zu Wartungs- und Nachschubereignissen.',
-                 skills:[{name:'bericht_erstellen'}] } },
-    { kind:'LAP-INSTRUMENT', field:'urlWartung', path:'/.well-known/instrument-card.json',
-      fallback:{ name:'Wartungsgeraet-Akustik', description:'Mobiles Diagnose- und Schmiergerät für den überwachten Motor.',
+    { kind:'A2A-AGENT', path:'/orchestrator/agent-card',
+      fallback:{ name:'Orchestrator-Agent', description:'Überwacht die Datenkrake und delegiert die Wartung per LAP an das Wartungsgerät.',
+                 skills:[{name:'Wartungsstatus melden'}] } },
+    { kind:'A2A-AGENT', path:'/db-agent/agent-card',
+      fallback:{ name:'DB-Agent', description:'Beantwortet Fragen zur Telemetrie der Datenkrake (Anomalien, Statistik, Stationen).',
+                 skills:[{name:'Telemetrie abfragen'}] } },
+    { kind:'A2A-AGENT', path:'/report/agent-card',
+      fallback:{ name:'Report-Agent', description:'Formuliert aus Ereignissen der Datenkrake kurze Produktionsmeldungen.',
+                 skills:[{name:'Bericht erstellen'}] } },
+    { kind:'LAP-INSTRUMENT', path:'/wartung/instrument-card',
+      fallback:{ name:'Wartungsgeraet-Akustik', description:'Mobiles Diagnose- und Schmiergerät für den überwachten Motor/Förderabschnitt.',
                  capabilities:['diagnosefahrt','schmierzyklus'] } }
   ];
 
@@ -140,7 +109,7 @@
       '</div>'+
       '<div class="desc">'+(data.description||'')+'</div>'+
       '<div class="tags">'+tags+'</div>'+
-      '<div class="url">'+urlOf(def.field)+def.path+'</div>';
+      '<div class="url">'+urlOf('urlN8n')+def.path+'</div>';
     return card;
   }
 
@@ -155,6 +124,12 @@
     {cat:'H', color:'#C81E3A', q:'Wozu dient der Safety-Fence-Mechanismus in LAP?',
      options:['Er verschlüsselt die Verbindung','Er holt vor gefährlichen/irreversiblen Aktionen eine Bestätigung ein','Er reserviert Speicherplatz','Er startet den Container neu'],
      correct:1, exp:'Bevor eine als gefährlich markierte Aktion ausgeführt wird, muss sie explizit bestätigt werden — siehe Wartungs-Agent.'},
+    {cat:'H', color:'#C81E3A', q:'Wie sind die Agenten der Datenkrake gebaut?',
+     options:['Als Python-Programme, die nur die Lehrkraft lesen kann','Als Workflows in n8n: jeder Schritt ein Knoten, jede Entscheidung eine sichtbare Verzweigung','Direkt in der SPS-Steuerung','Als Grafana-Dashboards'],
+     correct:1, exp:'Alle Agenten laufen als n8n-Workflows auf dem Raspberry. Jede Ausführung lässt sich Knoten für Knoten nachvollziehen.'},
+    {cat:'G', color:'#C81E3A', q:'Wie erkennt ein Isolation Forest eine Anomalie?',
+     options:['Er vergleicht jeden Wert mit einem festen Grenzwert','Ausreißer lassen sich mit wenigen zufälligen Schnitten von den übrigen Punkten trennen','Er fragt ein Sprachmodell','Er zählt, wie oft ein Label vorkommt'],
+     correct:1, exp:'Viele Zufallsbäume schneiden die Daten. Ein Punkt, der schon nach wenigen Schnitten allein ist, liegt abseits der normalen Daten. Workflow 7 in n8n trainiert so ein Modell.'},
     {cat:'H', color:'#C81E3A', q:'Was macht der "Harness" eines Agenten konkret?',
      options:['Er trainiert das neuronale Netz','Er speichert Messwerte in der Datenbank','Er verschickt MQTT-Nachrichten','Er wechselt zwischen LLM-Aufruf und Tool-Ausführung ab, bis das Modell fertig ist'],
      correct:3, exp:'Genau diese Schleife macht aus einem rohen Sprachmodell etwas, das selbstständig Werkzeuge nutzen kann.'},
@@ -430,6 +405,7 @@
         if (item.cat !== cat) return;
         var card = document.createElement('div');
         card.className = 'quiz-card quiz-border-'+item.cat.toLowerCase();
+        card.dataset.qi = qi;
         var optsHtml = item.options.map(function(opt, oi){
           return '<label class="quiz-opt" data-qi="'+qi+'">'+
             '<input type="radio" name="q'+qi+'" value="'+oi+'"> <span>'+opt+'</span></label>';
@@ -442,6 +418,7 @@
       });
       container.appendChild(topic);
     });
+    Object.keys(quizState).forEach(function(qi){ zeigeAntwort(qi); });
     container.querySelectorAll('input[type=radio]').forEach(function(input){
       input.addEventListener('change', function(){
         var qi = parseInt(input.closest('.quiz-opt').dataset.qi, 10);
@@ -451,14 +428,28 @@
     });
   }
 
+  /* Der Quiz-Stand gilt für diesen Browser-Tab (sessionStorage), damit Startseite,
+     Kapitel und Quizseite denselben Stand zeigen. Schließt man den Tab, ist er weg. */
+  var QUIZ_SPEICHER = 'datenkrake-quiz-v1';
   var quizState = {};
+  try { quizState = JSON.parse(sessionStorage.getItem(QUIZ_SPEICHER) || '{}') || {}; } catch(e){ quizState = {}; }
+  function quizSpeichern(){
+    try { sessionStorage.setItem(QUIZ_SPEICHER, JSON.stringify(quizState)); } catch(e){}
+  }
 
   function answerQuestion(qi, oi){
     if (quizState[qi] !== undefined) return;
     quizState[qi] = oi;
+    quizSpeichern();
+    zeigeAntwort(qi);
+    updateQuizScore();
+  }
+
+  function zeigeAntwort(qi){
+    var oi = quizState[qi];
     var item = QUIZ[qi];
-    var cardEls = document.querySelectorAll('.quiz-card');
-    var card = cardEls[qi];
+    var card = document.querySelector('.quiz-card[data-qi="'+qi+'"]');
+    if (!card) return;
     var labels = card.querySelectorAll('.quiz-opt');
     labels.forEach(function(label, idx){
       label.querySelector('input').disabled = true;
@@ -468,7 +459,6 @@
     var exp = document.getElementById('exp'+qi);
     exp.hidden = false;
     exp.textContent = (oi === item.correct ? '\u2713 Richtig. ' : '\u2717 Nicht ganz. ') + item.exp;
-    updateQuizScore();
   }
 
   function updateQuizScore(){
@@ -480,8 +470,8 @@
     var total = QUIZ.length;
     var fertig = answered === total;
 
-    document.getElementById('quizScore').textContent =
-      correct+' von '+answered+' richtig ('+total+' Fragen insgesamt)';
+    var scoreEl = document.getElementById('quizScore');
+    if (scoreEl) scoreEl.textContent = correct+' von '+answered+' richtig ('+total+' Fragen insgesamt)';
 
     // Stand pro Kapitel, auch für die Lernpfade (lernpfade.js)
     var stand = {};
@@ -496,7 +486,8 @@
           if (quizState[qi] === item.correct) topicCorrect++;
         }
       });
-      document.getElementById('quizTopicScore'+cat).textContent =
+      var topicScore = document.getElementById('quizTopicScore'+cat);
+      if (topicScore) topicScore.textContent =
         topicCorrect+' von '+topicAnswered+' richtig ('+topicQuestions.length+' Fragen)';
       stand[cat] = { richtig: topicCorrect, beantwortet: topicAnswered, gesamt: topicQuestions.length };
     });
@@ -507,6 +498,7 @@
     var floatSub = document.getElementById('quizFloatSub');
     var floatLabel = document.getElementById('quizFloatLabel');
     var floatBox = document.getElementById('quizFloat');
+    if (!floatBox) return;
     floatScore.textContent = correct+' / '+total;
     floatBox.classList.toggle('done', fertig);
     if (fertig){
@@ -523,35 +515,48 @@
   // Sichtbereich ist - folgt beim Scrollen mit (position: fixed + CSS-Klasse).
   var quizFloatEl = document.getElementById('quizFloat');
   var quizSection = document.getElementById('quiz');
-  if ('IntersectionObserver' in window){
-    var quizObserver = new IntersectionObserver(function(entries){
-      entries.forEach(function(entry){
-        quizFloatEl.classList.toggle('visible', entry.isIntersecting);
-      });
-    }, {threshold: 0.1});
-    quizObserver.observe(quizSection);
-  } else {
-    // Fallback ohne IntersectionObserver: immer sichtbar sobald Quiz gerendert ist
-    quizFloatEl.classList.add('visible');
+  if (quizFloatEl && quizSection){
+    if ('IntersectionObserver' in window){
+      var quizObserver = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          quizFloatEl.classList.toggle('visible', entry.isIntersecting);
+        });
+      }, {threshold: 0.1});
+      quizObserver.observe(quizSection);
+    } else {
+      quizFloatEl.classList.add('visible');
+    }
   }
 
-  document.getElementById('quizReset').addEventListener('click', function(){
-    quizState = {};
+  var quizList = document.getElementById('quizList');
+  var quizReset = document.getElementById('quizReset');
+  if (quizReset){
+    quizReset.addEventListener('click', function(){
+      quizState = {};
+      quizSpeichern();
+      renderQuiz();
+      updateQuizScore();
+    });
+  }
+  if (quizList){
     renderQuiz();
-    updateQuizScore();
-  });
-
-  renderQuiz();
+    // quiz.html#D öffnet direkt das Kapitel D
+    var quizZiel = /^#([A-H])$/.exec(location.hash);
+    if (quizZiel){
+      var quizTopic = document.getElementById('quizTopic'+quizZiel[1]);
+      if (quizTopic){ quizTopic.open = true; quizTopic.scrollIntoView({block:'start'}); }
+    }
+  }
   updateQuizScore();
+
   async function loadCards(){
     var row = document.getElementById('cardsRow');
     row.innerHTML = '';
     var liveCount = 0;
     for (var i=0;i<CARD_DEFS.length;i++){
       var def = CARD_DEFS[i];
-      var base = urlOf(def.field);
       try{
-        var data = await fetchWithTimeout(base+def.path, 2000);
+        var data = await fetchWithTimeout(urlOf('urlN8n')+def.path, 2000);
         row.appendChild(renderCard(def, data, true));
         liveCount++;
       } catch(e){
@@ -569,10 +574,10 @@
       text.textContent = 'alle '+CARD_DEFS.length+' Agenten live';
     }
   }
-  loadCards();
-  ['urlOrchestrator','urlDb','urlReport','urlWartung'].forEach(function(id){
-    document.getElementById(id).addEventListener('change', loadCards);
-  });
+  if (document.getElementById('cardsRow')){
+    loadCards();
+    document.getElementById('urlN8n').addEventListener('change', loadCards);
+  }
 
   /* ---------------- Tabs ---------------- */
   document.querySelectorAll('.tab-btn').forEach(function(btn){
@@ -631,10 +636,20 @@
       btn.disabled = false;
     }
   }
-  document.getElementById('llmSend').addEventListener('click', sendLlm);
-  document.getElementById('llmInput').addEventListener('keydown', function(e){ if(e.key==='Enter') sendLlm(); });
+  if (document.getElementById('llmSend')){
+    document.getElementById('llmSend').addEventListener('click', sendLlm);
+    document.getElementById('llmInput').addEventListener('keydown', function(e){ if(e.key==='Enter') sendLlm(); });
+  }
 
-  /* ---------------- Agenten-Konsole (A2A best effort) ---------------- */
+  /* ---------------- Agenten-Konsole (A2A, JSON-RPC message/send) ---------------- */
+  function a2aText(data){
+    if (data.error) return 'Fehler vom Agenten: ' + (data.error.message || JSON.stringify(data.error));
+    var r = data.result || {};
+    var parts = r.parts || (r.status && r.status.message && r.status.message.parts) || [];
+    (r.artifacts || []).forEach(function(a){ parts = parts.concat(a.parts || []); });
+    var text = parts.map(function(p){ return p.text || ''; }).join('\n').trim();
+    return text || JSON.stringify(data, null, 2);
+  }
   async function sendAgent(){
     var select = document.getElementById('agentSelect');
     var input = document.getElementById('agentInput');
@@ -645,50 +660,126 @@
     input.value = '';
     var btn = document.getElementById('agentSend');
     btn.disabled = true;
+    var ziel = urlOf('urlN8n') + '/' + select.value;
     try{
-      var base = urlOf(select.value);
       var payload = {
         jsonrpc:'2.0',
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        id: String(Date.now()),
         method:'message/send',
-        params:{ message:{ role:'user', parts:[{type:'text', text:text}], messageId: String(Date.now()) } }
+        params:{ message:{ kind:'message', role:'user', messageId: 'web-' + Date.now(), parts:[{kind:'text', text:text}] } }
       };
-      var res = await fetch(base+'/', {
+      var res = await fetch(ziel, {
         method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
       });
+      if(!res.ok) throw new Error('HTTP '+res.status);
       var data = await res.json();
-      addMsg(log, 'bot', JSON.stringify(data, null, 2));
+      addMsg(log, 'bot', a2aText(data));
+      var roh = document.createElement('details');
+      roh.className = 'msg sys a2a-roh';
+      roh.innerHTML = '<summary>A2A-Nachricht anzeigen</summary>';
+      var pre = document.createElement('pre');
+      pre.textContent = 'POST ' + ziel + '\n' + JSON.stringify(payload, null, 2) + '\n\nAntwort:\n' + JSON.stringify(data, null, 2);
+      roh.appendChild(pre);
+      log.appendChild(roh);
+      log.scrollTop = log.scrollHeight;
     } catch(e){
-      addMsg(log, 'sys', 'Fehler: '+e.message+' — RPC-Pfad/Format ggf. an eure a2a-sdk-Version anpassen.');
+      addMsg(log, 'sys', 'Fehler: '+e.message+' — ist der Workflow in n8n veröffentlicht und die Seite im Schulnetz geöffnet? ('+ziel+')');
     } finally {
       btn.disabled = false;
     }
   }
-  document.getElementById('agentSend').addEventListener('click', sendAgent);
-  document.getElementById('agentInput').addEventListener('keydown', function(e){ if(e.key==='Enter') sendAgent(); });
+  if (document.getElementById('agentSend')){
+    document.getElementById('agentSend').addEventListener('click', sendAgent);
+    document.getElementById('agentInput').addEventListener('keydown', function(e){ if(e.key==='Enter') sendAgent(); });
+  }
 
-  /* ---------------- Agenten-Graphen (LangGraph, Mermaid-Live-Abruf) ---------------- */
-  if (window.mermaid) { mermaid.initialize({ startOnLoad: false, theme: 'neutral' }); }
+  /* ---------------- Agenten-Graphen (n8n-Workflows als Mermaid-Diagramm) ---------------- */
+  if (window.mermaid) { mermaid.initialize({ startOnLoad: false, theme: 'neutral', flowchart: { htmlLabels: true } }); }
+
+  // Baut aus einer n8n-Vorlage (nodes + connections) einen Mermaid-Flussgraphen.
+  function workflowZuMermaid(wf){
+    var ids = {}, zeilen = ['flowchart LR'], n = 0;
+    var knoten = wf.nodes.filter(function(k){ return !/stickyNote$/.test(k.type); });
+    knoten.sort(function(a, b){ return a.position[1] - b.position[1] || a.position[0] - b.position[0]; });
+    function sauber(t){ return String(t).replace(/["<>{}\[\]|#;]/g, ' ').replace(/\s+/g, ' ').trim(); }
+    knoten.forEach(function(k){
+      var id = 'k' + (n++), t = k.type.split('.').pop(), name = sauber(k.name);
+      ids[k.name] = id;
+      var form;
+      if (/Trigger$|^webhook$|^formTrigger$/.test(t)) form = '(["' + name + '"])';
+      else if (t === 'if' || t === 'switch') form = '{"' + name + '"}';
+      else if (/^mySql/.test(t)) form = '[("' + name + '")]';
+      else if (/^lmChat|^chainLlm$|^agent$/.test(t)) form = '{{"' + name + '"}}';
+      else form = '["' + name + '"]';
+      zeilen.push('  ' + id + form);
+      if (/^lmChat|^chainLlm$|^agent$/.test(t)) zeilen.push('  class ' + id + ' ki');
+      else if (/Trigger$|^webhook$/.test(t)) zeilen.push('  class ' + id + ' start');
+      else if (/^mySql/.test(t)) zeilen.push('  class ' + id + ' db');
+      else if (t === 'respondToWebhook') zeilen.push('  class ' + id + ' antwort');
+    });
+    var namen = {};
+    knoten.forEach(function(k){ namen[k.name] = k; });
+    Object.keys(wf.connections).forEach(function(von){
+      if (!ids[von]) return;
+      var k = namen[von], t = k.type.split('.').pop();
+      Object.keys(wf.connections[von]).forEach(function(art){
+        wf.connections[von][art].forEach(function(ziele, ausgang){
+          (ziele || []).forEach(function(z){
+            if (!ids[z.node]) return;
+            var label = '';
+            if (t === 'if') label = ausgang === 0 ? 'ja' : 'nein';
+            else if (t === 'switch') {
+              var regeln = (k.parameters.rules && k.parameters.rules.values) || [];
+              label = regeln[ausgang] ? (regeln[ausgang].outputKey || String(ausgang)) : 'sonst';
+            } else if (k.onError === 'continueErrorOutput' && ausgang === 1) label = 'Fehler';
+            else if (t === 'splitInBatches') label = ausgang === 0 ? 'fertig' : 'nächste';
+            if (art === 'main') {
+              zeilen.push('  ' + ids[von] + (label ? ' -->|' + sauber(label) + '| ' : ' --> ') + ids[z.node]);
+            } else {
+              zeilen.push('  ' + ids[von] + ' -.->|' + (art === 'ai_tool' ? 'Werkzeug' : 'Modell') + '| ' + ids[z.node]);
+            }
+          });
+        });
+      });
+    });
+    zeilen.push('  classDef start fill:#fde7c7,stroke:#c77700');
+    zeilen.push('  classDef ki fill:#e8defc,stroke:#6b46c1');
+    zeilen.push('  classDef db fill:#dcecf7,stroke:#2a6f97');
+    zeilen.push('  classDef antwort fill:#dff3e4,stroke:#2f855a');
+    return zeilen.join('\n');
+  }
 
   async function ladeAgentGraph(){
     var select = document.getElementById('graphSelect');
     var container = document.getElementById('graphContainer');
+    var info = document.getElementById('graphInfo');
     var btn = document.getElementById('graphLoad');
     btn.disabled = true;
-    container.innerHTML = '<div class="msg sys">Lade Graph…</div>';
+    container.innerHTML = '<div class="msg sys">Lade Workflow…</div>';
+    info.textContent = '';
     try{
-      var base = urlOf(select.value);
-      var res = await fetch(base+'/graph/mermaid');
+      var res = await fetch('n8n-vorlagen/' + select.value + '.json');
       if(!res.ok) throw new Error('HTTP '+res.status);
-      var mermaidText = await res.text();
+      var wf = await res.json();
+      var erkl = wf.nodes.filter(function(k){ return /stickyNote$/.test(k.type); })
+        .sort(function(a, b){ return a.position[1] - b.position[1]; })[0];
+      if (erkl) {
+        info.textContent = erkl.parameters.content.replace(/[#*`]/g, '').replace(/\n{2,}/g, '\n').trim();
+      }
       if(!window.mermaid) throw new Error('mermaid.js konnte nicht geladen werden');
-      var render = await mermaid.render('agentGraph'+Date.now(), mermaidText);
+      var render = await mermaid.render('agentGraph'+Date.now(), workflowZuMermaid(wf));
       container.innerHTML = render.svg;
     } catch(e){
-      container.innerHTML = '<div class="msg sys">Fehler: '+e.message+' — läuft der Agent unter '+urlOf(select.value)+' und erlaubt er CORS?</div>';
+      container.innerHTML = '<div class="msg sys">Fehler: '+e.message+' — die Vorlagen liegen im Ordner n8n-vorlagen neben dieser Seite.</div>';
     } finally {
       btn.disabled = false;
     }
   }
-  document.getElementById('graphLoad').addEventListener('click', ladeAgentGraph);
+  if (document.getElementById('graphLoad')){
+    document.getElementById('graphLoad').addEventListener('click', ladeAgentGraph);
+  }
+  if (location.hash.length > 1){
+    var hashZiel = document.getElementById(location.hash.slice(1));
+    if (hashZiel && !document.body.dataset.seite.match(/kapitel/)) hashZiel.scrollIntoView({block:'start'});
+  }
 })();

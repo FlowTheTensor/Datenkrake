@@ -7,7 +7,7 @@ Auf dem Raspberry im Ordner Raspberry/n8n ausführen, wenn der Container
     ./n8n_einrichten.py lehrkraft
         Lehrkraft-Konto (Besitzer der n8n-Instanz) anlegen, Name und
         Passwort werden abgefragt. Danach werden die Zugänge (MariaDB, LM
-        Studio, MQTT) und die Agenten-Workflows angelegt.
+        Studio, MQTT, InfluxDB) und die Agenten-Workflows angelegt.
 
     ./n8n_einrichten.py vorlagen
         Fehlende Workflows und Zugänge nachladen, z. B. nach einem Update
@@ -27,6 +27,7 @@ Umgebungsvariablen (alle optional):
                             http://192.168.1.50:1234/v1 (Standard
                             http://lehrer-laptop.local:1234/v1)
     LLM_API_KEY             Standard lm-studio (LM Studio prüft ihn nicht)
+    INFLUX_TOKEN            Token des Historians (Standard aus dem Repo)
 """
 import getpass
 import http.cookiejar
@@ -67,6 +68,11 @@ ZUGAENGE = {
         "name": "LM Studio (lokales LLM)", "type": "openAiApi",
         "data": {"apiKey": os.environ.get("LLM_API_KEY", "lm-studio"),
                  "url": os.environ.get("LLM_BASE_URL", "http://lehrer-laptop.local:1234/v1")},
+    },
+    "dkInfluxToken000": {
+        "name": "InfluxDB (Historian)", "type": "httpHeaderAuth",
+        "data": {"name": "Authorization",
+                 "value": "Token " + os.environ.get("INFLUX_TOKEN", "changeMeHistorianToken")},
     },
     "dkMqttBroker0000": {
         "name": "MQTT-Broker Datenkrake", "type": "mqtt",
@@ -192,8 +198,10 @@ def cmd_lehrkraft():
                                           "lastName": nachname, "password": pw})
         print(f"Lehrkraft-Konto {LEHRKRAFT_EMAIL} angelegt.")
     except RuntimeError as fehler:
-        if "already" not in str(fehler).lower() and "400" not in str(fehler):
-            raise
+        if "already" not in str(fehler).lower():
+            # z. B. zu schwaches Passwort: nicht fälschlich als "gibt es schon" behandeln
+            raise SystemExit(f"Konto konnte nicht angelegt werden: {fehler}\n"
+                             "Tipp: Passwort mit mindestens 8 Zeichen, einer Ziffer und einem Großbuchstaben.")
         print("Lehrkraft-Konto gab es schon, melde mich damit an.")
     n8n.anmelden(LEHRKRAFT_EMAIL, pw)
     vorlagen_laden(n8n, LEHRKRAFT_EMAIL)

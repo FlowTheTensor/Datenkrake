@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "# 5 Orchestrator-Agent\nAlle 20 Sekunden: offene Anomalien lesen und **jede einzeln** abarbeiten (Schleife):\n1. Wartungsgerät **reservieren** (LAP) 2. `schmierzyklus` **anfragen** 3. **Sicherheitsfreigabe** 4. Gerät **freigeben** 5. Fall **abschließen** 6. **Report-Agent** benachrichtigen (A2A).\n\nWer die Freigabe erteilt, steht im Knoten *Einstellungen*: `automatisch` (wie im Python-Original) oder `mensch`. Dann wartet der Ablauf auf ein **Formular**, dessen Link der Report-Agent meldet.\n\nVoraussetzung: Workflows **2** und **3** sind veröffentlicht (*Published*). Zum Starten diesen Workflow mit *Publish* veröffentlichen, zum Anhalten *Unpublish*.",
+        "content": "# 5 Orchestrator-Agent\nAlle 20 Sekunden: offene Anomalien lesen und **jede einzeln** abarbeiten (Schleife):\n1. Wartungsgerät **reservieren** (LAP) 2. `schmierzyklus` **anfragen** 3. **Sicherheitsfreigabe** 4. Gerät **freigeben** 5. Fall **abschließen** 6. **Report-Agent** benachrichtigen (A2A, JSON-RPC `message/send`).\n\nWer die Freigabe erteilt, steht im Knoten *Einstellungen*: `automatisch` oder `mensch`. Dann wartet der Ablauf auf ein **Formular**, dessen Link der Report-Agent meldet.\n\nVoraussetzung: Workflows **2** und **3** sind veröffentlicht (*Published*). Zum Starten diesen Workflow mit *Publish* veröffentlichen, zum Anhalten *Unpublish*.",
         "height": 330,
         "width": 1100,
         "color": 5
@@ -387,7 +387,7 @@
         "url": "={{ $('Einstellungen').item.json.basis_url }}/report",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ { text: 'Freigabe nötig: Schmierzyklus für Anomalie #' + $('Jede Anomalie einzeln').item.json.id + '. Bitte entscheiden: ' + $execution.resumeFormUrl } }}",
+        "jsonBody": "={{ { jsonrpc: '2.0', id: $execution.id, method: 'message/send', params: { message: { kind: 'message', role: 'user', messageId: $execution.id + '-' + $runIndex, parts: [{ kind: 'text', text: 'Freigabe nötig: Schmierzyklus für Anomalie #' + $('Jede Anomalie einzeln').item.json.id + '. Bitte entscheiden: ' + $execution.resumeFormUrl }] } } } }}",
         "options": {
           "timeout": 10000
         }
@@ -611,7 +611,7 @@
         "url": "={{ $('Einstellungen').item.json.basis_url }}/report",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ { text: 'Vorausschauende Wartung ' + ($('Ergebnis festhalten').isExecuted && $('Ergebnis festhalten').item.json.ausgefuehrt ? 'ausgelöst' : 'abgebrochen') + ' (Anomalie #' + $('Jede Anomalie einzeln').item.json.id + ', ' + $('Jede Anomalie einzeln').item.json.peak_db + ' dB vs. Referenz ' + $('Jede Anomalie einzeln').item.json.referenz_mittel + ' dB). Ergebnis: ' + ($('Ergebnis festhalten').isExecuted ? $('Ergebnis festhalten').item.json.ergebnis : $('Ablehnung festhalten').item.json.ergebnis) } }}",
+        "jsonBody": "={{ { jsonrpc: '2.0', id: $execution.id, method: 'message/send', params: { message: { kind: 'message', role: 'user', messageId: $execution.id + '-' + $runIndex, parts: [{ kind: 'text', text: 'Vorausschauende Wartung ' + ($('Ergebnis festhalten').isExecuted && $('Ergebnis festhalten').item.json.ausgefuehrt ? 'ausgelöst' : 'abgebrochen') + ' (Anomalie #' + $('Jede Anomalie einzeln').item.json.id + ', ' + $('Jede Anomalie einzeln').item.json.peak_db + ' dB vs. Referenz ' + $('Jede Anomalie einzeln').item.json.referenz_mittel + ' dB). Ergebnis: ' + ($('Ergebnis festhalten').isExecuted ? $('Ergebnis festhalten').item.json.ergebnis : $('Ablehnung festhalten').item.json.ergebnis) }] } } } }}",
         "options": {
           "timeout": 30000
         }
@@ -628,9 +628,9 @@
     },
     {
       "parameters": {
-        "content": "### Statusabfrage (A2A-Skill `wartungsstatus_melden`)\nGET .../orchestrator/status",
-        "height": 240,
-        "width": 820,
+        "content": "### A2A-Server: Wartungsstatus melden (Skill `wartungsstatus_melden`)\n`POST …/dk/orchestrator` (JSON-RPC `message/send`) oder `GET …/dk/orchestrator/status`. Agent Card: `…/dk/orchestrator/agent-card`. Optional formuliert LM Studio die Meldung (`llm_nutzen` in *Status-Einstellungen*), entschieden wird hier nichts.",
+        "height": 760,
+        "width": 2600,
         "color": 7
       },
       "id": "04d2e018-cdc1-50f0-953c-2a501512a93f",
@@ -647,7 +647,9 @@
         "httpMethod": "GET",
         "path": "dk/orchestrator/status",
         "responseMode": "responseNode",
-        "options": {}
+        "options": {
+          "allowedOrigins": "*"
+        }
       },
       "id": "df931ce0-684c-5f7b-b3bc-164b5f77bf9b",
       "name": "GET status",
@@ -655,44 +657,288 @@
       "typeVersion": 2.1,
       "position": [
         0,
-        480
+        520
       ],
       "webhookId": "383c5995-1fb2-5c50-9a44-28a8c0bb51c2"
     },
     {
       "parameters": {
+        "httpMethod": "POST",
+        "path": "dk/orchestrator",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "bef1f48b-e62c-5936-a1d6-b225550f47c1",
+      "name": "POST orchestrator",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        680
+      ],
+      "webhookId": "1865f77c-3a27-50f3-9a2e-6ba581e48e55"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4f0b36f2-09f5-52c2-9143-c0269101e6e6",
+              "name": "llm_nutzen",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "adaa8cc7-7e4a-5100-b0e9-a72a6505d048",
+      "name": "Status-Einstellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        600
+      ]
+    },
+    {
+      "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT COUNT(*) AS anzahl FROM audio_anomalien WHERE erledigt = FALSE",
+        "query": "SELECT id, peak_db, referenz_mittel, erkannt_am FROM audio_anomalien WHERE erledigt = FALSE ORDER BY erkannt_am",
         "options": {}
       },
-      "id": "53ae63d3-4ae1-59d5-b3c6-dd57324bbfd3",
-      "name": "Offene zählen",
+      "id": "b6e2370d-dfcc-559a-ba81-a3431fb0c6f4",
+      "name": "Offene Anomalien zählen",
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        260,
-        480
+        500,
+        600
       ],
       "credentials": {
         "mySql": {
           "id": "dkMariaDbLesen00",
           "name": "MariaDB lesen (mcp_read)"
         }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const offene = $input.all().map(i => i.json).filter(z => z.id !== undefined);\nconst llm = $('Status-Einstellungen').first().json.llm_nutzen;\nreturn [{ json: { antwort: `${offene.length} offene Anomalie(n) in Bearbeitung.`, offene, llm_nutzen: llm } }];\n"
+      },
+      "id": "7f53c94b-17b8-502e-97ee-8790fc5ece3d",
+      "name": "Status als Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7520dd3b-6f20-5a98-8d36-2f81755c4194",
+              "leftValue": "={{ $json.llm_nutzen }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "901717cc-7302-57c9-8fb0-28a8dcedb540",
+      "name": "Status per LLM?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        980,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Offene Anomalien: {{ JSON.stringify($json.offene) }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Du formulierst kurze, sachliche Statusmeldungen für eine Produktionsleitstelle auf Deutsch. Nur Fakten aus der Eingabe, keine Vermutungen oder Handlungsempfehlungen."
+            }
+          ]
+        }
+      },
+      "id": "de9febea-9114-5c95-acc3-4d7f4ff61d62",
+      "name": "Status formulieren (LLM)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1220,
+        480
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "local-model",
+          "mode": "id"
+        },
+        "responsesApiEnabled": false,
+        "options": {
+          "temperature": 0.2,
+          "timeout": 30000,
+          "maxRetries": 1
+        }
+      },
+      "id": "d636406b-f859-5e95-ad0f-eb39943af139",
+      "name": "LM Studio",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1220,
+        720
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "dkLmStudio000000",
+          "name": "LM Studio (lokales LLM)"
+        }
       }
     },
     {
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ { antwort: $json.anzahl + ' offene Anomalie(n) in Bearbeitung.' } }}",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "53ce7322-54f8-541e-9b72-fc6cea442dcc",
+              "name": "antwort",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
         "options": {}
       },
-      "id": "1723ac27-6098-5fee-9e52-de70025db58c",
+      "id": "1fabcc25-2bf6-5cdd-81fe-fa355c7c3ff6",
+      "name": "LLM-Status übernehmen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1560,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// A2A: Kam die Anfrage als JSON-RPC (method \"message/send\")? Dann antworten wir\n// im A2A-Format mit einer Nachricht der Rolle \"agent\". Sonst einfaches JSON.\nconst ergebnis = $input.first().json;\nconst anfrage = $('POST orchestrator').isExecuted ? ($('POST orchestrator').first().json.body || {}) : {};\nif (anfrage.jsonrpc !== '2.0') {\n  return [{ json: { antwort: ergebnis.antwort } }];\n}\nif (anfrage.method !== 'message/send') {\n  return [{ json: { jsonrpc: '2.0', id: anfrage.id ?? null,\n    error: { code: -32601, message: `Methode ${anfrage.method} gibt es hier nicht. Unterstützt: message/send` } } }];\n}\nreturn [{ json: {\n  jsonrpc: '2.0',\n  id: anfrage.id ?? null,\n  result: {\n    kind: 'message',\n    role: 'agent',\n    messageId: `${$execution.id}-antwort`,\n    contextId: anfrage.params?.message?.contextId,\n    parts: [{ kind: 'text', text: String(ergebnis.antwort ?? '') }],\n  },\n} }];\n"
+      },
+      "id": "bbd438d3-5ef0-5f71-a08f-dcaa5f0597e2",
+      "name": "A2A-Antwort bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "80ad406f-fe07-5179-b7e4-1e6aa748be90",
       "name": "Status senden",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
+        2080,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "dk/orchestrator/agent-card",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "d5e0b767-292e-5a4f-b1f4-5068a71f1d21",
+      "name": "GET agent-card",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        880
+      ],
+      "webhookId": "fbf7cb37-af5a-5de0-8b50-0ed2392cbe1a"
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "dk/orchestrator/.well-known/agent-card.json",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "d68ca54b-1d32-5ff5-9b7f-59a5204ae33f",
+      "name": "GET .well-known",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        1060
+      ],
+      "webhookId": "8fd16e8d-37a4-574f-b227-208be4cb4e7f"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Die Agent Card beschreibt nach dem A2A-Protokoll, wer dieser Agent ist\n// und welche Fähigkeiten (skills) er anbietet.\nreturn [{ json: {\n  \"protocolVersion\": \"0.3.0\",\n  \"name\": \"Orchestrator-Agent\",\n  \"description\": \"Überwacht die Datenkrake und delegiert die Wartung per LAP an das Wartungsgerät.\",\n  \"url\": \"http://datenkrake.local:5678/webhook/dk/orchestrator\",\n  \"preferredTransport\": \"JSONRPC\",\n  \"version\": \"2.0.0\",\n  \"provider\": {\n    \"organization\": \"Datenkrake (n8n)\",\n    \"url\": \"http://datenkrake.local:5678\"\n  },\n  \"capabilities\": {\n    \"streaming\": false,\n    \"pushNotifications\": false\n  },\n  \"defaultInputModes\": [\n    \"text/plain\"\n  ],\n  \"defaultOutputModes\": [\n    \"text/plain\"\n  ],\n  \"skills\": [\n    {\n      \"id\": \"wartungsstatus_melden\",\n      \"name\": \"Wartungsstatus melden\",\n      \"description\": \"Meldet die Anzahl offener Anomalien.\",\n      \"tags\": [\n        \"wartung\"\n      ],\n      \"examples\": [\n        \"Wartungsstatus?\"\n      ]\n    }\n  ]\n} }];\n"
+      },
+      "id": "fd7e102b-dcc6-5c2c-aa0e-a26b3cfeae20",
+      "name": "Agent Card",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        970
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "6c998f69-8f81-5996-ae73-19309257a2f3",
+      "name": "Agent Card senden",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
         520,
-        480
+        970
       ]
     }
   ],
@@ -939,18 +1185,153 @@
       "main": [
         [
           {
-            "node": "Offene zählen",
+            "node": "Status-Einstellungen",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Offene zählen": {
+    "POST orchestrator": {
+      "main": [
+        [
+          {
+            "node": "Status-Einstellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status-Einstellungen": {
+      "main": [
+        [
+          {
+            "node": "Offene Anomalien zählen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Offene Anomalien zählen": {
+      "main": [
+        [
+          {
+            "node": "Status als Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status als Text": {
+      "main": [
+        [
+          {
+            "node": "Status per LLM?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status per LLM?": {
+      "main": [
+        [
+          {
+            "node": "Status formulieren (LLM)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "A2A-Antwort bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status formulieren (LLM)": {
+      "main": [
+        [
+          {
+            "node": "LLM-Status übernehmen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "A2A-Antwort bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LM Studio": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Status formulieren (LLM)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM-Status übernehmen": {
+      "main": [
+        [
+          {
+            "node": "A2A-Antwort bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A2A-Antwort bauen": {
       "main": [
         [
           {
             "node": "Status senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET agent-card": {
+      "main": [
+        [
+          {
+            "node": "Agent Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET .well-known": {
+      "main": [
+        [
+          {
+            "node": "Agent Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent Card": {
+      "main": [
+        [
+          {
+            "node": "Agent Card senden",
             "type": "main",
             "index": 0
           }
