@@ -128,12 +128,12 @@ const STATIONS=[
  {id:'81701',name:'Rohlager Dosen',ip:'192.168.36.3',type:'rohlager',nx:'81701 Rohlager',pos:[C(2),ZB],rot:0,color:0x348054,sig:[...AL,...AM_LAGER,...AM_LAGER_A]},
  {name:'Abfüllen',ip:'192.168.36.4',type:'abfuellen',pos:[C(3),ZB],rot:0,color:0xb87a1c,sig:AL},
  {name:'Transfersystem Roboter',ip:'192.168.36.9',type:'transfer',robot:true,note:'ABB-Cobot, derzeit außer Betrieb',pos:[XR,0],rot:PI/2,len:.9,color:0x7a8790,sig:AL},
- {name:'Qualitätskontrolle Kamera',ip:'192.168.36.5',type:'kamera',pos:[C(3),ZT],rot:PI,color:0x8a857c,sig:AL},
+ {name:'Qualitätskontrolle Kamera',ip:'192.168.36.5',type:'kamera',pos:[C(3),ZT],rot:PI,color:0xe8c21a,sig:AL},
  {id:'81702',name:'Handling Saugarm',ip:'192.168.36.6',type:'handling',nx:'81702 Handling',pos:[C(2),ZT],rot:PI,color:0x7a4a96,sig:[...AL,...AM_HAND]},
  {name:'Presse',ip:'192.168.36.7',type:'presse',pos:[C(1),ZT],rot:PI,color:0xd63b3b,sig:AL},
  {name:'Palettenlager 2',ip:'192.168.36.8',type:'palettenlager2',pos:[C(0),ZT],rot:PI,color:0x4a78b0,sig:AL},
  {name:'Transfersystem Hochregallager',ip:'192.168.36.10',type:'transfer',pos:[XL,0],rot:-PI/2,len:.9,color:0x7a8790,sig:AL},
- {name:'Hochregallager',type:'hochregal',pos:[C(0),ZB],rot:0,color:0x5b8a6f,sig:AL}
+ {name:'Hochregallager',type:'hochregal',pos:[C(0),ZB],rot:0,color:0x1fb5c4,sig:AL}
 ];
 /* Für fertige Modelle: glb:'stationen/81700.glb' an der Station eintragen */
 /* Kugelsorten beim Abfüllen (Massen sind Beispielwerte) */
@@ -164,7 +164,7 @@ const ctl=new OrbitControls(cam,renderer.domElement);ctl.target.set(.3,.3,.3);ct
 const hemi=new THREE.HemisphereLight(0xffffff,0x8a8f93,1.6);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(2,6,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-4,right:4,top:3,bottom:-3});scene.add(sun);
-const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.1,...o});
+const M=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.55,metalness:.1,...o}); // Physical, damit die realistische Darstellung Klarlack und Glas mit Lichtbrechung nutzen kann
 const alu=M(0xb9bfc4,{metalness:.6,roughness:.35}),dark=M(0x30363b),yel=M(0xe8b400);
 function box(w,h,d,mat,x=0,y=0,z=0,p=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m}
 function cyl(r,h,mat,x=0,y=0,z=0,p=scene,open=false){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,32,1,open),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m}
@@ -724,17 +724,20 @@ function realTextures(){
  const concreteR=noiseCanvas(256,256,(g,w,h)=>{const d=g.createImageData(w,h);for(let i=0;i<w*h;i++){const v=170+r()*80|0;d.data.set([v,v,v,255],i*4)}g.putImageData(d,0,0)});concreteR.repeat.set(10,10);
  return {brushed,micro,concrete,concreteR}}
 /* Material je nach Art umstellen, Ausgangswerte merken */
-const KEYS=['roughness','metalness','envMapIntensity','opacity','roughnessMap','bumpMap','bumpScale','map'];
+const KEYS=['roughness','metalness','envMapIntensity','opacity','roughnessMap','bumpMap','bumpScale','map','clearcoat','clearcoatRoughness','transmission','thickness','ior','transparent','specularIntensity','depthWrite'];
 function realMat(m,isFloor){if(!m||!m.isMeshStandardMaterial||m.userData.rz===REAL.on)return;
  if(!m.userData.orig){m.userData.orig={};KEYS.forEach(k=>m.userData.orig[k]=m[k])}
  const o=m.userData.orig;
  if(!REAL.on){KEYS.forEach(k=>m[k]=o[k])}
  else{const T=REAL.tex;
   if(isFloor){m.map=T.concrete;m.roughnessMap=T.concreteR;m.roughness=.85;m.metalness=0;m.envMapIntensity=.15}
-  else if(m.transparent&&o.opacity<.6&&o.roughness<.5){m.roughness=.04;m.metalness=0;m.envMapIntensity=2.2;m.opacity=Math.min(.32,o.opacity+.06)} // Glas: klar, spiegelt die Halle
+  else if(o.transparent&&o.opacity<.6&&o.roughness<.5){ // Glas: echte Lichtbrechung (Transmission), Klarlack-Spiegelung
+   if(m.isMeshPhysicalMaterial){m.transmission=1;m.transparent=false;m.opacity=1;m.depthWrite=true;m.ior=1.5;m.thickness=.018;m.clearcoat=1;m.clearcoatRoughness=.02;m.specularIntensity=1}
+   else m.opacity=Math.min(.32,o.opacity+.06);
+   m.roughness=.02;m.metalness=0;m.envMapIntensity=1.8}
   else if(m.emissiveIntensity>0||m.map){m.envMapIntensity=.2} // Leuchtmelder, Schilder, Displays bleiben wie sie sind
-  else if(o.metalness>=.45){m.metalness=Math.max(.85,o.metalness);m.roughness=Math.max(.22,o.roughness*.9);m.roughnessMap=T.brushed;m.envMapIntensity=.9} // Aluprofile, Dosen, Magnete
-  else{m.roughnessMap=T.micro;m.roughness=Math.min(.9,o.roughness+.1);m.bumpMap=T.micro;m.bumpScale=.15;m.envMapIntensity=.25}} // Kunststoff, Lack, Band
+  else if(o.metalness>=.45){m.metalness=1;m.roughness=.2;m.roughnessMap=T.brushed;m.envMapIntensity=1.7} // Aluprofile, Magnete: poliertes Metall wie an Industrierobotern
+  else{m.metalness=.35;m.roughness=Math.min(.7,o.roughness+.1);m.roughnessMap=T.micro;m.clearcoat=1;m.clearcoatRoughness=.04;m.envMapIntensity=1.1}} // Lack und Kunststoff: Metallic-Lack unter glänzendem Klarlack
  m.userData.rz=REAL.on;m.needsUpdate=true}
 function realScene(){scene.traverse(o=>{if(!o.isMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>realMat(m,o===floor));if(REAL.on&&o.receiveShadow===false&&o.castShadow)o.receiveShadow=true})}
 /* Industriehalle (nur realistisch): gelbe Bodenmarkierung um die Anlage, schwarz-gelber Gefahrenbereich am Roboter, Lichtbänder unter der Decke */
@@ -752,7 +755,10 @@ async function realInit(){
  const [{RoomEnvironment},{EffectComposer},{RenderPass},{GTAOPass},{UnrealBloomPass},{OutputPass}]=await Promise.all([
   import('three/addons/environments/RoomEnvironment.js'),import('three/addons/postprocessing/EffectComposer.js'),import('three/addons/postprocessing/RenderPass.js'),
   import('three/addons/postprocessing/GTAOPass.js'),import('three/addons/postprocessing/UnrealBloomPass.js'),import('three/addons/postprocessing/OutputPass.js')]);
- const pm=new THREE.PMREMGenerator(renderer);REAL.env=pm.fromScene(new RoomEnvironment(),.04).texture;pm.dispose();
+ const pm=new THREE.PMREMGenerator(renderer);
+ try{const {RGBELoader}=await import('three/addons/loaders/RGBELoader.js');const hdr=await new RGBELoader().loadAsync('vendor/hdri/empty_warehouse_01_1k.hdr');hdr.mapping=THREE.EquirectangularReflectionMapping;REAL.env=pm.fromEquirectangular(hdr).texture;hdr.dispose()} // Hallen-HDRI (Poly Haven, CC0) für echte Spiegelungen
+ catch(e){console.warn('HDRI nicht geladen, nutze RoomEnvironment',e);REAL.env=pm.fromScene(new RoomEnvironment(),.04).texture}
+ pm.dispose();
  REAL.tex=realTextures();REAL.hall=buildHall();
  const w=view.clientWidth,h=view.clientHeight,comp=new EffectComposer(renderer);
  comp.addPass(new RenderPass(scene,cam));
@@ -767,7 +773,7 @@ async function setReal(on){REAL.on=on;window.__realOn=on;realBox.checked=on;try{
  renderer.shadowMap.type=on?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;renderer.shadowMap.needsUpdate=true;
  sun.shadow.mapSize.set(on?4096:2048,on?4096:2048);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
  sun.intensity=on?2.4:2.2;hemi.intensity=on?.3:1.6;
- scene.environment=on?REAL.env:null;scene.environmentIntensity=.8;
+ scene.environment=on?REAL.env:null;scene.environmentIntensity=1;
  if(on){floor.material.color.setHex(0xffffff);scene.background=new THREE.Color(0x1c1f22);scene.fog=new THREE.Fog(0x1c1f22,12,34)}else{scene.fog=null;theme()}
  if(REAL.hall)REAL.hall.visible=on;sun.color.setHex(on?0xf1f5ff:0xffffff);
  realScene()}
