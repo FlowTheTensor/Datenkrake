@@ -125,6 +125,9 @@ sudo python3 Raspberry/nodered/demo_modus.py aus --neustart   # echte Anlage
 python3 Raspberry/nodered/demo_modus.py status
 ```
 
+Der Demo-Server kennt keine Benutzer. Das Skript schaltet deshalb im Demo-Modus
+den Login (Benutzer `MES`) der Endpoints ab und beim Zurückschalten wieder ein.
+
 Node-IDs, Stationsnamen und MQTT-Topics bleiben gleich. Die Demo-Werte
 landen deshalb wie echte Messwerte in MariaDB (`plc_telemetry`), InfluxDB und
 Grafana, und der digitale Zwilling spielt sie ab. Vor jeder Umstellung legt

@@ -6,6 +6,12 @@ Demo-Server um.
     echte Anlage:  opc.tcp://192.168.36.n:4840
     Demo-Server:   opc.tcp://opcua-demo-server:(4840 + n)
 
+Der Demo-Server erlaubt nur anonyme Anmeldung. Im Demo-Modus wird deshalb der
+Login (Benutzer MES) der Endpoints abgeschaltet und beim Zurückschalten wieder
+eingeschaltet. Ohne das bricht node-red-contrib-opcua beim Start mit
+"Cannot read properties of undefined (reading 'toString')" ab, sobald die
+verschlüsselten Zugangsdaten (flows_cred.json) fehlen.
+
 Node-IDs, NodesAuswahl.txt, MQTT-Topics und Stationsnamen bleiben gleich.
 Deshalb landen die Demo-Werte genauso in MariaDB und im digitalen Zwilling
 wie echte Messwerte.
@@ -51,6 +57,21 @@ def umschalten(endpoint: str, modus: str) -> str:
     return endpoint
 
 
+def anmeldung(n: dict, modus: str) -> bool:
+    """Login passend zum Ziel setzen. Gibt True zurück, wenn sich etwas ändert."""
+    vorher = (n.get("login"), n.get("none"))
+    if modus == "an":
+        if "demoVorher" not in n and n.get("login") is not False:
+            n["demoVorher"] = {"login": n.get("login", False), "none": n.get("none", False)}
+        n["login"] = False
+        n["none"] = True
+    else:
+        alt = n.pop("demoVorher", None) or {"login": True, "none": False}
+        n["login"] = alt.get("login", True)
+        n["none"] = alt.get("none", False)
+    return (n.get("login"), n.get("none")) != vorher
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("modus", choices=["an", "aus", "status"],
@@ -69,7 +90,8 @@ def main() -> int:
     if args.modus == "status":
         for n in endpoints:
             art = "Demo" if DEMO.match(n.get("endpoint", "")) else "Anlage" if ECHT.match(n.get("endpoint", "")) else "andere"
-            print(f"{art:<7} {n.get('name', ''):<28} {n.get('endpoint', '')}")
+            login = "Login MES" if n.get("login") else "anonym"
+            print(f"{art:<7} {n.get('name', ''):<28} {n.get('endpoint', ''):<36} {login}")
         return 0
 
     geaendert = 0
@@ -79,6 +101,10 @@ def main() -> int:
             print(f"{n.get('name', n['id']):<28} {n['endpoint']}  ->  {neu}")
             n["endpoint"] = neu
             geaendert += 1
+        if DEMO.match(n.get("endpoint", "")) if args.modus == "an" else ECHT.match(n.get("endpoint", "")):
+            if anmeldung(n, args.modus):
+                print(f"{n.get('name', n['id']):<28} Anmeldung: {'anonym' if args.modus == 'an' else 'Login MES'}")
+                geaendert += 1
 
     if not geaendert:
         print("Nichts zu tun: alle Endpoints stehen schon so.")
@@ -88,7 +114,7 @@ def main() -> int:
     shutil.copy2(args.datei, sicherung)
     # Node-RED speichert die Flows mit 4 Leerzeichen Einrückung
     args.datei.write_text(json.dumps(flows, ensure_ascii=False, indent=4), encoding="utf-8")
-    print(f"{geaendert} Endpoint(s) umgestellt. Sicherung: {sicherung.name}")
+    print(f"{geaendert} Änderung(en). Sicherung: {sicherung.name}")
 
     if args.neustart:
         subprocess.run(["docker", "restart", "nodered"], check=False)
