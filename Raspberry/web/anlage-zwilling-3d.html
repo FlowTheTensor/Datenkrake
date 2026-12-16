@@ -294,8 +294,21 @@ const BUILD={
   LIDS.forEach(l=>{const [x,z]=magXZ(l.a);const t=cyl(CANR+.01,.22,glass(l.c),x,s.magBase+.11,z,s.ph,true);t.castShadow=false;box(.12,.01,.12,alu,x,s.magBase-.005,z,s.ph);box(.03,s.magBase-.01-(BY-.235),.03,alu,x,(s.magBase-.01+BY-.235)/2,z,s.ph)});fillLids(s)},
  presse(s){[-1,1].forEach(a=>{box(.04,.735,.06,dark,a*.17,BY+.1325,-.13,s.ph);box(.04,.04,.13,dark,a*.17,BY+.48,-.065,s.ph)});box(.4,.03,.16,dark,0,BY-.22,-.1,s.ph);box(.4,.06,.1,dark,0,BY+.5,-.02,s.ph);cyl(.04,.12,M(0x6d7880),0,BY+.42,0,s.ph);
   s.ram=new THREE.Group();s.g.add(s.ram);s.ramY=BY+.25;cyl(.016,.12,alu,0,.06,0,s.ram);cyl(.055,.02,M(0xd63b3b),0,0,0,s.ram)},
- hochregal(s){s.slots=[];const z=-.33;[0,1,2].forEach(r=>{box(.9,.012,.22,alu,0,BY-.1+r*.17,z,s.ph);[-1,0,1].forEach(c=>s.slots.push(V(c*.27,BY-.094+r*.17,z)))});
-  [-1,1].forEach(a=>[.1,-.1].forEach(dz=>box(.02,.61,.02,alu,a*.45,BY+.07,z+dz,s.ph)));s.stored=[]}
+ hochregal(s){ /* wie das reale Regal: 4 Spalten A–D, 5 Ebenen (1 oben, 5 unten), blaue Fachbleche mit Beschriftung, Alu-Gestell mit Glas */
+  s.slots=[];const z=-.33,CW=.22,X0=-1.5*CW,Y5=BY-.1,DY=.13,blue=M(0x1f4fb0,{metalness:.2,roughness:.4}),top=Y5+4*DY;
+  for(let r=1;r<=5;r++){const y=top-(r-1)*DY;
+   box(4*CW+.02,.006,.2,blue,0,y,z,s.ph); // Fachblech
+   for(let c=0;c<=4;c++)box(.012,.012,.2,blue,X0-CW/2+c*CW,y+.009,z,s.ph); // Trennstege
+   const cv=document.createElement('canvas');cv.width=1024;cv.height=40;const g=cv.getContext('2d');g.fillStyle='#1f4fb0';g.fillRect(0,0,1024,40);g.fillStyle='#fff';g.font='700 30px "Roboto Slab",Georgia,serif';g.textBaseline='middle';
+   'ABCD'.split('').forEach((L,c)=>{g.fillText(L+r,c*256+20,22);s.slots.push({x:X0+c*CW,y:y+.003,z,name:L+r})});
+   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+   const lip=new THREE.Mesh(new THREE.PlaneGeometry(4*CW+.02,.035),new THREE.MeshStandardMaterial({map:t,roughness:.45}));lip.position.set(0,y-.012,z+.101);s.ph.add(lip)} // Frontkante mit A1 … D5
+  const hT=top+.16-(BY-.2);[-1,1].forEach(a=>[.115,-.115].forEach(dz=>box(.025,hT,.025,alu,a*(2*CW+.03),BY-.2+hT/2,z+dz,s.ph)));
+  [.115,-.115].forEach(dz=>box(4*CW+.085,.025,.025,alu,0,top+.16,z+dz,s.ph));[-1,1].forEach(a=>box(.025,.025,.23,alu,a*(2*CW+.03),top+.16,z,s.ph));
+  const gl=glass(0xffffff);box(4*CW+.06,hT-.02,.004,gl,0,BY-.2+hT/2,z-.115,s.ph).castShadow=false;[-1,1].forEach(a=>{box(.004,hT-.02,.21,gl,a*(2*CW+.03),BY-.2+hT/2,z,s.ph).castShadow=false});
+  const hmi=new THREE.Group();hmi.position.set(2*CW+.1,top+.02,z+.06);hmi.rotation.y=-.35;s.ph.add(hmi); // Bedienpanel
+  box(.2,.15,.012,M(0xb9bfc4,{metalness:.6,roughness:.35}),0,0,0,hmi);box(.17,.11,.004,M(0x0d0f12,{roughness:.15}),0,.005,.008,hmi);box(.02,.02,.08,alu,0,0,-.045,hmi);
+  s.stored=[]}
 };
 function fillLids(s,only){s.mags=s.mags||LIDS.map(()=>[]);LIDS.forEach((l,i)=>{if(only!=null&&only!==i)return;s.mags[i].forEach(c=>c.removeFromParent());s.mags[i]=[];const [x,z]=magXZ(l.a);for(let k=0;k<10;k++){const c=makeLid(i);c.position.copy(W(s,x,s.magBase+k*LIDH,z));s.mags[i].push(c)}})}
 function fillBalls(s){s.res.forEach((r,i)=>{r.st.forEach(m=>m.removeFromParent());r.st=[];for(let k=0;k<6;k++){const m=ball(BALLS[i],s.g);m.position.set(r.x,BY+.513+k*2*BR,r.z);r.st.push(m)}})}
@@ -428,7 +441,7 @@ function rfid(s,ev,d=''){if(!P)return;P.userData.rec.push({t:tNow,st:s.name,ev,d
 let stored={hrl:0,pl2:0};const kStore=()=>document.getElementById('kMag').textContent=`${stored.hrl} / ${stored.pl2}`;
 PROC.hochregal_in=async s=>{
  if(s.stored.length>=s.slots.length){step(s,'Hochregal voll, wird ausgelagert');s.stored.forEach(c=>c.removeFromParent());s.stored=[];await wait(.4)}
- step(s,'Werkstückträger mit Dose wird ins Hochregal eingelagert');rfid(s,'Einlagerung',`Fach ${s.stored.length+1}`);
+ step(s,'Werkstückträger mit Dose wird ins Hochregal eingelagert');rfid(s,'Einlagerung',`Fach ${s.slots[s.stored.length].name}`);
  const sl=s.slots[s.stored.length],a=P.position.clone(),b=W(s,sl.x,sl.y,sl.z);
  await tween(1.4,t=>{const k=ease(t);P.position.lerpVectors(a,b,k);P.position.y+=Math.sin(k*PI)*.25});
  s.stored.push(P);P=null;stored.hrl++;kStore()};
