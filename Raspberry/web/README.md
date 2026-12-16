@@ -75,3 +75,14 @@ nicht angefasst werden:
 Bei kuenftigen Aenderungen sollte nur die jeweils zustaendige Datei geoeffnet
 werden. Das spart Kontext und Token. Bilder werden als eigene Dateien aus dem
 Webroot geladen und nicht als Base64 in HTML eingebettet.
+## Digitaler Zwilling 2D und 3D
+
+- `anlage-zwilling.html` ist der bisherige 2D-Zwilling (SVG, Replay aus den PLC-Daten).
+- `anlage-zwilling-3d.html` ist der 3D-Zwilling der ETS-Modellanlage (three.js, lokal unter `vendor/three/`).
+  Er zeigt alle 10 Module als Ring mit Platzhalter-Geometrie und einem simulierten Durchlauf:
+  Zeitachse zum Spulen, Zielauswahl Hochregallager oder Palettenlager 2, RFID-Protokoll des
+  Werkstückträgers, Live-Signale mit E/A-Adressen aus den NX-Variablentabellen und Kamera-Modi
+  (Übersicht, folgen, Third-Person).
+- Beide Seiten haben oben rechts den Umschalter **2D | 3D**.
+- Echte CAD-Modelle (GLB) werden später je Station über das Feld `glb` in der Stationsliste
+  `STATIONS` eingetragen; der Ablauf ist aus den Signalnamen abgeleitet, nicht aus der SPS.

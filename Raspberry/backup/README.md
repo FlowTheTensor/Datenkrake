@@ -148,6 +148,7 @@ der Sicherung. Messwerte, die seitdem dazugekommen sind, gehen dabei verloren.
 | Flow-Verlauf | `./Raspberry/nodered/verlauf/flows_wiederherstellen.sh` | Bisherige Deploys werden gelistet |
 | Messdaten | <http://datenkrake.local/plcdaten.php> | Bisherige PLC-Daten, Quelle Produktion und Stationsteams |
 | Zwilling | <http://datenkrake.local/anlage-zwilling.html> | Produktionen lassen sich abspielen |
+| Zwilling 3D | <http://datenkrake.local/anlage-zwilling-3d.html> | 3D-Ansicht lädt, Start-Knopf spielt einen Durchlauf ab |
 | Grafana | <http://datenkrake.local:3000> | Dashboards zeigen Verlaufsdaten |
 
 Wenn alles stimmt, die beiseitegelegten Ordner löschen:

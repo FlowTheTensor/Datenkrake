@@ -6,6 +6,8 @@ Diese wird auch angezeigt, wenn man datenkrake.local im Browser aufruft, sobald 
 
 # Digitaler Zwilling mit Live-Mitschnitt-Demo [https://flowthetensor.github.io/Datenkrake/anlage-zwilling.html](https://flowthetensor.github.io/Datenkrake/anlage-zwilling.html)
 
+**Neu: 3D-Zwilling** [https://flowthetensor.github.io/Datenkrake/anlage-zwilling-3d.html](https://flowthetensor.github.io/Datenkrake/anlage-zwilling-3d.html) – alle 10 Module der ETS-Modellanlage als Ring in 3D mit simuliertem Durchlauf, Zeitachse, RFID-Protokoll und Third-Person-Kamera. Auf beiden Seiten schaltet oben rechts **2D | 3D** zwischen den Ansichten um.
+
 Auf GitHub Pages läuft der Zwilling als Demo mit einer aufgezeichneten Produktion. Auf dem Raspberry (`http://datenkrake.local/anlage-zwilling.html`) spielt er die echten Daten aus der Datenbank ab, wahlweise die der Produktion oder die der Stationsteams.
 
 # Für Lehrkräfte: [Ausbaustufen – was brauche ich mindestens?](AUSBAUSTUFEN.md)
@@ -128,7 +130,8 @@ dann meldet sich die Dockingstation korrekt als USB-Hub/Host an.
    | Adresse | Inhalt |
    | --- | --- |
    | `http://datenkrake.local` | Leitstand (`index.html`, siehe unten) |
-   | `http://datenkrake.local/anlage-zwilling.html` | Digitaler Zwilling |
+   | `http://datenkrake.local/anlage-zwilling.html` | Digitaler Zwilling (2D) |
+   | `http://datenkrake.local/anlage-zwilling-3d.html` | Digitaler Zwilling (3D, simulierter Durchlauf) |
    | `http://datenkrake.local/reise-eines-messwerts.html` | Vertiefung: ein Messwert Schritt für Schritt vom Sensor bis zum Agenten |
    | `http://datenkrake.local/audiodaten.php` | Audio-Live-Dashboard |
    | `http://datenkrake.local/plcdaten.php` | PLC-Telemetrie-Übersicht |

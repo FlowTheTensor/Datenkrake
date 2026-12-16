@@ -47,6 +47,9 @@
     .page-nav { margin: 0 0 10px; }
     .page-nav a { color: #8b1a1a; font-size: 13px; margin-right: 15px; text-decoration: none; }
     .page-nav a:hover { text-decoration: underline; }
+    .view-switch { display: inline-flex; border: 1px solid #ccc; border-radius: 6px; overflow: hidden; vertical-align: middle; }
+    .view-switch a, .view-switch b { padding: 4px 12px; font-size: 13px; margin: 0; text-decoration: none; }
+    .view-switch b { background: #8b1a1a; color: #fff; }
     .replay-bar {
       display: flex;
       flex-wrap: wrap;
@@ -353,6 +356,7 @@
       <a href="index.html">→ Hauptseite</a>
       <a href="plcdaten.php">→ PLC-Daten</a>
       <a href="audiodaten.php">→ Audio-Daten</a>
+      <span class="view-switch"><b aria-current="page">2D</b><a href="anlage-zwilling-3d.html">3D</a></span>
     </div>
     <div class="header-top">
       <h1>Digitaler Zwilling</h1>
