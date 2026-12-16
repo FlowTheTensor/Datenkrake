@@ -163,7 +163,7 @@ function ball(b,p=scene){const m=new THREE.Mesh(new THREE.SphereGeometry(BR,20,1
 const glass=c=>M(c,{transparent:true,opacity:.22,roughness:.1,side:THREE.DoubleSide});
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,40),M(0xd6dad8,{roughness:1}));floor.rotation.x=-PI/2;floor.receiveShadow=true;scene.add(floor);
 const grid=new THREE.GridHelper(40,80,0x9aa1a6,0x9aa1a6);grid.material.opacity=.18;grid.material.transparent=true;grid.position.y=.001;scene.add(grid);
-function theme(){const t=document.documentElement.dataset.theme;const dk=t=='dark'||(t!='light'&&matchMedia('(prefers-color-scheme: dark)').matches);scene.background=new THREE.Color(dk?0x1a1917:0xf3eee6);floor.material.color.set(dk?0x23211e:0xe7e1d6);if(scene.fog)scene.fog.color.copy(scene.background)}
+function theme(){const t=document.documentElement.dataset.theme;const dk=t=='dark'||(t!='light'&&matchMedia('(prefers-color-scheme: dark)').matches);scene.background=new THREE.Color(dk?0x1a1917:0xf3eee6);floor.material.color.set(dk?0x23211e:0xe7e1d6);if(window.__realOn){scene.background=new THREE.Color(0x1c1f22)}}
 theme();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 function beltTex(len){const c=document.createElement('canvas');c.width=64;c.height=8;const g=c.getContext('2d');g.fillStyle='#24282b';g.fillRect(0,0,64,8);g.fillStyle='#3a4044';for(let i=0;i<64;i+=8)g.fillRect(i,0,3,8);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(Math.round(len*12),1);return t}
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
@@ -679,10 +679,10 @@ function realTextures(){
  /* Mikrorauheit für Kunststoff und Lack */
  const micro=noiseCanvas(128,128,(g,w,h)=>{const d=g.createImageData(w,h);for(let i=0;i<w*h;i++){const v=150+r()*60|0;d.data.set([v,v,v,255],i*4)}g.putImageData(d,0,0)});
  /* Hallenboden: Beton mit Flecken und Fugen */
- const concrete=noiseCanvas(512,512,(g,w,h)=>{g.fillStyle='#a19d96';g.fillRect(0,0,w,h);
-  for(let i=0;i<900;i++){const x=r()*w,y=r()*h,rr=4+r()*40,v=150+r()*70|0;const gr=g.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,`rgba(${v},${v-4},${v-10},.06)`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-rr,y-rr,2*rr,2*rr)}
+ const concrete=noiseCanvas(512,512,(g,w,h)=>{g.fillStyle='#5b5f63';g.fillRect(0,0,w,h);
+  for(let i=0;i<900;i++){const x=r()*w,y=r()*h,rr=4+r()*40,v=150+r()*70|0;const gr=g.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,`rgba(${v-60},${v-58},${v-55},.06)`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-rr,y-rr,2*rr,2*rr)}
   const d=g.getImageData(0,0,w,h);for(let i=0;i<w*h;i++){const n=(r()-.5)*18;d.data[i*4]+=n;d.data[i*4+1]+=n;d.data[i*4+2]+=n}g.putImageData(d,0,0);
-  g.strokeStyle='rgba(90,88,84,.3)';g.lineWidth=2;g.beginPath();g.moveTo(0,1);g.lineTo(w,1);g.moveTo(1,0);g.lineTo(1,h);g.stroke()});
+  g.strokeStyle='rgba(30,32,34,.45)';g.lineWidth=2;g.beginPath();g.moveTo(0,1);g.lineTo(w,1);g.moveTo(1,0);g.lineTo(1,h);g.stroke()});
  concrete.colorSpace=THREE.SRGBColorSpace;concrete.repeat.set(16,16);concrete.anisotropy=8;
  const concreteR=noiseCanvas(256,256,(g,w,h)=>{const d=g.createImageData(w,h);for(let i=0;i<w*h;i++){const v=170+r()*80|0;d.data.set([v,v,v,255],i*4)}g.putImageData(d,0,0)});concreteR.repeat.set(10,10);
  return {brushed,micro,concrete,concreteR}}
@@ -700,12 +700,23 @@ function realMat(m,isFloor){if(!m||!m.isMeshStandardMaterial||m.userData.rz===RE
   else{m.roughnessMap=T.micro;m.roughness=Math.min(.9,o.roughness+.1);m.bumpMap=T.micro;m.bumpScale=.15;m.envMapIntensity=.25}} // Kunststoff, Lack, Band
  m.userData.rz=REAL.on;m.needsUpdate=true}
 function realScene(){scene.traverse(o=>{if(!o.isMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>realMat(m,o===floor));if(REAL.on&&o.receiveShadow===false&&o.castShadow)o.receiveShadow=true})}
+/* Industriehalle (nur realistisch): gelbe Bodenmarkierung um die Anlage, schwarz-gelber Gefahrenbereich am Roboter, Lichtbänder unter der Decke */
+function buildHall(){const g=new THREE.Group();g.visible=false;scene.add(g);
+ const tape=new THREE.MeshStandardMaterial({color:0xf2c200,roughness:.6});
+ const x0=-2.75,x1=3.55,z0=-1.6,z1=1.6,b=.06,y=.002;
+ [[x0,x1,z0,z0],[x0,x1,z1,z1],[x0,x0,z0,z1],[x1,x1,z0,z1]].forEach(([a,c,d,e])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(c-a)+b,.003,Math.abs(e-d)+b),tape);m.position.set((a+c)/2,y,(d+e)/2);m.receiveShadow=true;g.add(m)});
+ const hz=noiseCanvas(256,256,(c,w,h)=>{c.fillStyle='#16181a';c.fillRect(0,0,w,h);c.fillStyle='#f2c200';for(let i=-h;i<w;i+=48){c.beginPath();c.moveTo(i,0);c.lineTo(i+24,0);c.lineTo(i+24+h,h);c.lineTo(i+h,h);c.fill()}});hz.colorSpace=THREE.SRGBColorSpace;
+ const rx=XR+.66,frame=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.0),new THREE.MeshStandardMaterial({map:hz,roughness:.7}));frame.rotation.x=-PI/2;frame.position.set(rx,.0025,0);frame.receiveShadow=true;g.add(frame);
+ const inner=new THREE.Mesh(new THREE.PlaneGeometry(.74,.84),new THREE.MeshStandardMaterial({color:0x3b3f43,roughness:.8}));inner.rotation.x=-PI/2;inner.position.set(rx,.003,0);inner.receiveShadow=true;g.add(inner);
+ const lamp=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xf4f8ff,emissiveIntensity:4});
+ [-1.2,0,1.2].forEach(z=>{const l=new THREE.Mesh(new THREE.BoxGeometry(5.4,.04,.12),lamp);l.position.set(.35,3.3,z);g.add(l);const hsg=new THREE.Mesh(new THREE.BoxGeometry(5.5,.06,.18),M(0x2a2d30));hsg.position.set(.35,3.35,z);g.add(hsg)});
+ return g}
 async function realInit(){
  const [{RoomEnvironment},{EffectComposer},{RenderPass},{GTAOPass},{UnrealBloomPass},{OutputPass}]=await Promise.all([
   import('three/addons/environments/RoomEnvironment.js'),import('three/addons/postprocessing/EffectComposer.js'),import('three/addons/postprocessing/RenderPass.js'),
   import('three/addons/postprocessing/GTAOPass.js'),import('three/addons/postprocessing/UnrealBloomPass.js'),import('three/addons/postprocessing/OutputPass.js')]);
  const pm=new THREE.PMREMGenerator(renderer);REAL.env=pm.fromScene(new RoomEnvironment(),.04).texture;pm.dispose();
- REAL.tex=realTextures();
+ REAL.tex=realTextures();REAL.hall=buildHall();
  const w=view.clientWidth,h=view.clientHeight,comp=new EffectComposer(renderer);
  comp.addPass(new RenderPass(scene,cam));
  const ao=new GTAOPass(scene,cam,w,h);ao.updateGtaoMaterial({radius:.18,distanceExponent:1.5,thickness:1,scale:1.2,samples:16});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:16});comp.addPass(ao);
@@ -713,14 +724,15 @@ async function realInit(){
  comp.addPass(new OutputPass());
  REAL.comp=comp;REAL.ao=ao;realSize()}
 function realSize(){if(!REAL||!REAL.comp)return;const w=view.clientWidth,h=view.clientHeight;REAL.comp.setPixelRatio(renderer.getPixelRatio());REAL.comp.setSize(w,h)}
-async function setReal(on){REAL.on=on;realBox.checked=on;try{localStorage.setItem('zwilling3d-real',on?'1':'0')}catch(e){}
+async function setReal(on){REAL.on=on;window.__realOn=on;realBox.checked=on;try{localStorage.setItem('zwilling3d-real',on?'1':'0')}catch(e){}
  if(on&&!REAL.comp){realBox.disabled=true;try{await(REAL.ready||(REAL.ready=realInit()))}catch(e){console.warn('Realistische Darstellung nicht verfügbar',e);REAL.on=false;realBox.checked=false;realBox.disabled=false;return}realBox.disabled=false;if(!REAL.on)return}
  renderer.toneMapping=on?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;renderer.toneMappingExposure=on?.85:1;
  renderer.shadowMap.type=on?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;renderer.shadowMap.needsUpdate=true;
  sun.shadow.mapSize.set(on?4096:2048,on?4096:2048);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
  sun.intensity=on?2.4:2.2;hemi.intensity=on?.3:1.6;
  scene.environment=on?REAL.env:null;scene.environmentIntensity=.8;
- scene.fog=on?new THREE.Fog(scene.background.getHex(),14,38):null;
+ if(on){floor.material.color.setHex(0xffffff);scene.background=new THREE.Color(0x1c1f22);scene.fog=new THREE.Fog(0x1c1f22,12,34)}else{scene.fog=null;theme()}
+ if(REAL.hall)REAL.hall.visible=on;sun.color.setHex(on?0xf1f5ff:0xffffff);
  realScene()}
 realBox.onchange=()=>setReal(realBox.checked);
 let realPref=null;try{realPref=localStorage.getItem('zwilling3d-real')}catch(e){}
