@@ -505,6 +505,9 @@ function sense(){
 /* ---------- Bedienung ---------- */
 const destSel=document.getElementById('dest'),bStart=document.getElementById('bStart'),mode=document.getElementById('mode'),sp=document.getElementById('speed'),camMode=document.getElementById('camMode');
 const home={p:cam.position.clone(),t:ctl.target.clone()};let tpDir=V(1,0,0),tpLook=null,lastP=null;
+function ringDir(p,o){const n=.08;if(p.x<XL-n)return o.set(-1,0,0);if(Math.abs(p.x-XR)<n&&p.z<ZB-n&&p.z>ZT+n)return o.set(0,0,-1);if(Math.abs(p.x-XL)<n&&p.z<ZB-n&&p.z>ZT+n)return o.set(0,0,1);
+ return o.set(p.z>0?1:-1,0,0)} // unten nach rechts, rechts nach hinten, oben nach links, links nach vorn; Stich zum Hochregallager nach links
+const tpOff=V(0,0,1),TP_DIST=.45,TP_EL=.36; // Abstand und Blickwinkel (~20°) wie im Referenzbild
 camMode.onchange=()=>{if(camMode.value!='third'){cam.position.copy(home.p);ctl.target.copy(home.t)}tpLook=null};
 const tl=document.getElementById('tl'),tlOut=document.getElementById('tlOut');
 let maxT=0,seekTo=null,dragging=false;
@@ -567,9 +570,11 @@ function frame(){
  let mx;if(SRC.v==='demo'){maxT=Math.max(maxT,simT,CHAP.length?CHAP[CHAP.length-1].t:0);mx=Math.max(120,Math.ceil((maxT+10)/10)*10)}else mx=dataMax();if(+tl.max!==mx)tl.max=mx;drawChap(mx);
  if(!dragging&&seekTo==null){tl.value=simT;tlOut.textContent=fmt(simT)+' s'}
  if(P)lastP=P.getWorldPosition(V(0,0,0));
- if(camMode.value=='third'&&lastP){if(moveDir)tpDir.copy(moveDir);const tg=lastP.clone().add(V(0,.06,0));
-  if(!tpLook){ctl.target.copy(tg);cam.position.copy(tg).addScaledVector(tpDir,-.6).add(V(0,.3,0));tpLook=1}
-  else{const d=tg.sub(ctl.target);ctl.target.add(d);cam.position.add(d)}} // Third-Person: Kamera fährt mit, bleibt mit der Maus drehbar
+ if(camMode.value=='third'&&lastP){ // Third-Person: Blick von rechts (in Fahrtrichtung) flach auf den Träger, also auf die Außenseite der Anlage; um Ecken schwenkt die Kamera mit
+  ringDir(lastP,tpDir); // Fahrtrichtung aus der Lage im Ring, gilt auch beim Halten und nach dem Spulen
+  const tg=lastP.clone().add(V(0,.035,0)),want=V(-tpDir.z,0,tpDir.x);
+  if(!tpLook){tpOff.copy(want);tpLook=1}else{tpOff.lerp(want,Math.min(1,dt*2.5));if(tpOff.lengthSq()<1e-6)tpOff.copy(want);tpOff.normalize()}
+  ctl.target.copy(tg);cam.position.copy(tg).addScaledVector(tpOff,TP_DIST*Math.cos(TP_EL)).add(V(0,TP_DIST*Math.sin(TP_EL),0))}
  if(camMode.value=='follow'&&P){const p=P.getWorldPosition(V(0,0,0));const k=Math.min(1,dt*2),dx=(p.x-ctl.target.x)*k,dz=(p.z-ctl.target.z)*k;ctl.target.x+=dx;ctl.target.z+=dz;cam.position.x+=dx;cam.position.z+=dz}
  ctl.update();if(REAL.on&&REAL.comp){if(++REAL.tick%30==0)realScene();REAL.comp.render()}else renderer.render(scene,cam);requestAnimationFrame(frame)}
 /* ---------- Datenquellen: Demo-Lauf, aufgenommene Prozessdaten (CSV), OPC-UA-Demo-Server ---------- */
