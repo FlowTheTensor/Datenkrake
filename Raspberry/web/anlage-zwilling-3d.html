@@ -37,7 +37,17 @@ button.pri{background:var(--blue);border-color:var(--blue);color:#fff;min-width:
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--out);outline-offset:2px}
 label{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px}
 input[type=range]{flex:1;accent-color:var(--blue);min-height:36px}
-.tl output{font-variant-numeric:tabular-nums;width:4.5em;text-align:right;font-size:14px}
+#tlbar{display:flex;align-items:flex-end;gap:12px;padding:6px 18px 8px;background:var(--panel);border-top:1px solid var(--line)}
+#tlbar>label{min-height:36px;font-weight:600;flex:none}
+#tlbar .track{flex:1;position:relative;padding-top:0}
+#tlbar.chap .track{padding-top:26px}
+#tlbar input{width:100%;display:block;margin:0}
+#tlbar output{font-variant-numeric:tabular-nums;width:5em;text-align:right;font-size:14px;min-height:36px;line-height:36px;flex:none}
+#marks{position:absolute;left:8px;right:8px;top:0;height:26px}
+#marks button{position:absolute;bottom:-2px;transform:translateX(-50%);min-height:0;height:26px;padding:0 5px;border:0;border-left:0;background:none;font:600 11px/1 Inter,sans-serif;color:var(--mute);white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;border-radius:3px}
+#marks button i{display:block;width:3px;height:10px;border-radius:1px;background:var(--c);order:2}
+#marks button:hover,#marks button:focus-visible{color:var(--ink);background:var(--bg)}
+#marks button.lo span{visibility:hidden}#marks button.lo:hover span,#marks button.lo:focus-visible span{visibility:visible}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
 select{font:15px Inter,sans-serif;min-height:40px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px}
 .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -67,7 +77,7 @@ tr.on td:first-child{font-weight:600}
 .chk input{width:18px;height:18px;accent-color:var(--red,#c81e3a)}
 #src,#prod{flex:1;min-width:0}
 .leg{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-bottom:4px}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#view{height:58vh}aside{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#view{height:58vh}aside{border-left:0;border-top:1px solid var(--line)}#tlbar{position:sticky;bottom:0;z-index:2;padding:6px 10px 8px}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
@@ -81,8 +91,6 @@ tr.on td:first-child{font-weight:600}
 <label id="prodWrap" hidden>Produktion <select id="prod"></select></label>
 <p class="srcinfo" id="srcInfo" hidden></p>
 <div class="row"><button class="pri" id="bStart">Start</button><button id="bReset">Zurücksetzen</button></div>
-<label for="tl">Zeitachse zum Spulen</label>
-<div class="row tl"><input type="range" id="tl" min="0" max="120" step="0.1" value="0" aria-label="Zeitachse"><output id="tlOut">0,0 s</output></div>
 <label class="demo-only">Einlagern in <select id="dest"><option value="hrl">Hochregallager</option><option value="pl2">Palettenlager 2</option><option value="wechsel">abwechselnd</option></select></label>
 <label class="demo-only">Betriebsart <select id="mode"><option value="loop">Dauerbetrieb</option><option value="one">Ein Zyklus</option></select></label>
 <label><span id="spLbl">Tempo</span> <input type="range" id="speed" min="0.25" max="4" step="0.25" value="1"><output id="spOut">1×</output></label>
@@ -100,6 +108,7 @@ tr.on td:first-child{font-weight:600}
 <p class="note"><b>Datenquellen.</b> Der <b>Demo-Lauf</b> ist eine Simulation mit allen Stationsabläufen. <b>Aufgenommene Prozessdaten</b> spielt <code>plc_daten.csv</code> ab (echte Produktion vom 26.10.2026). Der <b>Lauf mit dem OPC-UA-Demo-Server</b> zeigt live, was Node-RED vom Demo-Server in die Datenbank schreibt; dazu muss Node-RED mit <code>demo_modus.py an</code> auf den Demo-Server umgestellt sein. In beiden Datenbetrieben bewegen Rechts- und Linkslauf der Bänder den Träger, die Bandsensoren zeigen die gemessenen Werte. Die Lage des Trägers ist daraus abgeleitet, denn die SPS meldet keine Position.</p>
 </aside>
 </main>
+<footer id="tlbar"><label for="tl">Zeitachse</label><div class="track"><div id="marks" aria-label="Kapitelmarken: Sprung zum Beginn einer Station"></div><input type="range" id="tl" min="0" max="120" step="0.1" value="0" aria-label="Zeitachse zum Spulen"></div><output id="tlOut">0,0 s</output></footer>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -314,6 +323,17 @@ function step(s,t){stepEl.textContent=`${s?s.name+': ':''}${t}`;logs.unshift(`<l
 async function stopper(s,side,up,cx){const o=s.stop[side];if(up&&cx!=null)o.position.x=cx+(side=='r'?.1:-.1);
  setS(s,side=='r'?'AL-MB2_Stopper_Rechts':'AL-MB1_Stopper_Links',up?1:0);if(s.type=='handling')setS(s,'AM-MB1_StopperPalette',up?1:0);await lerpTo(s.stop,side+'v',up?1:0,.25)}
 const posOf=(s,dx=0)=>[s.pos[0]+s.ax.x*dx,s.pos[1]+s.ax.z*dx];
+/* Kapitelmarken: Zeitpunkt, an dem der Einfahrt-Bandsensor einer Station zum ersten Mal anspricht
+   (der linke; nur ins Hochregallager fährt der Träger von rechts ein, dort zählt der rechte).
+   Die Fahrt ist eine Gerade mit konstanter Bandgeschwindigkeit, also lässt sich vorab ausrechnen,
+   wann ein Magnet des Trägers am Sensor vorbeikommt (gleiche Bedingung wie in sense()). */
+const CHAP=[];let chapLast=null,chapDirty=true;const chapV=V(0,0,0);
+function chapAdd(si,t){if(chapLast===si)return;chapLast=si;if(CHAP.some(c=>c.si===si&&Math.abs(c.t-t)<.05))return;CHAP.push({si,t});CHAP.sort((a,b)=>a.t-b.t);chapDirty=true}
+function chapScan(fx,fz,tx,tz){const dist=Math.hypot(tx-fx,tz-fz),dur=dist/VBAND,n=Math.ceil(dur/.004);
+ for(let k=0;k<=n;k++){const u=k/n;let hit=-1;
+  STATIONS.forEach((s,si)=>{if(hit>=0)return;chapV.set(fx+(tx-fx)*u,BY,fz+(tz-fz)*u);s.g.worldToLocal(chapV);
+   if(Math.abs(chapV.z)<.1&&s.sx.some(x=>Math.abs(chapV.x-MAG-x)<.02||Math.abs(chapV.x+MAG-x)<.02))hit=si});
+  if(hit>=0)chapAdd(hit,tNow+u*dur)}}
 async function goTo(from,s,dx=0){
  const tgt=posOf(s,dx),pts=route([P.position.x,P.position.z],tgt);
  await Promise.all([stopper(from,'r',0),stopper(from,'l',0)]);
@@ -321,11 +341,11 @@ async function goTo(from,s,dx=0){
  const d=V(tgt[0]-last[0],0,tgt[1]-last[1]);
  s.stopX=dx;await stopper(s,d.length()<e||d.dot(s.ax)>=0?'r':'l',1,dx);
  for(const [x,z] of pts){const fx=P.position.x,fz=P.position.z,dist=Math.hypot(x-fx,z-fz);if(dist<e)continue;
-  moveDir=V(x-fx,0,z-fz).normalize();await tween(dist/VBAND,t=>{P.position.x=fx+(x-fx)*t;P.position.z=fz+(z-fz)*t})}
+  moveDir=V(x-fx,0,z-fz).normalize();chapScan(fx,fz,x,z);await tween(dist/VBAND,t=>{P.position.x=fx+(x-fx)*t;P.position.z=fz+(z-fz)*t})}
  moveDir=null}
 async function shiftOnBand(s,dx){const tgt=posOf(s,dx),fx=P.position.x,fz=P.position.z,dist=Math.hypot(tgt[0]-fx,tgt[1]-fz);if(dist<e)return;
  await Promise.all([stopper(s,'r',0),stopper(s,'l',0)]);const dir=V(tgt[0]-fx,0,tgt[1]-fz).normalize();s.stopX=dx;await stopper(s,dir.dot(s.ax)>=0?'r':'l',1,dx);
- moveDir=dir;await tween(dist/VBAND,t=>{P.position.x=fx+(tgt[0]-fx)*t;P.position.z=fz+(tgt[1]-fz)*t});moveDir=null}
+ moveDir=dir;chapScan(fx,fz,tgt[0],tgt[1]);await tween(dist/VBAND,t=>{P.position.x=fx+(tgt[0]-fx)*t;P.position.z=fz+(tgt[1]-fz)*t});moveDir=null}
 const LVL={unten:BY-.012,mitte:BY+.06};
 async function lift(s,lvl,y,x){if(x!=null)s.lift.position.x=x;const to=y??LVL[lvl];const up=to>s.lift.position.y;setS(s,up?'AM-MB5_HubOben':'AM-MB4_HubUnten',1);s.liftLvl='';
  await lerpTo(s.lift.position,'y',to,.4+Math.abs(to-s.lift.position.y)*2);setS(s,'AM-MB5_HubOben',0);setS(s,'AM-MB4_HubUnten',0);s.liftLvl=lvl}
@@ -424,6 +444,7 @@ async function cycle(){
  const t0=tNow,dv=destSel.value,dest=dv=='wechsel'?(order%2?'pl2':'hrl'):dv;
  const last=STATIONS.findIndex(s=>s.type==(dest=='pl2'?'palettenlager2':'hochregal'));
  if(!st0.tw[0].items.length&&!st0.tw[1].items.length){step(st0,'Palettenlager 1 leer, neue Werkstückträger werden eingesetzt');st0.tw.forEach((t,i)=>fillTower(st0,i));await wait(.6)}
+ chapLast=null;chapAdd(0,tNow);
  await PROC.palettenlager_out(st0);order++;
  Object.assign(P.userData,{order,dest:dest=='pl2'?'Palettenlager 2':'Hochregallager',rec:[],data:''});
  rfid(st0,'Ausfahrt','Auftrag angelegt');
@@ -434,9 +455,9 @@ async function cycle(){
   if(PROC[s.type])await PROC[s.type](s);else{step(s,'Bearbeitung');await wait(1)}
   rfid(s,'Ausfahrt',P.userData.data);await wait(.15);prev=s}
  await Promise.all(STATIONS.map(s=>Promise.all([stopper(s,'r',0),stopper(s,'l',0)])));
- cyc++;document.getElementById('kCyc').textContent=cyc;document.getElementById('kTime').textContent=fmt(tNow-t0,0)+' s';
+ cyc++;cycEnd=tNow;document.getElementById('kCyc').textContent=cyc;document.getElementById('kTime').textContent=fmt(tNow-t0,0)+' s';
  return true}
-let cyc=0,loopActive=false,ended=false;
+let cyc=0,cycEnd=0,loopActive=false,ended=false;
 async function runLoop(){const g=G;loopActive=true;ended=false;
  while(g===G){const ok=await cycle();if(g!==G)return;if(!ok||mode.value=='one'){running=false;ended=true;setBtn();step(null,ok?'Zyklus beendet':'Angehalten');return}}}
 
@@ -500,6 +521,22 @@ async function doSeek(){
  setBtn()}
 tl.addEventListener('input',()=>{if(SRC.v!=='demo'){dataSeek(+tl.value);tlOut.textContent=fmt(+tl.value)+' s';return}dragging=true;seekTo=+tl.value;tlOut.textContent=fmt(+tl.value)+' s';if(!busy)doSeek()});
 tl.addEventListener('change',()=>{dragging=false});
+/* Kapitelmarken über der Zeitachse (nur Demo-Lauf) */
+const tlbar=document.getElementById('tlbar'),marksEl=document.getElementById('marks');
+const SHORT=['PL 1','Rohlager','Abfüllen','TS Roboter','Kamera','Handling','Presse','PL 2','TS HRL','HRL'];
+let chapMx=0;
+function drawChap(mx){const on=SRC.v==='demo'&&CHAP.length>0;tlbar.classList.toggle('chap',on);
+ if(!on){if(marksEl.firstChild)marksEl.replaceChildren();chapMx=0;return}
+ if(!chapDirty&&mx===chapMx)return;chapDirty=false;chapMx=mx;
+ const w=marksEl.clientWidth||1;
+ marksEl.replaceChildren(...CHAP.filter(c=>c.t<=mx).map(c=>{const s=STATIONS[c.si],b=document.createElement('button');
+  b.type='button';b.style.left=(c.t/mx*100)+'%';b.style.setProperty('--c','#'+s.color.toString(16).padStart(6,'0'));
+  b.title=`${s.name} · ${fmt(c.t)} s`;b.setAttribute('aria-label',`Zum Beginn von ${s.name} springen (${fmt(c.t)} s)`);
+  const sp=document.createElement('span');sp.textContent=SHORT[c.si];b.append(sp,document.createElement('i'));
+  b.onclick=()=>{dragging=false;seekTo=c.t+.005;tl.value=seekTo;tlOut.textContent=fmt(seekTo)+' s';if(!busy)doSeek()};return b}));
+ let lastR=-1e9;for(const b of marksEl.children){const x=parseFloat(b.style.left)/100*w,half=b.firstChild.offsetWidth/2;if(x-half<lastR+4)b.classList.add('lo');else lastR=x+half} // Beschriftung nur, wenn Platz ist
+}
+new ResizeObserver(()=>chapDirty=true).observe(marksEl);
 
 /* ---------- Render-Schleife ---------- */
 const clk=new THREE.Clock(),clockEl=document.getElementById('clock');
@@ -514,7 +551,7 @@ function frame(){
   s.rfMat.emissiveIntensity=simT-s.rfT>=0&&simT-s.rfT<.5?3:0;});
  syncMech();
  drawSigs();clockEl.textContent=fmt(simT)+(SRC.v==='demo'?' s Simulationszeit':D.live?' s seit Live-Start':' s seit Beginn der Aufzeichnung');
- let mx;if(SRC.v==='demo'){maxT=Math.max(maxT,simT);mx=Math.max(120,Math.ceil((maxT+10)/10)*10)}else mx=dataMax();if(+tl.max!==mx)tl.max=mx;
+ let mx;if(SRC.v==='demo'){maxT=Math.max(maxT,simT,CHAP.length?CHAP[CHAP.length-1].t:0);mx=Math.max(120,Math.ceil((maxT+10)/10)*10)}else mx=dataMax();if(+tl.max!==mx)tl.max=mx;drawChap(mx);
  if(!dragging&&seekTo==null){tl.value=simT;tlOut.textContent=fmt(simT)+' s'}
  if(P)lastP=P.getWorldPosition(V(0,0,0));
  if(camMode.value=='third'&&lastP){if(moveDir)tpDir.copy(moveDir);const tg=lastP.clone().add(V(0,.06,0));
@@ -737,9 +774,17 @@ async function setReal(on){REAL.on=on;window.__realOn=on;realBox.checked=on;try{
 realBox.onchange=()=>setReal(realBox.checked);
 let realPref=null;try{realPref=localStorage.getItem('zwilling3d-real')}catch(e){}
 if(realPref==='1')setReal(true);
+/* Kapitelmarken des ersten Zyklus vorab berechnen: Simulation unsichtbar schnell durchrechnen, dann Grundstellung */
+async function chapPrescan(){if(SRC.v!=='demo')return;reset();runLoop();
+ for(let T=20;cyc<1&&T<=600&&SRC.v==='demo';T+=20)await advance(T);
+ for(let i=CHAP.length-1;i>=0;i--)if(CHAP[i].t>=cycEnd-1e-6)CHAP.splice(i,1); // nur der erste Zyklus, weitere Marken entstehen beim Abspielen
+ if(SRC.v==='demo'){reset();maxT=0}chapDirty=true}
+destSel.addEventListener('change',()=>{if(SRC.v!=='demo')return;for(let i=CHAP.length-1;i>=0;i--)if(CHAP[i].t>simT+1e-6)CHAP.splice(i,1);chapDirty=true;
+ if(simT===0&&!running)chapPrescan()}); // anderes Ziellager = anderer Ablauf ab hier
+await chapPrescan();
 step(null,'Grundstellung, bereit. Start drücken.');
 frame();
-window.__twin={dbg:()=>{const s=STATIONS[7];const w=o=>o?o.getWorldPosition(V(0,0,0)).toArray().map(v=>v.toFixed(3)).join(','):'-';return s.tw.map(t=>t.items.map(p=>{const c=p.userData.can,l=p.userData.lid;return p.userData.id+' P:'+w(p)+' C:'+w(c)+' L:'+w(l)+' lp:'+(l&&l.parent===c)+' sc:'+(l&&l.getWorldScale(V(0,0,0)).toArray().map(v=>v.toFixed(2)))}))},look:(tx,ty,tz,cx,cy,cz)=>{ctl.target.set(tx,ty,tz);cam.position.set(cx,cy,cz)},get simT(){return simT},setRun:v=>{running=v;if(v&&!loopActive)runLoop()},setSpeed:v=>speed=v,seek:T=>{seekTo=T;if(!busy)doSeek()},get busy(){return busy},setReal,REAL:()=>REAL,setSource,D,get P(){return P}};
+window.__twin={dbg:()=>{const s=STATIONS[7];const w=o=>o?o.getWorldPosition(V(0,0,0)).toArray().map(v=>v.toFixed(3)).join(','):'-';return s.tw.map(t=>t.items.map(p=>{const c=p.userData.can,l=p.userData.lid;return p.userData.id+' P:'+w(p)+' C:'+w(c)+' L:'+w(l)+' lp:'+(l&&l.parent===c)+' sc:'+(l&&l.getWorldScale(V(0,0,0)).toArray().map(v=>v.toFixed(2)))}))},look:(tx,ty,tz,cx,cy,cz)=>{ctl.target.set(tx,ty,tz);cam.position.set(cx,cy,cz)},get simT(){return simT},setRun:v=>{running=v;if(v&&!loopActive)runLoop()},setSpeed:v=>speed=v,seek:T=>{seekTo=T;if(!busy)doSeek()},get busy(){return busy},setReal,REAL:()=>REAL,setSource,D,CHAP,get P(){return P}};
 }
 </script>
 </body>
