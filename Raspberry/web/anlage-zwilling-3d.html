@@ -62,6 +62,9 @@ tr.on td:first-child{font-weight:600}
 #rfid li span{flex:1}#rfid li em{font-style:normal;color:var(--mute)}
 .note{font-size:13px;color:var(--mute);background:var(--bg);border-radius:6px;padding:10px 12px;margin-top:16px}
 .note b{color:var(--ink)}
+.srcinfo{font-size:13px;color:var(--mute);margin:2px 0 8px}.srcinfo.err{color:var(--red,#c81e3a)}
+[hidden]{display:none!important}
+#src,#prod{flex:1;min-width:0}
 .leg{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-bottom:4px}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#view{height:58vh}aside{border-left:0;border-top:1px solid var(--line)}}
 </style>
@@ -73,14 +76,17 @@ tr.on td:first-child{font-weight:600}
 <div id="view"><div id="now"><b id="stepTxt">3D-Ansicht wird geladen …</b><span id="clock">0,0 s</span></div></div>
 <aside>
 <h2>Steuerung</h2>
+<label>Datenquelle <select id="src"><option value="demo">Demo-Lauf (Simulation)</option><option value="csv">Prozessdaten aus CSV</option><option value="opcua">OPC-UA-Demo-Server (live)</option></select></label>
+<label id="prodWrap" hidden>Produktion <select id="prod"></select></label>
+<p class="srcinfo" id="srcInfo" hidden></p>
 <div class="row"><button class="pri" id="bStart">Start</button><button id="bReset">Zurücksetzen</button></div>
 <label for="tl">Zeitachse zum Spulen</label>
 <div class="row tl"><input type="range" id="tl" min="0" max="120" step="0.1" value="0" aria-label="Zeitachse"><output id="tlOut">0,0 s</output></div>
-<label>Einlagern in <select id="dest"><option value="hrl">Hochregallager</option><option value="pl2">Palettenlager 2</option><option value="wechsel">abwechselnd</option></select></label>
-<label>Betriebsart <select id="mode"><option value="loop">Dauerbetrieb</option><option value="one">Ein Zyklus</option></select></label>
-<label>Tempo <input type="range" id="speed" min="0.25" max="4" step="0.25" value="1"><output id="spOut">1×</output></label>
+<label class="demo-only">Einlagern in <select id="dest"><option value="hrl">Hochregallager</option><option value="pl2">Palettenlager 2</option><option value="wechsel">abwechselnd</option></select></label>
+<label class="demo-only">Betriebsart <select id="mode"><option value="loop">Dauerbetrieb</option><option value="one">Ein Zyklus</option></select></label>
+<label><span id="spLbl">Tempo</span> <input type="range" id="speed" min="0.25" max="4" step="0.25" value="1"><output id="spOut">1×</output></label>
 <label>Kamera <select id="camMode"><option value="free">Übersicht (frei drehbar)</option><option value="follow">Übersicht folgt dem Träger</option><option value="third">Third-Person mit dem Träger</option></select></label>
-<div class="kpi"><div><b id="kCyc">0</b><span>Zyklen fertig</span></div><div><b id="kTime">–</b><span>letzte Zykluszeit</span></div><div><b id="kMag">0</b><span>eingelagert HRL / PL2</span></div></div>
+<div class="kpi demo-only"><div><b id="kCyc">0</b><span>Zyklen fertig</span></div><div><b id="kTime">–</b><span>letzte Zykluszeit</span></div><div><b id="kMag">0</b><span>eingelagert HRL / PL2</span></div></div>
 <h2>Ablauf</h2>
 <ol id="log"></ol>
 <h2>RFID-Chip am Werkstückträger</h2>
@@ -89,6 +95,7 @@ tr.on td:first-child{font-weight:600}
 <h2>Signale</h2>
 <div class="leg"><span><i class="d" style="background:var(--in)"></i> Eingang (Sensor) aktiv</span><span><i class="d" style="background:var(--out)"></i> Ausgang (Aktor) aktiv</span></div>
 <div id="sigs"></div>
+<p class="note"><b>Datenquellen.</b> Der <b>Demo-Lauf</b> ist eine Simulation mit allen Stationsabläufen. <b>Aufgenommene Prozessdaten</b> spielt <code>plc_daten.csv</code> ab (echte Produktion vom 26.10.2026). Der <b>Lauf mit dem OPC-UA-Demo-Server</b> zeigt live, was Node-RED vom Demo-Server in die Datenbank schreibt; dazu muss Node-RED mit <code>demo_modus.py an</code> auf den Demo-Server umgestellt sein. In beiden Datenbetrieben bewegen Rechts- und Linkslauf der Bänder den Träger, die Bandsensoren zeigen die gemessenen Werte. Die Lage des Trägers ist daraus abgeleitet, denn die SPS meldet keine Position.</p>
 <p class="note"><b>Platzhalter-Geometrie.</b> Maße, Anordnung und Ablauf sind aus den Signalnamen der NX-MCD-Modelle und den Variablentabellen abgeleitet (Annahme, nicht aus der Steuerung). Nur drei Module (81700, 81701, 81702) haben bisher NX-Daten. Sobald Stationen als GLB vorliegen, werden sie je Station über <code>glb</code> in der Stationsliste eingesetzt. Neue Stationen werden dort einfach angehängt.</p>
 </aside>
 </main>
@@ -174,7 +181,7 @@ function plaque(s){const w=Math.min(.62,s.len-.16),c=document.createElement('can
 
 /* ---------- Werkstücke ---------- */
 const palletMat=M(0x3b4a5a),canMat=M(0xc9ced2,{metalness:.8,roughness:.25,side:THREE.DoubleSide}),LIDS=[{name:'rot',c:0xd63b3b,a:PI},{name:'grün',c:0x348054,a:5*PI/4},{name:'blau',c:0x2c5c96,a:3*PI/2}] /* Schwenkbereich 180° (PI..2PI, Band bei 2PI), Türme über 90° verteilt */;LIDS.forEach(l=>l.mat=M(l.c,{metalness:.3,roughness:.4}));
-const MAG=.075,magMat=M(0xb8202f,{metalness:.6,roughness:.3});
+const MAG=.075,magMat=M(0xe4e7ea,{metalness:.45,roughness:.28});
 let palletNo=0;
 function makePallet(){const g=new THREE.Group();g.userData={id:'WT-'+String(++palletNo).padStart(2,'0'),rec:[]};box(PW,PH,PW,palletMat,0,PH/2,0,g);cyl(.012,.02,dark,0,PH+.01,0,g);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>cyl(.009,.004,magMat,a*MAG,PH+.002,c*MAG,g));scene.add(g);return g} // Magnete an den 4 Ecken
 function makeCan(){const g=new THREE.Group();cyl(CANR,CANH,canMat,0,CANH/2,0,g,true);cyl(CANR-.002,.004,canMat,0,.002,0,g);scene.add(g);return g}
@@ -467,8 +474,8 @@ camMode.onchange=()=>{if(camMode.value!='third'){cam.position.copy(home.p);ctl.t
 const tl=document.getElementById('tl'),tlOut=document.getElementById('tlOut');
 let maxT=0,seekTo=null,dragging=false;
 const setBtn=()=>bStart.textContent=running?'Pause':(loopActive&&!ended&&simT>0?'Weiter':'Start');
-bStart.onclick=()=>{if(ended){reset()}running=!running;if(running&&!loopActive)runLoop();setBtn()};
-sp.oninput=()=>{speed=+sp.value;document.getElementById('spOut').textContent=fmt(speed,2).replace(/,?0+$/,'')+'×'};
+bStart.onclick=()=>{if(SRC.v!=='demo'){if(!D.live&&D.t>=D.dur)D.t=0;running=!running;if(D.live&&running)D.follow=true;setBtn2();return}if(ended){reset()}running=!running;if(running&&!loopActive)runLoop();setBtn()};
+sp.oninput=()=>{speed=+sp.value;if(SRC.v==='opcua')buildTraj();document.getElementById('spOut').textContent=fmt(speed,2).replace(/,?0+$/,'')+'×'};
 function reset(){G++;tasks=[];running=false;loopActive=false;ended=false;moveDir=null;palletNo=0;order=0;stored={hrl:0,pl2:0};
  if(P){P.removeFromParent();P=null}
  STATIONS.forEach(s=>{s.stop.lv=s.stop.rv=0;s.stopX=0;s.stop.l.position.x=-.11;s.stop.r.position.x=.11;
@@ -482,7 +489,7 @@ function reset(){G++;tasks=[];running=false;loopActive=false;ended=false;moveDir
   Object.values(s.S).forEach(o=>o.v=0)});
  simT=tNow=0;cyc=0;document.getElementById('kCyc').textContent='0';document.getElementById('kTime').textContent='–';kStore();rfDraw(null);logs=[];logEl.innerHTML='';
  step(null,'Grundstellung, bereit. Start drücken.');setBtn()}
-document.getElementById('bReset').onclick=()=>{reset();maxT=0};
+document.getElementById('bReset').onclick=()=>{if(SRC.v!=='demo'){running=false;dataSeek(0);D.follow=false;setBtn2();return}reset();maxT=0};
 /* Spulen: zurück = neu aufbauen und schnell bis zur Zielzeit rechnen; vor = schnell weiterrechnen */
 async function doSeek(){
  while(seekTo!=null){const T=seekTo;seekTo=null;
@@ -490,7 +497,7 @@ async function doSeek(){
   else if(!loopActive){runLoop()}
   await advance(T)}
  setBtn()}
-tl.addEventListener('input',()=>{dragging=true;seekTo=+tl.value;tlOut.textContent=fmt(+tl.value)+' s';if(!busy)doSeek()});
+tl.addEventListener('input',()=>{if(SRC.v!=='demo'){dataSeek(+tl.value);tlOut.textContent=fmt(+tl.value)+' s';return}dragging=true;seekTo=+tl.value;tlOut.textContent=fmt(+tl.value)+' s';if(!busy)doSeek()});
 tl.addEventListener('change',()=>{dragging=false});
 
 /* ---------- Render-Schleife ---------- */
@@ -499,15 +506,14 @@ function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(
 const ro=new ResizeObserver(resize);ro.observe(view);resize();
 function frame(){
  const dt=Math.min(clk.getDelta(),.05);
- if(running&&!busy&&seekTo==null)advance(simT+dt*speed);
- sense();
+ if(SRC.v==='demo'){if(running&&!busy&&seekTo==null)advance(simT+dt*speed);sense()}else dataFrame(dt);
  STATIONS.forEach(s=>{if(running&&!busy&&s.dir)s.tex.offset.x-=Math.sign(s.dir)*dt*speed*VBAND*s.tex.repeat.x/s.len;
   s.stop.l.position.y=BY-.035+s.stop.lv*.04;s.stop.r.position.y=BY-.035+s.stop.rv*.04;
   if(s.tw&&s.tw[0].vz)s.tw.forEach((t,i)=>t.vz.forEach(b=>b.position.z=b.userData.k*(b.userData.r+.01+s.vzOpen[i]*.03)));
   s.rfMat.emissiveIntensity=simT-s.rfT>=0&&simT-s.rfT<.5?3:0;});
  syncMech();
- drawSigs();clockEl.textContent=fmt(simT)+' s Simulationszeit';
- maxT=Math.max(maxT,simT);const mx=Math.max(120,Math.ceil((maxT+10)/10)*10);if(+tl.max!==mx)tl.max=mx;
+ drawSigs();clockEl.textContent=fmt(simT)+(SRC.v==='demo'?' s Simulationszeit':D.live?' s seit Live-Start':' s seit Beginn der Aufzeichnung');
+ let mx;if(SRC.v==='demo'){maxT=Math.max(maxT,simT);mx=Math.max(120,Math.ceil((maxT+10)/10)*10)}else mx=dataMax();if(+tl.max!==mx)tl.max=mx;
  if(!dragging&&seekTo==null){tl.value=simT;tlOut.textContent=fmt(simT)+' s'}
  if(P)lastP=P.getWorldPosition(V(0,0,0));
  if(camMode.value=='third'&&lastP){if(moveDir)tpDir.copy(moveDir);const tg=lastP.clone().add(V(0,.06,0));
@@ -515,9 +521,151 @@ function frame(){
   else{const d=tg.sub(ctl.target);ctl.target.add(d);cam.position.add(d)}} // Third-Person: Kamera fährt mit, bleibt mit der Maus drehbar
  if(camMode.value=='follow'&&P){const p=P.getWorldPosition(V(0,0,0));const k=Math.min(1,dt*2),dx=(p.x-ctl.target.x)*k,dz=(p.z-ctl.target.z)*k;ctl.target.x+=dx;ctl.target.z+=dz;cam.position.x+=dx;cam.position.z+=dz}
  ctl.update();renderer.render(scene,cam);requestAnimationFrame(frame)}
+/* ---------- Datenquellen: Demo-Lauf, aufgenommene Prozessdaten (CSV), OPC-UA-Demo-Server ---------- */
+/* Im Datenbetrieb steuern die aufgezeichneten SPS-Werte Bänder, Bandsensoren und Seriennummer.
+   Die Lage des Trägers wird aus Rechts-/Linkslauf der Bänder abgeleitet (die SPS meldet keine Position). */
+const SRC={v:'demo'};
+const srcSel=document.getElementById('src'),prodSel=document.getElementById('prod'),prodWrap=document.getElementById('prodWrap'),srcInfo=document.getElementById('srcInfo');
+const DKEY={palettenlager1:0,rohlager_dosen:1,abf_llen:2,abfuellen:2,transfersystem_roboter:3,qualit_t_kamera:4,qualitaet_kamera:4,handling_saugarm:5,presse:6,palettenlager2:7,transfersystem_hochregal:8,hochregallager:9};
+const TAGMAP={AL_MA1_Rechtslauf:'R',AL_MA1_Linkslauf:'L',sBandSensorLinks:'BL',AL_BG1_Bandsensor_Links:'BL',sBandSensorRechts:'BR',AL_BG2_Bandsensor_Rechts:'BR'};
+const SKEY={R:'AL-MA1.Rechtslauf',L:'AL-MA1.Linkslauf',BL:'AL-BG1_Bandsensor_Links',BR:'AL-BG2_Bandsensor_Rechts'};
+const LKEY={dbHMI_uiSeriennummer:'serial',dbHMI_uiHMIKugelnRot:'kr',dbHMI_uiHMIKugelnGruen:'kg',dbHMI_uiHMIKugelnBlau:'kb',dbMESLeitstand_Auftragsnummer:'auftrag',dbMESLeitstand_Farbe:'farbe'};
+const LAST=7,DT=.05; // Datenweg endet in Palettenlager 2
+const parseTsD=s=>{if(!s)return NaN;return Date.parse(String(s).trim().replace(' ','T'))};
+function rowVal(r){if(r.wert_bool!==''&&r.wert_bool!=null){const b=String(r.wert_bool).toLowerCase();if(b==='1'||b==='true')return 1;if(b==='0'||b==='false')return 0}
+ const n=Number(r.wert_num);return r.wert_num!==''&&!isNaN(n)?n:0}
+/* Zeile -> Ereignis {abs (ms), st (Index oder -1 = Leitstand), k, v} */
+function rowEvent(r){const tag=String(r.tag||'').replace(/^\+/,'').replace(/[-.]/g,'_');
+ if(r.station==='leitstand'){const k=LKEY[tag];return k?{abs:parseTsD(r.ts),id:+r.id||0,st:-1,k,v:rowVal(r)}:null}
+ const st=DKEY[r.station],k=TAGMAP[tag];if(st==null||!k)return null;return {abs:parseTsD(r.ts),id:+r.id||0,st,k,v:rowVal(r)?1:0}}
+
+/* Weg des Trägers durch die Stationen (Bogenlänge) */
+const DPATH=(()=>{const pts=[posOf(STATIONS[0])],c=[0];for(let i=1;i<=LAST;i++){route(pts[pts.length-1],posOf(STATIONS[i])).forEach(p=>pts.push(p));c.push(null);c[i]=pts.length-1}
+ const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+ const cen=c.map(i=>cum[i]);return {pts,cum,cen,zs:cen.map((u,i)=>u-STATIONS[i].len/2),ze:cen.map((u,i)=>u+STATIONS[i].len/2)}})();
+function pathAt(u){const {pts,cum}=DPATH;let i=1;while(i<cum.length-1&&cum[i]<u)i++;const a=pts[i-1],b=pts[i],l=cum[i]-cum[i-1]||1,t=Math.max(0,Math.min(1,(u-cum[i-1])/l));
+ return {x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,dx:(b[0]-a[0])/l,dz:(b[1]-a[1])/l}}
+
+/* Datensatz: Ereignisse (relativ zu t0 in s), daraus Signalverlauf und Trägerbahn */
+const D={ev:[],init:[],dur:0,traj:[],rec:[],t:0,cur:{i:0,t:-1},live:null,k0:null};
+function emptyState(){return {st:STATIONS.map(()=>({R:0,L:0,BL:0,BR:0})),lt:{serial:0,kr:0,kg:0,kb:0,auftrag:0,farbe:0}}}
+function applyEv(S,e){if(e.st<0)S.lt[e.k]=e.v;else S.st[e.st][e.k]=e.v}
+function buildTraj(){
+ const S=emptyState();D.init.forEach(e=>applyEv(S,e));
+ const {zs,ze,cen}=DPATH,traj=[],rec=[],VB=VBAND*(D.live?speed:1);let car=null,no=0,j=0;
+ const startCar=(k,t)=>{car={no:++no,k,u:cen[k],serial:S.lt.serial,done:false};rec.push({t,no:car.no,st:k,ev:'Ausfahrt',d:'Seriennummer '+S.lt.serial})};
+ if(S.lt.serial>0&&D.k0!=null)startCar(D.k0,0);
+ const N=Math.ceil(D.dur/DT)+1;
+ for(let n=0;n<N;n++){const t=n*DT;
+  while(j<D.ev.length&&D.ev[j].t<=t){const e=D.ev[j++],before=S.lt.serial;applyEv(S,e);
+   if(e.st<0&&e.k==='serial'){if(e.v>0&&e.v!==before)startCar(0,e.t);else if(e.v===0&&car)car.done=true}}
+  if(car){const k=car.k,R=i=>S.st[i].R,nextR=k<LAST&&R(k+1);let u=car.u;
+   if(u>ze[k]+1e-6)u+=2*VB*DT; // zwischen zwei Bändern (Kurven, Ecken)
+   else{let v=0;if(nextR)v=2*VB;else if(R(k))v=VB;else if(S.st[k].L)v=-VB;u+=v*DT; /* läuft schon das nächste Band, holt der Träger auf (die SPS-Werte kommen nur im Sekundentakt) */
+    if(nextR)car.pass=true;u=Math.min(u,k===LAST?cen[LAST]:(nextR?Infinity:car.pass||k===0?ze[k]-PW/2:cen[k]));u=Math.max(u,k===0?cen[0]:zs[k]+PW/2)}
+   car.u=u;if(k<LAST&&u>=zs[k+1]){rec.push({t,no:car.no,st:k,ev:'Ausfahrt'});car.k=k+1;car.pass=false;rec.push({t,no:car.no,st:k+1,ev:'Einfahrt'})}
+   traj.push({u,k:car.k,no:car.no,serial:car.serial})}else traj.push(null)}
+ D.traj=traj;D.rec=rec;D.cur={i:0,t:-1}}
+
+/* Darstellung im Datenbetrieb */
+let DP=null,DPno=0;const ballCols=[0xd63b3b,0x348054,0x2c5c96];
+function dataPallet(tr){if(DP&&DPno!==tr.no){DP.removeFromParent();DP=null}
+ if(!DP){DP=makePallet();DPno=tr.no;DP.userData.id='WT · #'+tr.serial;const c=makeCan();DP.attach(c);c.position.set(0,PH,0);DP.userData.can=c;
+  const lid=makeLid(0);lid.children[0].material=M(0x9aa1a6,{metalness:.7,roughness:.3});c.attach(lid);lid.position.set(0,CANH,0);DP.userData.lid=lid;DP.userData.balls=[]}
+ return DP}
+function stateAt(T){const prevI=D.cur.i;if(T<D.cur.t){D.cur={i:0,t:-1,lastRec:D.cur.lastRec}}if(!D.cur.S||D.cur.i===0){D.cur.S=emptyState();D.init.forEach(e=>applyEv(D.cur.S,e))}
+ let i=D.cur.i;while(i<D.ev.length&&D.ev[i].t<=T)applyEv(D.cur.S,D.ev[i++]);const changed=i!==prevI;D.cur.i=i;D.cur.t=T;return {S:D.cur.S,changed}}
+const evText=e=>{const s=e.st>=0?STATIONS[e.st]:null;
+ if(e.st<0)return e.k==='serial'?(e.v>0?`Leitstand: Produktion mit Seriennummer ${e.v} gestartet`:'Leitstand: Produktion beendet (Seriennummer 0)'):`Leitstand: ${e.k} = ${e.v}`;
+ return s.name+': '+({R:e.v?'Band Rechtslauf an':'Rechtslauf aus',L:e.v?'Band Linkslauf an (zurück)':'Linkslauf aus',BL:e.v?'Bandsensor links belegt':'Bandsensor links frei',BR:e.v?'Bandsensor rechts belegt':'Bandsensor rechts frei'}[e.k])};
+function dataRender(T){const {S,changed}=stateAt(T);
+ STATIONS.forEach((s,i)=>{Object.values(s.S).forEach(o=>o.v=0);const q=S.st[i];
+  Object.entries(SKEY).forEach(([k,key])=>setS(s,key,q[k]));
+  [q.BL,q.BR].forEach((on,j)=>{s.sens[j].mat.emissiveIntensity=on?3:0;s.sens[j].halo.material.opacity=on?.45:0});
+  s.dir=q.R?1:q.L?-1:0});
+ const n=Math.min(D.traj.length-1,Math.max(0,Math.floor(T/DT))),tr=D.traj[n];moveDir=null;
+ if(tr){const p=dataPallet(tr),a=pathAt(tr.u);p.position.set(a.x,BY,a.z);P=p;
+  const nb=D.traj[Math.min(D.traj.length-1,n+1)];if(nb&&nb.no===tr.no&&Math.abs(nb.u-tr.u)>1e-6)moveDir=V(a.dx,0,a.dz).multiplyScalar(Math.sign(nb.u-tr.u));
+  const {cen}=DPATH,u=tr.u;p.userData.can.visible=u>=cen[1];p.userData.lid.visible=u>=cen[5];p.userData.lid.scale.y=u>=cen[6]?.6:1;
+  const want=u>=cen[2]?[S.lt.kr,S.lt.kg,S.lt.kb]:[0,0,0],key=want.join();
+  if(p.userData.bk!==key){p.userData.balls.forEach(b=>b.removeFromParent());p.userData.balls=[];let m=0;
+   want.forEach((cnt,ci)=>{for(let x=0;x<Math.min(cnt,6);x++){const b=ball({color:ballCols[ci],metal:0},p.userData.can);b.position.set([-.016,.016,0,-.016,.016,0][m],BR+.004+(m>=3?BR*1.6:0)+(m%3==2?BR*1.4:0),[0,0,.012,0,0,-.012][m]);m++}});p.userData.bk=key}}
+ else{if(DP){DP.removeFromParent();DP=null}P=null}
+ /* RFID und Ablauf */
+ const recs=D.rec.filter(r=>r.t<=T&&tr&&r.no===tr.no);STATIONS.forEach(s=>s.rfT=-9);D.rec.forEach(r=>{if(r.t<=T)STATIONS[r.st].rfT=r.t});
+ if(changed||D.cur.lastRec!==recs.length+':'+(tr&&tr.no)){D.cur.lastRec=recs.length+':'+(tr&&tr.no);
+  if(!tr){rfHead.textContent=S.lt.serial>0?'Produktion läuft, Lage des Trägers noch unbekannt.':'Kein Träger unterwegs (Seriennummer 0).';rfEl.innerHTML=''}
+  else{rfHead.innerHTML=`Träger mit Seriennummer <b>${esc(tr.serial)}</b>${S.lt.auftrag?' · Auftrag '+esc(S.lt.auftrag):''} · Ziel Palettenlager 2`;
+   rfEl.innerHTML=recs.slice().reverse().map(r=>`<li><time>${fmt(r.t)} s</time><span><b>${esc(STATIONS[r.st].name)}</b> · ${esc(r.ev)}${r.d?` <em>${esc(r.d)}</em>`:''}</span></li>`).join('')}
+  const past=[];for(let i=D.cur.i-1;i>=0&&past.length<80;i--)past.push(D.ev[i]);
+  logEl.innerHTML=past.map(e=>`<li><time>${fmt(e.t)} s</time><span>${esc(evText(e))}</span></li>`).join('');
+  stepEl.textContent=past.length?evText(past[0]):(D.live?'Warte auf Werte vom OPC-UA-Demo-Server …':'Aufzeichnung bereit. Start drücken.')}}
+function dataFrame(dt){
+ if(D.live){const head=liveHead();if(running){if(D.follow)D.t=head;else{D.t=Math.min(head,D.t+dt);if(D.t>=head-.05)D.follow=true}}}
+ else if(running){D.t+=dt*speed;if(D.t>=D.dur){D.t=D.dur;running=false;setBtn2()}}
+ simT=D.t;dataRender(D.t)}
+function dataMax(){return Math.max(1,Math.ceil(D.live?liveHead():D.dur))}
+function dataSeek(T){D.t=Math.max(0,Math.min(T,D.live?liveHead():D.dur));if(D.live)D.follow=D.t>=liveHead()-.3}
+function setBtn2(){bStart.textContent=running?'Pause':(D.live?'Live folgen':(D.t>=D.dur&&D.dur>0?'Nochmal':'Start'))}
+function info(t,err){srcInfo.textContent=t;srcInfo.classList.toggle('err',!!err)}
+
+/* --- CSV --- */
+function parseCsvText(text){const lines=text.replace(/^﻿/,'').split(/\r?\n/).filter(Boolean);if(!lines.length)return [];const dl=lines[0].includes(';')?';':',';
+ const split=line=>{const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(c=='"'){if(q&&line[i+1]=='"'){cur+='"';i++}else q=!q}else if(c===dl&&!q){out.push(cur);cur=''}else cur+=c}out.push(cur);return out};
+ const h=split(lines[0]);return lines.slice(1).map(l=>{const c=split(l),r={};h.forEach((k,i)=>r[k]=c[i]??'');return r})}
+let csvRows=null,csvProds=[];
+async function loadCsvData(){if(csvRows)return true;
+ for(const url of ['plc_daten.csv','./plc_daten.csv']){try{const r=await fetch(url,{cache:'no-store'});if(r.ok){csvRows=parseCsvText(await r.text()).filter(r=>(r.quelle||'produktion')!=='team');break}}catch(e){}}
+ if(!csvRows){info('plc_daten.csv nicht gefunden. Die Datei muss neben dieser Seite liegen.',1);return false}
+ const ser=csvRows.filter(r=>r.station==='leitstand'&&r.tag==='dbHMI_uiSeriennummer').map(r=>({t:parseTsD(r.ts),v:rowVal(r)})).filter(e=>!isNaN(e.t)).sort((a,b)=>a.t-b.t);
+ csvProds=[];ser.forEach((e,i)=>{if(e.v>0&&(i==0||ser[i-1].v!==e.v)){const end=ser.slice(i+1).find(x=>x.v===0||x.v!==e.v);csvProds.push({serial:e.v,start:e.t,end:end?end.t:null})}});
+ prodSel.innerHTML=csvProds.map((p,i)=>`<option value="${i}">#${p.serial} · ${new Date(p.start).toLocaleString('de-DE')}</option>`).join('');
+ return true}
+function loadCsvProd(i){const p=csvProds[i];const evs=csvRows.map(rowEvent).filter(e=>e&&!isNaN(e.abs)).sort((a,b)=>a.abs-b.abs||a.id-b.id);
+ const t0=p?p.start-3000:(evs[0]?evs[0].abs:0),t1=p&&p.end?p.end+4000:(evs.length?evs[evs.length-1].abs+4000:t0);
+ const last={};evs.filter(e=>e.abs<t0).forEach(e=>last[e.st+'|'+e.k]=e);
+ D.init=Object.values(last).map(e=>({...e,t:0}));D.ev=evs.filter(e=>e.abs>=t0&&e.abs<=t1).map(e=>({...e,t:(e.abs-t0)/1000}));D.dur=(t1-t0)/1000;D.k0=null;D.live=null;D.t=0;buildTraj();
+ info(p?`Aufzeichnung vom ${new Date(p.start).toLocaleString('de-DE')}: Seriennummer ${p.serial}, ${D.ev.length} Signalwechsel, ${fmt(D.dur,0)} s. Quelle: plc_daten.csv`:'In der CSV ist keine Produktion (Seriennummer > 0) enthalten.',!p)}
+
+/* --- OPC-UA-Demo-Server: Werte kommen über Node-RED in die Datenbank, die Seite fragt sie jede Sekunde ab --- */
+let livePoll=null;
+function liveHead(){const L=D.live;if(!L||L.anchor==null)return Math.max(0,(performance.now()-L.wall0)/1000-1.5);return Math.max(0,L.anchor+(performance.now()-L.anchorWall)/1000-1.5)}
+async function liveFetch(){const L=D.live;if(!L||L.busy)return;L.busy=true;const g=L;
+ try{const r=await fetch('api/plc.php?action=twin_live'+(L.seit!=null?'&seit_id='+L.seit:''),{cache:'no-store'});
+  if(D.live!==g)return;
+  if(!r.ok||!(r.headers.get('content-type')||'').includes('json'))throw new Error('HTTP '+r.status);
+  const data=await r.json();if(data.error)throw new Error(data.error);
+  const evs=(data.rows||[]).map(rowEvent).filter(e=>e&&!isNaN(e.abs));
+  if(L.seit==null){D.init=evs.map(e=>({...e,t:0}));
+   const mot=(data.rows||[]).filter(r=>/Rechtslauf/.test(r.tag)&&DKEY[r.station]!=null&&DKEY[r.station]<=LAST).sort((a,b)=>(+b.id)-(+a.id));
+   const on=mot.find(r=>rowVal(r));D.k0=on?DKEY[on.station]:(mot[0]?DKEY[mot[0].station]:0)}
+  else if(evs.length){if(L.base==null)L.base=evs[0].abs-(performance.now()-L.wall0);
+   evs.forEach(e=>{e.t=Math.max(0,(e.abs-L.base)/1000);D.ev.push(e)});L.anchor=Math.max(...evs.map(e=>e.t));L.anchorWall=performance.now();L.lastNew=performance.now()}
+  L.seit=data.bis_id;L.ok=true;
+  const quiet=(performance.now()-L.lastNew)/1000;
+  info(quiet>20?`Seit ${fmt(quiet,0)} s keine neuen Werte. Läuft der OPC-UA-Demo-Server und liest Node-RED von ihm (demo_modus.py an)?`:`Live: ${D.ev.length} Signalwechsel seit dem Start, letzte Abfrage ${new Date().toLocaleTimeString('de-DE')}.`,quiet>20)}
+ catch(e){if(D.live===g)info('Keine Verbindung zur Datenbank-API (api/plc.php). Der Live-Betrieb läuft nur auf der Datenkrake. '+e.message,1)}
+ finally{g.busy=false;if(D.live===g){D.dur=liveHead()+2;buildTraj()}}}
+function startLive(){D.ev=[];D.init=[];D.k0=null;D.t=0;D.follow=true;D.live={seit:null,wall0:performance.now(),lastNew:performance.now(),anchor:null,busy:false};D.dur=2;buildTraj();
+ info('Verbinde mit der Datenbank …');liveFetch();livePoll=setInterval(()=>{liveFetch();},1000)}
+function stopLive(){clearInterval(livePoll);livePoll=null;D.live=null}
+
+/* --- Umschalten --- */
+const demoOnly=[...document.querySelectorAll('.demo-only')];
+async function setSource(v){
+ stopLive();reset();if(DP){DP.removeFromParent();DP=null}P=null;SRC.v=v;
+ demoOnly.forEach(el=>el.hidden=v!=='demo');document.getElementById('spLbl').textContent=v==='opcua'?'Zeitraffer am Demo-Server':'Tempo';sp.title=v==='opcua'?'So einstellen wie DEMO_TEMPO am Demo-Server, damit die Träger passend schnell fahren':'';prodWrap.hidden=true;srcInfo.hidden=v==='demo';
+ STATIONS.forEach(s=>{s.dir=0;s.rfT=-9});
+ if(v==='demo'){maxT=0;reset();return}
+ running=false;D.ev=[];D.init=[];D.dur=0;D.t=0;buildTraj();logEl.innerHTML='';rfDraw(null);
+ if(v==='csv'){info('Lade plc_daten.csv …');if(await loadCsvData()&&SRC.v==='csv'){prodWrap.hidden=csvProds.length<2;loadCsvProd(0)}stepEl.textContent='Aufzeichnung bereit. Start drücken.'}
+ else{startLive();running=true}
+ setBtn2()}
+srcSel.onchange=()=>setSource(srcSel.value);
+prodSel.onchange=()=>{running=false;loadCsvProd(+prodSel.value);setBtn2()};
 step(null,'Grundstellung, bereit. Start drücken.');
 frame();
-window.__twin={dbg:()=>{const s=STATIONS[7];const w=o=>o?o.getWorldPosition(V(0,0,0)).toArray().map(v=>v.toFixed(3)).join(','):'-';return s.tw.map(t=>t.items.map(p=>{const c=p.userData.can,l=p.userData.lid;return p.userData.id+' P:'+w(p)+' C:'+w(c)+' L:'+w(l)+' lp:'+(l&&l.parent===c)+' sc:'+(l&&l.getWorldScale(V(0,0,0)).toArray().map(v=>v.toFixed(2)))}))},look:(tx,ty,tz,cx,cy,cz)=>{ctl.target.set(tx,ty,tz);cam.position.set(cx,cy,cz)},get simT(){return simT},setRun:v=>{running=v;if(v&&!loopActive)runLoop()},setSpeed:v=>speed=v,seek:T=>{seekTo=T;if(!busy)doSeek()},get busy(){return busy}};
+window.__twin={dbg:()=>{const s=STATIONS[7];const w=o=>o?o.getWorldPosition(V(0,0,0)).toArray().map(v=>v.toFixed(3)).join(','):'-';return s.tw.map(t=>t.items.map(p=>{const c=p.userData.can,l=p.userData.lid;return p.userData.id+' P:'+w(p)+' C:'+w(c)+' L:'+w(l)+' lp:'+(l&&l.parent===c)+' sc:'+(l&&l.getWorldScale(V(0,0,0)).toArray().map(v=>v.toFixed(2)))}))},look:(tx,ty,tz,cx,cy,cz)=>{ctl.target.set(tx,ty,tz);cam.position.set(cx,cy,cz)},get simT(){return simT},setRun:v=>{running=v;if(v&&!loopActive)runLoop()},setSpeed:v=>speed=v,seek:T=>{seekTo=T;if(!busy)doSeek()},get busy(){return busy},setSource,D,get P(){return P}};
 }
 </script>
 </body>

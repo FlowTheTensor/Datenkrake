@@ -100,5 +100,17 @@ Webroot geladen und nicht als Base64 in HTML eingebettet.
   Werkstückträgers, Live-Signale mit E/A-Adressen aus den NX-Variablentabellen und Kamera-Modi
   (Übersicht, folgen, Third-Person).
 - Beide Seiten haben oben rechts den Umschalter **2D | 3D**.
+- Im 3D-Zwilling wählt man unter **Datenquelle**, was die Anlage bewegt:
+  - **Demo-Lauf (Simulation)**: der simulierte Durchlauf mit allen Stationsabläufen.
+  - **Prozessdaten aus CSV**: spielt die aufgenommene Produktion aus `plc_daten.csv` ab.
+  - **OPC-UA-Demo-Server (live)**: zeigt laufend, was Node-RED vom
+    [OPC-UA-Demo-Server](../opcua_demo_server/README.md) in `plc_telemetry` schreibt. Dafür muss
+    Node-RED mit `sudo python3 Raspberry/nodered/demo_modus.py an --neustart` auf den Demo-Server
+    umgestellt sein. Die Seite fragt `api/plc.php?action=twin_live` jede Sekunde ab. Läuft der
+    Demo-Server im Zeitraffer (`DEMO_TEMPO`), stellt man im Zwilling denselben Zeitraffer ein.
+
+  In beiden Datenbetrieben schalten Rechts- und Linkslauf die Bänder, die Bandsensoren zeigen die
+  gemessenen Werte und die Seriennummer startet und beendet den Träger. Die Lage des Trägers ist
+  aus den Bandbewegungen abgeleitet, weil die SPS keine Position meldet.
 - Echte CAD-Modelle (GLB) werden später je Station über das Feld `glb` in der Stationsliste
   `STATIONS` eingetragen; der Ablauf ist aus den Signalnamen abgeleitet, nicht aus der SPS.

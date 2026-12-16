@@ -130,6 +130,9 @@ landen deshalb wie echte Messwerte in MariaDB (`plc_telemetry`), InfluxDB und
 Grafana, und der digitale Zwilling spielt sie ab. Vor jeder Umstellung legt
 das Skript eine Sicherung `flows.json.vor-demo-modus-<Zeit>` an.
 
+Der 3D-Zwilling (`anlage-zwilling-3d.html`) zeigt den Lauf live: dort unter
+„Datenquelle“ **OPC-UA-Demo-Server (live)** wählen.
+
 Achtung: Die Datenbank enthält dann die abgespielte Aufzeichnung immer
 wieder. Wer die Daten später auswertet, sollte wissen, welcher Zeitraum Demo
 war.
