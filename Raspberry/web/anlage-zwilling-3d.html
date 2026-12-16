@@ -140,7 +140,7 @@ const STATIONS=[
 const BALLS=[{name:'rot',color:0xd63b3b,m:2.4,metal:0},{name:'grün',color:0x348054,m:2.4,metal:0},{name:'blau',color:0x2c5c96,m:2.4,metal:0}];
 const TARA=38.6; // Werkstückträger + Dosenunterteil, Beispielwert in g
 
-const BY=0.8,PH=.03,PW=.18,CANH=.06,CANR=.045,LIDH=.008,VBAND=.32,BR=.013;
+const BY=0.8,PH=.03,PW=.18,CANH=.03,CANR=.045,LIDH=.008,VBAND=.32,BR=.0055;
 const n=STATIONS.length;
 
 /* ---------- Signalregister und Anzeige ---------- */
@@ -193,8 +193,8 @@ function plaque(s){const w=Math.min(.62,s.len-.16),c=document.createElement('can
 const palletMat=M(0x3b4a5a),canMat=M(0xf4f4f1,{metalness:0,roughness:.35}),canIn=M(0x151515,{metalness:0,roughness:.6,side:THREE.BackSide}),LIDS=[{name:'rot',c:0xd63b3b,a:PI},{name:'grün',c:0x348054,a:5*PI/4},{name:'blau',c:0x2c5c96,a:3*PI/2}] /* Schwenkbereich 180° (PI..2PI, Band bei 2PI), Türme über 90° verteilt */;LIDS.forEach(l=>l.mat=M(l.c,{metalness:.3,roughness:.4}));
 const MAG=.075,magMat=M(0xe4e7ea,{metalness:.45,roughness:.28});
 let palletNo=0;
-function makePallet(){const g=new THREE.Group();g.userData={id:'WT-'+String(++palletNo).padStart(2,'0'),rec:[]};box(PW,PH,PW,palletMat,0,PH/2,0,g);cyl(.012,.02,dark,0,PH+.01,0,g);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>cyl(.009,.004,magMat,a*MAG,PH+.002,c*MAG,g));scene.add(g);return g} // Magnete an den 4 Ecken
-function makeCan(){const g=new THREE.Group();cyl(CANR,CANH,canMat,0,CANH/2,0,g,true);cyl(CANR-.0015,CANH-.001,canIn,0,CANH/2+.0005,0,g,true);cyl(CANR-.002,.004,M(0x151515,{roughness:.6}),0,.022,0,g);scene.add(g);return g} /* Dosenunterteil: außen weiß, innen schwarz */
+function makePallet(){const g=new THREE.Group();g.userData={id:'WT-'+String(++palletNo).padStart(2,'0'),rec:[]};box(PW,PH,PW,palletMat,0,PH/2,0,g);cyl(.012,.012,dark,0,PH+.006,0,g);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>cyl(.009,.004,magMat,a*MAG,PH+.002,c*MAG,g));scene.add(g);return g} // Magnete an den 4 Ecken
+function makeCan(){const g=new THREE.Group();cyl(CANR,CANH,canMat,0,CANH/2,0,g,true);cyl(CANR-.0015,CANH-.001,canIn,0,CANH/2+.0005,0,g,true);cyl(CANR-.002,.004,M(0x151515,{roughness:.6}),0,.014,0,g);scene.add(g);return g} /* Dosenunterteil: außen weiß, innen schwarz */
 function makeLid(k){const g=new THREE.Group();cyl(CANR+.003,LIDH,LIDS[k].mat,0,LIDH/2,0,g);scene.add(g);return g}
 const magXZ=a=>[Math.sin(a)*.21,-.21+Math.cos(a)*.21];
 
@@ -255,7 +255,7 @@ const BUILD={
   box(.16,.08,.16,M(0x6d7880),0,BY-.2,0,s.ph);
   // drei Kugelvorräte mit Weiche und Trichter
   box(.04,.78,.04,alu,0,BY+.155,-.26,s.ph);box(.08,.01,.08,dark,0,BY-.23,-.26,s.ph);box(.36,.03,.04,alu,0,BY+.5,-.26,s.ph);
-  s.res=BALLS.map((b,i)=>{const x=(i-1)*.1,z=-.17;const t=cyl(.024,.16,glass(0xffffff),x,BY+.58,z,s.ph,true);t.castShadow=false;
+  s.res=BALLS.map((b,i)=>{const x=(i-1)*.1,z=-.17;const t=cyl(BR+.005,.16,glass(0xffffff),x,BY+.58,z,s.ph,true);t.castShadow=false;
    const st=[];for(let k=0;k<6;k++){const m=ball(b,s.g);m.position.set(x,BY+.513+k*2*BR,z);st.push(m)}return {x,z,st}});
   const fn=new THREE.Mesh(new THREE.CylinderGeometry(.05,.012,.07,24,1,true),M(0xb9bfc4,{metalness:.6,side:THREE.DoubleSide}));fn.position.set(0,BY+.38,-.12);s.ph.add(fn);
   cyl(.008,.2,glass(0xffffff),0,BY+.27,-.06,s.ph,true).rotation.x=-.55;
@@ -398,7 +398,7 @@ const PROC={
   if(r.st.length<N){fillBalls(s)}
   const c=P.userData.can;
   for(let k=0;k<N;k++){const m=r.st.shift();shift(r.st,-2*BR,.2);const a=s.g.worldToLocal(m.getWorldPosition(V(0,0,0)));
-   const cp=s.g.worldToLocal(c.getWorldPosition(V(0,0,0)));const end=V(cp.x+[-.016,.016,0][k],cp.y+BR+.025+(k==2?BR*1.4:0),cp.z+[0,0,.012][k]);
+   const cp=s.g.worldToLocal(c.getWorldPosition(V(0,0,0)));const end=V(cp.x+[-.016,.016,0][k],cp.y+BR+.016+(k==2?BR*1.4:0),cp.z+[0,0,.012][k]);
    const mid=V(0,BY+.36,-.12);
    await tween(.55,t=>{if(t<.5){m.position.lerpVectors(a,mid,t*2)}else{m.position.lerpVectors(mid,end,(t-.5)*2)}});c.attach(m)}
   step(s,'Werkstückträger fährt erneut hoch zum Wiegen');await weigh(`Gewicht befüllt (${N} Kugeln ${b.name})`,TARA+N*b.m);
@@ -640,7 +640,7 @@ function dataRender(T){const {S,changed}=stateAt(T);
   const {cen}=DPATH,u=tr.u;p.userData.can.visible=u>=cen[1];p.userData.lid.visible=u>=cen[5];p.userData.lid.scale.y=u>=cen[6]?.6:1;
   const want=u>=cen[2]?[S.lt.kr,S.lt.kg,S.lt.kb]:[0,0,0],key=want.join();
   if(p.userData.bk!==key){p.userData.balls.forEach(b=>b.removeFromParent());p.userData.balls=[];let m=0;
-   want.forEach((cnt,ci)=>{for(let x=0;x<Math.min(cnt,6);x++){const b=ball({color:ballCols[ci],metal:0},p.userData.can);b.position.set([-.016,.016,0,-.016,.016,0][m],BR+.025+(m>=3?BR*1.6:0)+(m%3==2?BR*1.4:0),[0,0,.012,0,0,-.012][m]);m++}});p.userData.bk=key}}
+   want.forEach((cnt,ci)=>{for(let x=0;x<Math.min(cnt,6);x++){const b=ball({color:ballCols[ci],metal:0},p.userData.can);b.position.set([-.016,.016,0,-.016,.016,0][m],BR+.016+(m>=3?BR*1.6:0)+(m%3==2?BR*1.4:0),[0,0,.012,0,0,-.012][m]);m++}});p.userData.bk=key}}
  else{if(DP){DP.removeFromParent();DP=null}P=null}
  /* RFID und Ablauf */
  const recs=D.rec.filter(r=>r.t<=T&&tr&&r.no===tr.no);STATIONS.forEach(s=>s.rfT=-9);D.rec.forEach(r=>{if(r.t<=T)STATIONS[r.st].rfT=r.t});
