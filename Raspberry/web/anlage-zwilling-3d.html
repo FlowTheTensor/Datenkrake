@@ -127,12 +127,12 @@ const STATIONS=[
  {id:'81700',name:'Palettenlager 1',ip:'192.168.36.2',type:'palettenlager',nx:'81700 Zwischenlager',pos:[C(1),ZB],rot:0,color:0x2c5c96,sig:[...AL,...AM_LAGER,['AM-BG9_PaletteUntenVorhanden','E2.0'],['AM-BG10_PaletteObenVorhanden','E2.1'],...AM_LAGER_A]},
  {id:'81701',name:'Rohlager Dosen',ip:'192.168.36.3',type:'rohlager',nx:'81701 Rohlager',pos:[C(2),ZB],rot:0,color:0x348054,sig:[...AL,...AM_LAGER,...AM_LAGER_A]},
  {name:'Abfüllen',ip:'192.168.36.4',type:'abfuellen',pos:[C(3),ZB],rot:0,color:0xb87a1c,sig:AL},
- {name:'Transfersystem Roboter',ip:'192.168.36.9',type:'transfer',robot:true,note:'ABB-Cobot, derzeit außer Betrieb',pos:[XR,0],rot:PI/2,len:.9,color:0x7a8790,sig:AL},
+ {name:'Transfersystem Roboter',ip:'192.168.36.9',type:'transfer',robot:true,note:'ABB-Cobot, derzeit außer Betrieb',pos:[XR,0],rot:PI/2,len:.9,color:0xc9ced2,sig:AL},
  {name:'Qualitätskontrolle Kamera',ip:'192.168.36.5',type:'kamera',pos:[C(3),ZT],rot:PI,color:0xe8c21a,sig:AL},
  {id:'81702',name:'Handling Saugarm',ip:'192.168.36.6',type:'handling',nx:'81702 Handling',pos:[C(2),ZT],rot:PI,color:0x7a4a96,sig:[...AL,...AM_HAND]},
  {name:'Presse',ip:'192.168.36.7',type:'presse',pos:[C(1),ZT],rot:PI,color:0xd63b3b,sig:AL},
  {name:'Palettenlager 2',ip:'192.168.36.8',type:'palettenlager2',pos:[C(0),ZT],rot:PI,color:0x4a78b0,sig:AL},
- {name:'Transfersystem Hochregallager',ip:'192.168.36.10',type:'transfer',pos:[XL,0],rot:-PI/2,len:.9,color:0x7a8790,sig:AL},
+ {name:'Transfersystem Hochregallager',ip:'192.168.36.10',type:'transfer',pos:[XL,0],rot:-PI/2,len:.9,color:0xc9ced2,sig:AL},
  {name:'Hochregallager',type:'hochregal',pos:[C(0),ZB],rot:0,color:0x1fb5c4,sig:AL}
 ];
 /* Für fertige Modelle: glb:'stationen/81700.glb' an der Station eintragen */
@@ -165,7 +165,7 @@ const hemi=new THREE.HemisphereLight(0xffffff,0x8a8f93,1.6);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(2,6,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-4,right:4,top:3,bottom:-3});scene.add(sun);
 const M=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.55,metalness:.1,...o}); // Physical, damit die realistische Darstellung Klarlack und Glas mit Lichtbrechung nutzen kann
-const alu=M(0xb9bfc4,{metalness:.6,roughness:.35}),dark=M(0x30363b),yel=M(0xe8b400);
+const alu=M(0xdde1e4,{metalness:.35,roughness:.3}),dark=M(0x30363b),yel=M(0xe8b400);
 function box(w,h,d,mat,x=0,y=0,z=0,p=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m}
 function cyl(r,h,mat,x=0,y=0,z=0,p=scene,open=false){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,32,1,open),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m}
 function ball(b,p=scene){const m=new THREE.Mesh(new THREE.SphereGeometry(BR,20,14),M(b.color,{metalness:b.metal,roughness:b.metal>.5?.2:.35,transparent:b.metal<.5&&b.metal>0,opacity:b.metal<.5&&b.metal>0?.8:1}));m.castShadow=true;p.add(m);return m}
@@ -174,7 +174,7 @@ const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,40),M(0xd6dad8,{roughness:
 const grid=new THREE.GridHelper(40,80,0x9aa1a6,0x9aa1a6);grid.material.opacity=.18;grid.material.transparent=true;grid.position.y=.001;scene.add(grid);
 function theme(){const t=document.documentElement.dataset.theme;const dk=t=='dark'||(t!='light'&&matchMedia('(prefers-color-scheme: dark)').matches);scene.background=new THREE.Color(dk?0x1a1917:0xf3eee6);floor.material.color.set(dk?0x23211e:0xe7e1d6);if(window.__realOn){scene.background=new THREE.Color(0x1c1f22)}}
 theme();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-function beltTex(len){const c=document.createElement('canvas');c.width=64;c.height=8;const g=c.getContext('2d');g.fillStyle='#24282b';g.fillRect(0,0,64,8);g.fillStyle='#3a4044';for(let i=0;i<64;i+=8)g.fillRect(i,0,3,8);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(Math.round(len*12),1);return t}
+function beltTex(len){const c=document.createElement('canvas');c.width=64;c.height=8;const g=c.getContext('2d');g.fillStyle='#0e0f10';g.fillRect(0,0,64,8);g.fillStyle='#3a3d40';for(let i=0;i<64;i+=8)g.fillRect(i,0,3,8);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(Math.round(len*12),1);return t}
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 /* Schild vorne am Tisch */
 const plaqueDraws=[];
@@ -236,7 +236,7 @@ function buildCommon(s){
  plaque(s);
  box(.05,.035,.03,M(0x2b2b2b),0,BY-.02,-.13,g);s.rfMat=M(0x222222,{emissive:0x4aa3ff,emissiveIntensity:0});box(.03,.006,.02,s.rfMat,0,BY,-.13,g);s.rfT=-9; // RFID-Schreib-/Lesekopf
 }
-function buildLift(s){s.lift=new THREE.Group();s.lift.position.y=BY-.012;s.g.add(s.lift);box(.09,.01,.09,M(0x6d7880),0,-.005,0,s.lift);cyl(.012,.3,alu,0,-.155,0,s.lift);s.liftLvl='unten'}
+function buildLift(s){s.lift=new THREE.Group();s.lift.position.y=BY-.012;s.g.add(s.lift);box(.09,.01,.09,M(0xc4c9ce,{metalness:.35,roughness:.3}),0,-.005,0,s.lift);cyl(.012,.3,alu,0,-.155,0,s.lift);s.liftLvl='unten'}
 function vereinzeler(s,x,y,r){return [-1,1].map(k=>{const b=box(.012,.012,.04,yel,x,y,k*(r+.01),s.g);b.userData={k,r};return b})}
 /* zwei Türme je Lager */
 function towers(s,xs,mk,base,dh,N){s.tw=xs.map(x=>({x,items:[],vz:null}));s.vzOpen=[0,0];s.twMk=mk;s.twBase=base;s.twDH=dh;s.twN=N}
@@ -252,12 +252,12 @@ const BUILD={
    const y0=BY-.235,y1=s.twBase+.36;box(.016,y1-y0,.016,alu,t.x,(y0+y1)/2,-.13,s.ph);box(.04,.006,.04,dark,t.x,y0+.003,-.13,s.ph);[s.twBase-.01,y1-.02].forEach(y=>box(.012,.012,.13-CANR,alu,t.x,y,-(.13+CANR)/2,s.ph));t.vz=vereinzeler(s,t.x,s.twBase-.006,CANR);fillTower(s,i)})},
  abfuellen(s){buildLift(s);
   // Waage unter dem Band
-  box(.16,.08,.16,M(0x6d7880),0,BY-.2,0,s.ph);
+  box(.16,.08,.16,M(0xc4c9ce,{metalness:.35,roughness:.3}),0,BY-.2,0,s.ph);
   // drei Kugelvorräte mit Weiche und Trichter
   box(.04,.78,.04,alu,0,BY+.155,-.26,s.ph);box(.08,.01,.08,dark,0,BY-.23,-.26,s.ph);box(.36,.03,.04,alu,0,BY+.5,-.26,s.ph);
   s.res=BALLS.map((b,i)=>{const x=(i-1)*.1,z=-.17;const t=cyl(BR+.005,.16,glass(0xffffff),x,BY+.58,z,s.ph,true);t.castShadow=false;
    const st=[];for(let k=0;k<6;k++){const m=ball(b,s.g);m.position.set(x,BY+.513+k*2*BR,z);st.push(m)}return {x,z,st}});
-  const fn=new THREE.Mesh(new THREE.CylinderGeometry(.05,.012,.07,24,1,true),M(0xb9bfc4,{metalness:.6,side:THREE.DoubleSide}));fn.position.set(0,BY+.38,-.12);s.ph.add(fn);
+  const fn=new THREE.Mesh(new THREE.CylinderGeometry(.05,.012,.07,24,1,true),M(0xdde1e4,{metalness:.35,roughness:.3,side:THREE.DoubleSide}));fn.position.set(0,BY+.38,-.12);s.ph.add(fn);
   cyl(.008,.2,glass(0xffffff),0,BY+.27,-.06,s.ph,true).rotation.x=-.55;
   cyl(.012,.06,dark,0,BY+.17,0,s.ph);
   // Waagenanzeige
@@ -289,10 +289,10 @@ const BUILD={
  handling(s){const y0=BY-.235,y1=BY+.42;cyl(.03,y1-y0,alu,0,(y0+y1)/2,-.21,s.ph);box(.12,.04,.12,dark,0,y0+.02,-.21,s.ph);cyl(.04,.02,dark,0,y1+.01,-.21,s.ph); // Säule steht auf dem Tisch, Arm gleitet daran
  
   s.armY=BY+.3;s.ang=PI;s.pivot=new THREE.Group();s.pivot.position.set(0,0,-.21);s.g.add(s.pivot);
-  box(.06,.04,.06,M(0x6d7880),0,.06,0,s.pivot);box(.04,.025,.23,M(0xff6a13),0,.06,.1,s.pivot);cyl(.006,.05,alu,0,.025,.21,s.pivot);s.cup=cyl(.022,.012,dark,0,.006,.21,s.pivot);
+  box(.06,.04,.06,M(0xc4c9ce,{metalness:.35,roughness:.3}),0,.06,0,s.pivot);box(.04,.025,.23,M(0xff6a13),0,.06,.1,s.pivot);cyl(.006,.05,alu,0,.025,.21,s.pivot);s.cup=cyl(.022,.012,dark,0,.006,.21,s.pivot);
   s.magBase=BY-.05;
   LIDS.forEach(l=>{const [x,z]=magXZ(l.a);const t=cyl(CANR+.01,.22,glass(l.c),x,s.magBase+.11,z,s.ph,true);t.castShadow=false;box(.12,.01,.12,alu,x,s.magBase-.005,z,s.ph);box(.03,s.magBase-.01-(BY-.235),.03,alu,x,(s.magBase-.01+BY-.235)/2,z,s.ph)});fillLids(s)},
- presse(s){[-1,1].forEach(a=>{box(.04,.735,.06,dark,a*.17,BY+.1325,-.13,s.ph);box(.04,.04,.13,dark,a*.17,BY+.48,-.065,s.ph)});box(.4,.03,.16,dark,0,BY-.22,-.1,s.ph);box(.4,.06,.1,dark,0,BY+.5,-.02,s.ph);cyl(.04,.12,M(0x6d7880),0,BY+.42,0,s.ph);
+ presse(s){[-1,1].forEach(a=>{box(.04,.735,.06,dark,a*.17,BY+.1325,-.13,s.ph);box(.04,.04,.13,dark,a*.17,BY+.48,-.065,s.ph)});box(.4,.03,.16,dark,0,BY-.22,-.1,s.ph);box(.4,.06,.1,dark,0,BY+.5,-.02,s.ph);cyl(.04,.12,M(0xc4c9ce,{metalness:.35,roughness:.3}),0,BY+.42,0,s.ph);
   s.ram=new THREE.Group();s.g.add(s.ram);s.ramY=BY+.25;cyl(.016,.12,alu,0,.06,0,s.ram);cyl(.055,.02,M(0xd63b3b),0,0,0,s.ram)},
  hochregal(s){ /* wie das reale Regal: 4 Spalten A–D, 5 Ebenen (1 oben, 5 unten), blaue Fachbleche mit Beschriftung, Alu-Gestell mit Glas */
   s.slots=[];const z=-.33,CW=.22,X0=-1.5*CW,Y5=BY-.1,DY=.13,blue=M(0x1f4fb0,{metalness:.2,roughness:.4}),top=Y5+4*DY;
@@ -307,7 +307,7 @@ const BUILD={
   [.115,-.115].forEach(dz=>box(4*CW+.085,.025,.025,alu,0,top+.16,z+dz,s.ph));[-1,1].forEach(a=>box(.025,.025,.23,alu,a*(2*CW+.03),top+.16,z,s.ph));
   const gl=glass(0xffffff);box(4*CW+.06,hT-.02,.004,gl,0,BY-.2+hT/2,z-.115,s.ph).castShadow=false;[-1,1].forEach(a=>{box(.004,hT-.02,.21,gl,a*(2*CW+.03),BY-.2+hT/2,z,s.ph).castShadow=false});
   const hmi=new THREE.Group();hmi.position.set(2*CW+.1,top+.02,z+.06);hmi.rotation.y=-.35;s.ph.add(hmi); // Bedienpanel
-  box(.2,.15,.012,M(0xb9bfc4,{metalness:.6,roughness:.35}),0,0,0,hmi);box(.17,.11,.004,M(0x0d0f12,{roughness:.15}),0,.005,.008,hmi);box(.02,.02,.08,alu,0,0,-.045,hmi);
+  box(.2,.15,.012,M(0xdde1e4,{metalness:.35,roughness:.3}),0,0,0,hmi);box(.17,.11,.004,M(0x0d0f12,{roughness:.15}),0,.005,.008,hmi);box(.02,.02,.08,alu,0,0,-.045,hmi);
   s.stored=[]}
 };
 function fillLids(s,only){s.mags=s.mags||LIDS.map(()=>[]);LIDS.forEach((l,i)=>{if(only!=null&&only!==i)return;s.mags[i].forEach(c=>c.removeFromParent());s.mags[i]=[];const [x,z]=magXZ(l.a);for(let k=0;k<10;k++){const c=makeLid(i);c.position.copy(W(s,x,s.magBase+k*LIDH,z));s.mags[i].push(c)}})}
@@ -749,7 +749,7 @@ function realMat(m,isFloor){if(!m||!m.isMeshStandardMaterial||m.userData.rz===RE
    else m.opacity=Math.min(.32,o.opacity+.06);
    m.roughness=.02;m.metalness=0;m.envMapIntensity=1.8}
   else if(m.emissiveIntensity>0||m.map){m.envMapIntensity=.2} // Leuchtmelder, Schilder, Displays bleiben wie sie sind
-  else if(o.metalness>=.45){m.metalness=1;m.roughness=.2;m.roughnessMap=T.brushed;m.envMapIntensity=1.7} // Aluprofile, Magnete: poliertes Metall wie an Industrierobotern
+  else if(o.metalness>=.3){m.metalness=1;m.roughness=.2;m.roughnessMap=T.brushed;m.envMapIntensity=1.7} // Aluprofile, Magnete: poliertes Metall wie an Industrierobotern
   else{m.metalness=.35;m.roughness=Math.min(.7,o.roughness+.1);m.roughnessMap=T.micro;m.clearcoat=1;m.clearcoatRoughness=.04;m.envMapIntensity=1.1}} // Lack und Kunststoff: Metallic-Lack unter glänzendem Klarlack
  m.userData.rz=REAL.on;m.needsUpdate=true}
 function realScene(){scene.traverse(o=>{if(!o.isMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>realMat(m,o===floor));if(REAL.on&&o.receiveShadow===false&&o.castShadow)o.receiveShadow=true})}
