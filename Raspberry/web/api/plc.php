@@ -284,6 +284,44 @@ try {
         }
         echo json_encode(['quelle' => 'datenbank', 'rows' => array_reverse($rows)]);
 
+    } elseif ($action === 'twin_live') {
+        // Live-Betrieb des 3D-Zwillings (z. B. mit dem OPC-UA-Demo-Server):
+        // ohne seit_id den aktuellen Stand je Station und Signal (letzte 15 Minuten)
+        // und die höchste id, mit seit_id alle neueren Zeilen der Produktion.
+        $filter = "quelle = 'produktion' AND ((station = 'leitstand' AND (tag = 'dbHMI_uiSeriennummer' "
+            . "OR tag LIKE 'dbHMI_uiHMIKugeln%' OR tag LIKE 'dbMESLeitstand_%')) "
+            . "OR tag LIKE '%Rechtslauf%' OR tag LIKE '%Linkslauf%' OR tag LIKE '%andsensor%')";
+        $spalten = 'id, ts, station, tag, wert_num, wert_bool, quelle';
+        $maxResult = $connection->query('SELECT COALESCE(MAX(id), 0) AS max_id, NOW() AS jetzt FROM plc_telemetry');
+        if ($maxResult === false) {
+            throw new RuntimeException($connection->error);
+        }
+        $meta = $maxResult->fetch_assoc();
+        if (!isset($_GET['seit_id'])) {
+            $sql = "SELECT t.{$spalten} FROM plc_telemetry t JOIN ("
+                . "SELECT MAX(id) AS id FROM plc_telemetry WHERE {$filter} "
+                . "AND ts >= NOW() - INTERVAL 15 MINUTE GROUP BY station, tag) m ON m.id = t.id "
+                . 'ORDER BY t.id ASC';
+            $seit = (int) $meta['max_id'];
+        } else {
+            $seit = max(0, (int) $_GET['seit_id']);
+            $sql = "SELECT {$spalten} FROM plc_telemetry WHERE id > {$seit} AND {$filter} ORDER BY id ASC LIMIT 5000";
+        }
+        $result = $connection->query($sql);
+        if ($result === false) {
+            throw new RuntimeException($connection->error);
+        }
+        $rows = [];
+        $bisId = $seit;
+        while ($row = $result->fetch_assoc()) {
+            $rows[] = array_map(static fn ($value) => $value ?? '', $row);
+            $bisId = max($bisId, (int) $row['id']);
+        }
+        if (isset($_GET['seit_id']) && count($rows) < 5000) {
+            $bisId = max($bisId, (int) $meta['max_id']);
+        }
+        echo json_encode(['bis_id' => $bisId, 'jetzt' => $meta['jetzt'], 'rows' => $rows]);
+
     } elseif ($action === 'clear' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $result = $connection->query('SELECT COUNT(*) AS count FROM plc_telemetry');
         if ($result === false) {
