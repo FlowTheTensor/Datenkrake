@@ -1,0 +1,162 @@
+/* Design passend zur "Datenkrake" (ETS-Modellanlage):
+   warmes Papierweiß, dunkle Tinte, rote Akzentfarbe, Überschriften in Quicksand, Text in Inter.
+   Hell und dunkel je nach Systemeinstellung (light-dark).
+   Schriften: Liegen die Dateien in assets/fonts/, werden sie benutzt, sonst die Ersatzschriften. */
+
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url(fonts/inter-latin-400.woff2) format("woff2"); }
+@font-face { font-family: "Quicksand"; font-weight: 500; font-display: swap; src: url(fonts/quicksand-latin-500.woff2) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url(fonts/jetbrains-mono-latin-400.woff2) format("woff2"); }
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fbf9f5, #141312);
+  --panel: light-dark(#ffffff, #1d1c1a);
+  --ink: light-dark(#1d1d1c, #efebe4);
+  --mute: light-dark(#5b5852, #a8a398);
+  --line: light-dark(#e7e1d6, #34312c);
+  --hall: light-dark(#f3eee6, #1a1917);
+  --rot: #c81e3a;          /* Akzent und "auffällig" */
+  --gruen: #348054;        /* "normal" */
+  --orange: #b87a1c;       /* Hinweise */
+  --r: 8px;
+  --titel: "Quicksand", "Arial Rounded MT Bold", Arial, sans-serif;
+  --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--text); -webkit-font-smoothing: antialiased; }
+a { color: var(--rot); }
+::selection { background: var(--rot); color: #fff; }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.hidden { display: none !important; }
+
+/* ---------- Kopf mit Reitern ---------- */
+header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px;
+  padding: 12px 20px; background: var(--panel); border-bottom: 4px solid var(--rot);
+  position: sticky; top: 0; z-index: 10;
+}
+header .logo { height: 52px; width: auto; display: block; }
+header .titel { display: flex; flex-direction: column; gap: 2px; }
+header h1 { font: 800 clamp(20px, 2.6vw, 27px)/1.1 var(--titel); margin: 0; }
+header h1 i { font-style: normal; color: var(--rot); }
+header p { margin: 0; color: var(--mute); font-size: 14px; }
+.tabs { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tab {
+  font: 600 15px var(--text); min-height: 40px; padding: 0 16px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 0;
+  margin: 0 0 0 -1px;
+}
+.tab:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.tab:nth-child(3) { border-radius: 0 6px 6px 0; }
+.tab.rechts { border-radius: 6px; margin-left: 12px; font-family: var(--mono); font-size: 13px; font-weight: 400; }
+.tab:hover { border-color: var(--rot); position: relative; }
+.tab.active { background: var(--rot); border-color: var(--rot); color: #fff; }
+
+/* ---------- Seitenaufbau ---------- */
+main { max-width: 1000px; margin: 0 auto; padding: 18px; }
+main.breit { max-width: 1700px; }
+.modell-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.spalte-rechts { position: sticky; top: 92px; max-height: calc(100vh - 104px); overflow-y: auto; }
+@media (max-width: 1100px) {
+  .modell-layout { grid-template-columns: 1fr; }
+  .spalte-rechts { position: static; max-height: none; }
+}
+
+.karte {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 16px 18px; margin-bottom: 16px;
+}
+.karte h2 { font: 700 18px/1.2 var(--titel); margin: 0 0 8px; }
+.karte h3 { font: 700 15px/1.2 var(--titel); margin: 16px 0 6px; }
+.klein { font-size: 13px; color: var(--mute); }
+.klein b { color: var(--ink); }
+.hinweis, .warnung {
+  font-size: 13px; color: var(--mute); background: var(--bg); border-radius: 6px; padding: 10px 12px;
+  border-left: 4px solid var(--orange);
+}
+.hinweis b, .warnung b { color: var(--ink); }
+.meldung {
+  max-width: 1000px; margin: 12px auto 0; padding: 10px 14px; border-radius: 6px;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-left: 4px solid var(--rot);
+}
+.meldung.gut { border-left-color: var(--gruen); }
+details { border-top: 1px solid var(--line); padding: 6px 0; margin-top: 6px; }
+summary { cursor: pointer; font: 700 14px var(--titel); min-height: 30px; display: flex; align-items: center; color: var(--ink); }
+
+/* ---------- Bedienelemente ---------- */
+button {
+  font: 600 15px var(--text); min-height: 40px; padding: 0 14px; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer;
+}
+button:hover { border-color: var(--rot); }
+button:disabled { opacity: .45; cursor: default; }
+button.gross { background: var(--rot); border-color: var(--rot); color: #fff; min-height: 46px; padding: 0 22px; font-size: 16px; }
+button.gross:hover { filter: brightness(1.08); }
+.formular { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+.formular label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--mute); }
+input, select {
+  font: 15px var(--text); min-height: 40px; padding: 0 9px; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+}
+input[type=range] { accent-color: var(--rot); padding: 0; border: 0; background: none; }
+input[type=file] { padding: 8px; }
+.knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+
+/* ---------- Aufnahme ---------- */
+.pegel { height: 18px; background: var(--hall); border-radius: 9px; overflow: hidden; border: 1px solid var(--line); }
+.pegel-balken {
+  height: 100%; width: 0; transition: width .1s;
+  background: linear-gradient(90deg, var(--gruen) 0%, var(--gruen) 70%, var(--orange) 85%, var(--rot) 100%); background-size: 100vw 100%;
+}
+.countdown { font: 800 64px var(--titel); text-align: center; color: var(--rot); }
+.aufnahme { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.aufnahme canvas { background: var(--hall); border-radius: 4px; }
+.aufnahme .name { font-size: 13px; min-width: 230px; }
+.aufnahme .warn { color: var(--orange); font-size: 13px; width: 100%; }
+.aufnahme button { min-height: 32px; font-size: 13px; padding: 0 10px; }
+
+/* ---------- Tabellen ---------- */
+.tabellen-rahmen { width: 100%; overflow-x: auto; }
+.tabelle { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tabelle th { text-align: left; font: 700 12.5px/1.2 var(--titel); color: var(--mute); padding: 6px; border-bottom: 2px solid var(--line); vertical-align: bottom; }
+.tabelle td { padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; font-variant-numeric: tabular-nums; }
+#auswertung canvas { width: 110px; height: 26px; display: block; }
+#vergleich th[data-spalte] { cursor: pointer; user-select: none; }
+#vergleich th[data-spalte]:hover { color: var(--rot); }
+#vergleich th[data-spalte]::after { content: " " attr(data-pfeil); color: var(--rot); }
+#vergleich tbody tr { cursor: pointer; }
+#vergleich tbody tr:hover { background: var(--bg); }
+#vergleich tr.gewaehlt { background: var(--hall); box-shadow: inset 4px 0 0 var(--rot); }
+#vergleich td.beste { color: var(--gruen); font-weight: 700; }
+#vergleich .aktionen { min-width: 92px; }
+#vergleich .aktionen button { min-height: 28px; font-size: 12px; padding: 0 7px; margin: 0 3px 3px 0; }
+.aktiv-marke { color: var(--gruen); font-weight: 700; margin-right: 6px; font-size: 12px; }
+
+/* ---------- Anwenden ---------- */
+.erkennen-oben { display: flex; gap: 28px; align-items: center; }
+.ampel { text-align: center; font: 700 18px var(--titel); color: var(--gruen); }
+.ampel .licht { width: 84px; height: 84px; border-radius: 50%; background: var(--gruen); margin: 0 auto 6px; box-shadow: 0 0 18px color-mix(in srgb, var(--gruen) 50%, transparent); }
+.ampel.rot { color: var(--rot); }
+.ampel.rot .licht { background: var(--rot); box-shadow: 0 0 22px color-mix(in srgb, var(--rot) 60%, transparent); }
+.ampel.grau { color: var(--mute); }
+.ampel.grau .licht { background: var(--line); box-shadow: none; }
+.score-gross { font: 800 60px/1.05 var(--titel); font-variant-numeric: tabular-nums; }
+.schwelle { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; }
+.schwelle input { flex: 1; }
+.liste-klein { margin: 0; padding-left: 20px; font-size: 13px; }
+.liste-klein li { padding: 3px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+
+/* Bilder (Canvas) haben immer einen hellen Grund, damit die Zeichnungen gut lesbar bleiben */
+#kurve, canvas.voll, #mfe-bild { width: 100%; height: auto; display: block; background: #fbf9f5; border: 1px solid var(--line); border-radius: 6px; margin: 8px 0; }
+#rek-bild { width: 100%; background: #fbf9f5; border: 1px solid var(--line); border-radius: 6px; margin-top: 6px; }
+
+/* Legende und Abstands-Balken */
+.legende span { display: inline-flex; align-items: center; gap: 5px; margin: 0 12px 4px 0; }
+.legende i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.abstand { display: flex; align-items: center; gap: 8px; margin: 3px 0; font-variant-numeric: tabular-nums; font-size: 13px; }
+.abstand .balken { flex: 1; height: 10px; background: var(--hall); border-radius: 5px; overflow: hidden; }
+.abstand .balken div { height: 100%; background: var(--line); }
+.abstand.naechste { font-weight: 700; }
+.abstand.naechste .balken div { background: var(--ink); }
+#live-erklaerung p { margin: 0 0 8px; }

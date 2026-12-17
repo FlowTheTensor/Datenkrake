@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KI-Datensammler Audio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <img class="logo" src="logoschulecyber-klein.png" alt="Logo der Schule">
+    <div class="titel">
+      <h1>KI-Datensammler Audio · <i>Anomalieerkennung</i></h1>
+      <p>Normalgeräusche aufnehmen, auf dem Arduino UNO Q trainieren und live prüfen</p>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="aufnahme">🎙️ 1. Aufnahme</button>
+      <button class="tab" data-tab="training">🧠 2. Training</button>
+      <button class="tab" data-tab="anwenden">🚦 3. Anwenden</button>
+      <button class="tab rechts" data-tab="einstellungen">⚙️ Einstellungen</button>
+    </nav>
+  </header>
+
+  <div id="meldung" class="meldung hidden"></div>
+
+  <!-- ===== Reiter Aufnahme ===== -->
+  <main id="tab-aufnahme" class="tabpage">
+    <section class="karte">
+      <h2>Pegel</h2>
+      <p class="klein">Zeigt, wie laut das Mikrofon gerade etwas hört.</p>
+      <div class="pegel"><div class="pegel-balken"></div></div>
+      <p class="klein mikrofon-info"></p>
+    </section>
+
+    <div>
+      <section class="karte">
+        <h2>Aufnehmen</h2>
+        <p class="hinweis">Für den Anomalieerkenner nur den Normalzustand aufnehmen. Fehlerfälle höchstens als Testdaten.</p>
+        <div class="formular">
+          <label>Bezeichnung
+            <input id="label" value="normal" maxlength="40">
+          </label>
+          <label>Verwendung
+            <select id="split">
+              <option value="training">Training (zum Lernen)</option>
+              <option value="testing">Test (zum Prüfen)</option>
+            </select>
+          </label>
+          <label>Dauer (Sekunden)
+            <input id="dauer" type="number" value="2" min="0.5" max="60" step="0.5">
+          </label>
+        </div>
+        <div class="knoepfe">
+          <button id="btn-aufnehmen" class="gross">● Aufnehmen</button>
+          <span class="klein">oder Leertaste drücken</span>
+        </div>
+        <div class="formular">
+          <label>Serie: Anzahl
+            <input id="serie-anzahl" type="number" value="10" min="1" max="100">
+          </label>
+          <label>Pause dazwischen (Sekunden)
+            <input id="serie-pause" type="number" value="1" min="0" max="60" step="0.5">
+          </label>
+        </div>
+        <div class="knoepfe">
+          <button id="btn-serie">Serie starten</button>
+          <button id="btn-serie-stopp" class="hidden">Serie anhalten</button>
+        </div>
+        <div id="countdown" class="countdown hidden"></div>
+      </section>
+
+      <section class="karte">
+        <h2>Zähler</h2>
+        <table class="tabelle">
+          <thead><tr><th>Bezeichnung</th><th>Training</th><th>Test</th></tr></thead>
+          <tbody id="zaehler"></tbody>
+        </table>
+      </section>
+
+      <section class="karte">
+        <h2>Aufnahmen sichern und übertragen</h2>
+        <p class="klein">Mit der ZIP-Datei kannst du alle Aufnahmen sichern oder in eine andere App übernehmen. Vorhandene Dateien werden beim Import nicht überschrieben.</p>
+        <div class="knoepfe">
+          <a href="/api/export" download><button type="button">⬇ Alle als ZIP herunterladen</button></a>
+        </div>
+        <div class="knoepfe">
+          <input id="import-datei" type="file" accept=".zip,.wav" multiple>
+          <button id="btn-import">⬆ Importieren</button>
+        </div>
+        <p class="klein">ZIP-Dateien behalten ihre Bezeichnungen. Einzelne WAV-Dateien bekommen die Bezeichnung und Verwendung, die oben eingestellt sind.</p>
+        <div id="import-status" class="klein"></div>
+      </section>
+
+      <section class="karte">
+        <h2>Aufnahmen</h2>
+        <p class="klein">Neueste oben.</p>
+        <div id="liste"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===== Reiter Anwenden ===== -->
+  <main id="tab-anwenden" class="tabpage hidden breit">
+   <div class="modell-layout">
+    <div class="spalte-links">
+      <section class="karte">
+        <h2>Modell auswählen</h2>
+        <div class="formular">
+          <label>Dieses Modell hört zu
+            <select id="anwenden-modell"></select>
+          </label>
+        </div>
+        <p id="anwenden-info" class="klein"></p>
+      </section>
+
+      <section class="karte">
+        <h2>Pegel</h2>
+        <div class="pegel"><div class="pegel-balken"></div></div>
+        <p class="klein mikrofon-info"></p>
+      </section>
+
+      <section class="karte erkennen-oben">
+        <div class="ampel" id="ampel">
+          <div class="licht"></div>
+          <div id="ampel-text">Normal</div>
+        </div>
+        <div>
+          <div class="klein">Anomalie-Score (wie ungewöhnlich das Geräusch ist)</div>
+          <div id="score-gross" class="score-gross">–</div>
+          <div class="klein">Der Score ist ein Abstand zum Normalbetrieb, kein Prozentwert. Er kann größer als 1 sein.</div>
+        </div>
+      </section>
+
+      <section class="karte">
+        <h2>Verlauf der letzten 60 Sekunden</h2>
+        <canvas id="kurve" width="900" height="260"></canvas>
+        <label class="schwelle">Schwelle: <b id="schwelle-wert">1.0</b>
+          <input id="schwelle" type="range" min="0" max="5" step="0.01" value="1">
+        </label>
+        <p class="klein">Über der Schwelle (rote Linie) gilt das Geräusch als auffällig.</p>
+        <label class="schwelle">Glättung: <b id="glaettung-wert">aus</b>
+          <input id="glaettung" type="range" min="1" max="10" step="1" value="1">
+        </label>
+        <p class="klein">Glättung: Der Score ist der Mittelwert der letzten Fenster. Ein kurzes Störgeräusch (Husten, Türknall) löst dann keinen Alarm aus – ein echter Fehler, der bleibt, aber schon. Die graue Linie zeigt die einzelnen Fenster.</p>
+        <div class="knoepfe">
+          <button id="btn-normalwert">Normalwert messen (30 s)</button>
+        </div>
+        <div id="normalwert" class="klein"></div>
+      </section>
+
+      <section class="karte">
+        <h2>Letzte Auffälligkeiten</h2>
+        <ul id="auffaellig" class="liste-klein"><li class="klein">Noch keine.</li></ul>
+      </section>
+
+      <section class="karte">
+        <h2>Datei prüfen</h2>
+        <p class="klein">Eine gespeicherte Aufnahme vom Modell bewerten lassen. So kannst du normale und fehlerhafte Aufnahmen vergleichen.</p>
+        <div class="knoepfe">
+          <select id="pruef-datei"></select>
+          <button id="btn-pruefen">Datei prüfen</button>
+        </div>
+        <div id="pruef-ergebnis"></div>
+        <canvas id="mfe-bild" class="hidden" width="800" height="200"></canvas>
+        <p id="mfe-text" class="klein hidden">MFE-Bild: Zeit nach rechts, Tonhöhe nach oben (tief unten, hoch oben). Hell = laut.</p>
+      </section>
+    </div>
+
+    <div class="spalte-rechts">
+      <section class="karte">
+        <h2>Blick ins Modell</h2>
+        <p class="klein">Modell: <b id="live-modellname">–</b></p>
+        <canvas id="live-bild" class="voll" width="640" height="440"></canvas>
+        <p class="klein">Der <b>schwarze Punkt</b> ist das Geräusch gerade eben, die graue Spur die letzten Sekunden. Grüner Hintergrund = hier sagt das Modell „normal“, roter = „auffällig“. Lila Rauten = Fenster der zuletzt geprüften Datei.</p>
+        <div id="live-erklaerung" class="klein"></div>
+        <canvas id="rek-bild" class="hidden" width="640" height="200"></canvas>
+      </section>
+    </div>
+   </div>
+  </main>
+
+  <!-- ===== Reiter Training ===== -->
+  <main id="tab-training" class="tabpage hidden breit">
+   <div class="modell-layout">
+    <div class="spalte-links">
+    <section class="karte">
+      <h2>Anomalieerkenner auf dem Board trainieren</h2>
+      <p>Das Modell lernt nur, wie der <b>Normalbetrieb</b> klingt. Später meldet es alles, was anders klingt. Ein Modell besteht aus zwei Teilen:</p>
+      <ol class="klein">
+        <li><b>Vorverarbeitung</b>: macht aus jedem Fenster Audio (z. B. 1 s) eine kurze Zahlenreihe, die Merkmale.</li>
+        <li><b>Verfahren</b>: lernt, wo die Merkmale des Normalbetriebs liegen, und berechnet für neue Geräusche den <b>Anomalie-Score</b>: 0 = ganz typisch, 1 = so selten wie das ungewöhnlichste 1 % der Trainingsdaten, über 1 = auffällig.</li>
+      </ol>
+    </section>
+
+    <section class="karte">
+      <h2>Trainieren</h2>
+      <div class="formular">
+        <label>Vorverarbeitung
+          <select id="t-vorv"></select>
+        </label>
+        <label>Verfahren
+          <select id="t-verf"></select>
+        </label>
+      </div>
+      <p class="klein"><b>Vorverarbeitung:</b> <span id="t-vorv-text"></span></p>
+      <p class="klein"><b>Verfahren:</b> <span id="t-verf-text"></span></p>
+      <div class="formular">
+        <label>Bezeichnung für „normal“
+          <input id="t-label" value="normal" maxlength="40">
+        </label>
+        <label>Fensterlänge (ms)
+          <input id="t-fenster" type="number" min="200" max="5000" step="100" value="1000">
+        </label>
+        <label>Fensterschritt (ms)
+          <input id="t-schritt" type="number" min="50" max="5000" step="50" value="500">
+        </label>
+        <label id="t-filter-feld">Mel-Filter (Tonhöhen-Bänder)
+          <input id="t-filter" type="number" min="8" max="128" value="40">
+        </label>
+        <label>Zum Testen abzweigen (%)
+          <input id="t-test" type="number" min="0" max="50" step="5" value="20">
+        </label>
+        <label><span id="t-param-name">Parameter</span>
+          <input id="t-param" type="number" value="3">
+        </label>
+      </div>
+      <p class="klein">Fensterlänge: So lang ist ein Stück, das bewertet wird. Fensterschritt: So weit rückt das Fenster jeweils weiter (kleiner = mehr Trainingsdaten). Trainiert wird mit den <b>Training</b>-Aufnahmen der gewählten Bezeichnung.<br>
+        <b>Zum Testen abzweigen</b>: Von den Trainingsaufnahmen wird ein Teil (z. B. 20 %) beiseitegelegt und NICHT gelernt. Damit prüft die App, ob das Modell auch normale Geräusche, die es noch nie gehört hat, als normal erkennt. Abgezweigt werden ganze Aufnahmen, immer dieselben (fester Zufall) – so sind die Modelle fair vergleichbar.</p>
+      <div class="knoepfe">
+        <button class="btn-trainieren gross" data-umfang="einzeln">🧠 Dieses Modell trainieren</button>
+      </div>
+      <div class="knoepfe">
+        <button class="btn-trainieren" data-umfang="alle_verfahren">Alle Verfahren mit dieser Vorverarbeitung</button>
+        <button class="btn-trainieren" data-umfang="alle_vorverarbeitungen">Alle Vorverarbeitungen mit diesem Verfahren</button>
+        <button class="btn-trainieren" data-umfang="alle">Alle 35 Kombinationen</button>
+      </div>
+      <p class="klein">Bei mehreren Modellen gelten Fenster und Mel-Filter für alle. Jedes Verfahren nutzt seinen zuletzt eingestellten Parameter.</p>
+      <div id="training-status" class="klein"></div>
+    </section>
+
+    <section class="karte">
+      <h2>Vergleich aller Modelle</h2>
+      <div class="tabellen-rahmen">
+      <table class="tabelle" id="vergleich">
+        <thead><tr>
+          <th data-spalte="vorverarbeitung">Vorver&shy;arbeitung</th><th data-spalte="verfahren">Verfahren</th>
+          <th data-spalte="merkmale" data-typ="zahl">Merk&shy;male</th><th data-spalte="auc" data-typ="zahl">AUC</th>
+          <th data-spalte="fehlalarme" data-typ="zahl">Fehl&shy;alarme</th><th data-spalte="treffer" data-typ="zahl">Treffer</th>
+          <th data-spalte="ms_fenster" data-typ="zahl">ms je Fenster</th><th data-spalte="dauer_s" data-typ="zahl">Trai&shy;ning</th><th></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      </div>
+      <p class="klein">Auf eine Spaltenüberschrift klicken = danach sortieren. Auf eine Zeile klicken = rechts ansehen.<br>
+        <b>Trennschärfe (AUC)</b>: Wie sicher bekommt ein Fehler-Fenster einen höheren Score als ein normales Test-Fenster? 1,0 = immer, 0,5 = reines Raten. Grün = bestes Modell.<br>
+        <b>Fehlalarme</b>: Anteil der normalen Test-Fenster mit Score ≥ 1. <b>Treffer</b>: Anteil der Fehler-Fenster mit Score ≥ 1.<br>
+        Normale Test-Fenster = die abgezweigten Trainingsaufnahmen und alle Test-Aufnahmen „normal“ – also nichts, was das Modell gelernt hat.
+        Für Trennschärfe und Treffer braucht es außerdem Aufnahmen mit anderen Bezeichnungen (z. B. „unwucht“).</p>
+    </section>
+    </div>
+
+    <div class="spalte-rechts">
+    <section class="karte" id="ergebnis-leer">
+      <h2>Ergebnis</h2>
+      <p class="klein">Trainiere ein Modell oder klicke links in der Tabelle auf eine Zeile. Das Ergebnis erscheint dann hier.</p>
+    </section>
+    <section class="karte hidden" id="ergebnis-karte">
+      <h2 id="ergebnis-titel">Ergebnis</h2>
+      <div id="training-ergebnis" class="klein"></div>
+      <canvas id="modell-bild" class="voll" width="640" height="440"></canvas>
+      <div id="bild-legende" class="legende klein"></div>
+      <details class="klein" open>
+        <summary>So liest du das Bild</summary>
+        <p><b>Jeder Punkt</b> ist ein Fenster (z. B. 1 s Geräusch). Ähnliche Geräusche liegen nah beieinander.</p>
+        <p><b>Score-Landkarte</b> im Hintergrund: Grün = hier sagt das Verfahren „normal“, Gelb bis Rot = „auffällig“. Dafür wurde dasselbe Verfahren zusätzlich auf den 2 Bildachsen trainiert.</p>
+        <p id="bild-verfahren-text"></p>
+        <p><b>Achtung</b>: Das Modell rechnet mit <span id="bild-dim">vielen</span> Merkmalen. Das Bild ist nur ein „Schatten“ auf 2 Achsen (PCA) und zeigt <span id="bild-erklaert">einen Teil</span> der Unterschiede. Ein Punkt kann im Bild nah wirken und trotzdem auffällig sein.</p>
+      </details>
+      <h3>ROC-Kurve</h3>
+      <canvas id="roc-bild" class="voll" width="640" height="300"></canvas>
+      <p class="klein">Jeder Punkt der Kurve ist eine mögliche Schwelle: links unten = sehr hohe Schwelle (nichts wird gemeldet), rechts oben = sehr niedrige (alles wird gemeldet). Je näher die Kurve an die <b>linke obere Ecke</b> kommt, desto besser. Die gestrichelte Linie ist reines Raten. Grau = die anderen Modelle, roter Punkt = Schwelle 1,0.</p>
+      <h3>Scores je Gruppe</h3>
+      <div class="tabellen-rahmen">
+      <table class="tabelle" id="auswertung">
+        <thead><tr><th>Bezeichnung</th><th>Verwendung</th><th>Fenster</th><th>Mittel</th><th>Max</th><th>über 1,0</th><th>Verteilung (0 … 5)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      </div>
+      <p class="klein">Normale Testaufnahmen sollten kleine Scores haben (selten über 1,0). Fehlerfälle sollten deutlich höhere Scores haben.</p>
+    </section>
+    </div>
+   </div>
+  </main>
+
+  <!-- ===== Reiter Einstellungen ===== -->
+  <main id="tab-einstellungen" class="tabpage hidden">
+    <section class="karte">
+      <h2>Mikrofon</h2>
+      <div class="formular">
+        <label>Mikrofon
+          <select id="mikrofon"></select>
+        </label>
+        <label>Abtastrate (Messwerte pro Sekunde)
+          <select id="abtastrate">
+            <option>8000</option><option>16000</option><option>22050</option><option>44100</option><option>48000</option>
+          </select>
+        </label>
+      </div>
+      <div class="knoepfe"><button id="btn-mic-speichern">Übernehmen</button></div>
+      <div id="geraete" class="klein"></div>
+    </section>
+
+    <div id="modell-warnung" class="warnung hidden"></div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
