@@ -12,7 +12,7 @@ nutzbar, man kann also klein anfangen und später erweitern.
 | **0 · Nur Browser** | nichts, nur Internetzugang | keine | Kapitel lesen, Quiz, Glossar, Zwilling-Demo, Agentenabläufe als Diagramm, n8n-Werkstatt |
 | **1 · Raspberry Pi** | Raspberry Pi 4/5 mit Docker-Stack | ca. 1 Stunde | eigener Leitstand, MQTT, Node-RED, Datenbanken, Grafana, Forgejo für agiles Arbeiten |
 | **2 · Akustik** | Arduino UNO Q, USB-Mikrofon/Webcam, PD-Dockingstation | ca. 1–2 Stunden | echte Messdaten, Machine Learning, Anomalie-Erkennung |
-| **3 · Echte SPS** | eine oder mehrere SPSen mit OPC-UA-Server | je nach Anlage | Industrie-4.0-Datenerhebung, Stationsteams, digitaler Zwilling mit eigenen Daten |
+| **3 · Echte SPS** | eine oder mehrere SPSen mit OPC-UA-Server | je nach Anlage mehrere Jahre | Industrie-4.0-Datenerhebung, Stationsteams, digitaler Zwilling mit eigenen Daten |
 | **4 · Agenten** | nichts Neues: n8n läuft auf dem Pi; optional LM Studio oder Claude Desktop | ca. 30 Minuten | Agenten als n8n-Workflows mit A2A und LAP, MCP |
 | **5 · Data Lake** | zweiter, stärkerer Rechner mit Docker | ca. 1 Stunde | Lakehouse mit MinIO, Nessie, Spark/Jupyter |
 
