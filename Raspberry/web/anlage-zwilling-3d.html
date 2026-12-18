@@ -329,7 +329,7 @@ STATIONS.forEach(s=>{buildCommon(s);(BUILD[s.type]||(()=>{}))(s);
  if(s.glb)loader.load(s.glb,gl=>{s.g.add(gl.scene);s.ph.visible=false},undefined,e=>console.warn('GLB',s.glb,e))});
 [[XR,1],[XR,-1],[XL,1],[XL,-1]].forEach(([x,sg])=>{const a=.45,b=ZB-.1,len=b-a;belt(scene,len,x,sg*(a+len/2),PI/2)});
 /* ---------- Leitstand: MLT (mobiler Lerntrainer) mit S7-1500, HMI, Switch, großem Touchbildschirm (Webshop/MES) und Ablage mit der Datenkrake ---------- */
-const MLT={ip:''}; // IP des Leitstands fürs Schild, sobald bekannt
+const MLT={ip:'192.168.36.1'}; // IP des Leitstands fürs Schild, sobald bekannt
 (function buildMLT(){const g=new THREE.Group();g.position.set(C(2),0,ZT-2.3);scene.add(g);MLT.g=g; // hinter der oberen Reihe auf Höhe Handling, Blick zur Anlage
  const W2=.62,D2=.3,post=.035;
  [-1,1].forEach(a=>{box(post,1.95,post,alu,a*W2,.08+1.95/2,-D2,g); // Gestänge nur hinten, vorne offen
