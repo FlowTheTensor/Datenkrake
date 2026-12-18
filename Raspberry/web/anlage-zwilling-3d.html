@@ -257,13 +257,15 @@ const BUILD={
  abfuellen(s){buildLift(s);
   // Waage unter dem Band
   box(.16,.08,.16,M(0xc4c9ce,{metalness:.35,roughness:.3}),0,BY-.2,0,s.ph);
-  // drei Kugelvorräte mit Weiche und Trichter
-  box(.04,.78,.04,alu,0,BY+.155,-.26,s.ph);box(.08,.01,.08,dark,0,BY-.23,-.26,s.ph);box(.36,.03,.04,alu,0,BY+.5,-.26,s.ph);
-  s.res=BALLS.map((b,i)=>{const x=(i-1)*.1,z=-.17;const t=cyl(BR+.005,.16,glass(0xffffff),x,BY+.58,z,s.ph,true);t.castShadow=false;
-   const st=[];for(let k=0;k<6;k++){const m=ball(b,s.g);m.position.set(x,BY+.513+k*2*BR,z);st.push(m)}return {x,z,st}});
-  const fn=new THREE.Mesh(new THREE.CylinderGeometry(.05,.012,.07,24,1,true),M(0xdde1e4,{metalness:.35,roughness:.3,side:THREE.DoubleSide}));fn.position.set(0,BY+.38,-.12);s.ph.add(fn);
-  cyl(.008,.2,glass(0xffffff),0,BY+.27,-.06,s.ph,true).rotation.x=-.55;
-  cyl(.012,.06,dark,0,BY+.17,0,s.ph);
+  // wie real: oben ein Einfülltrichter mit 3 Kammern, darunter drei Kugelmagazine dicht nebeneinander, unten die Vereinzelung direkt über der Dose
+  { const blu=M(0x1f4fb0,{metalness:.2,roughness:.4}),hop=M(0x4a4d52,{roughness:.6,side:THREE.DoubleSide}),MZ=s.MZ=-.035,MS=s.MS=2*BR+.007,Y0=s.Y0=BY+.135,YT=BY+.37;
+   box(.07,YT-BY-.07,.008,blu,0,(YT+BY+.07)/2,MZ-BR-.01,s.ph);box(.022,.5,.022,blu,.06,BY+.1,MZ-BR-.02,s.ph);box(.008,YT-BY-.1,.03,blu,.04,(YT+BY+.1)/2,MZ-.004,s.ph); // blauer Halter
+   [-1.5,-.5,.5,1.5].forEach(k=>box(.003,YT-BY-.11,.003,alu,k*MS,(YT+BY+.11)/2,MZ+BR+.003,s.ph)); // Führungsstäbe vorne
+   s.res=BALLS.map((b,i)=>{const x=(i-1)*MS,z=MZ;const t=cyl(BR+.0022,YT-BY-.11,glass(0xffffff),x,(YT+BY+.11)/2,z,s.ph,true);t.castShadow=false;
+    const st=[];for(let k=0;k<14;k++){const m=ball(b,s.g);m.position.set(x,Y0+k*2*BR,z);st.push(m)}return {x,z,st}});
+   box(.07,.03,.035,dark,0,BY+.105,MZ,s.ph); // Vereinzelung
+   const h=new THREE.Mesh(new THREE.CylinderGeometry(.11,.03,.09,4,1,true),hop);h.rotation.y=PI/4;h.scale.set(1.35,1,.75);h.position.set(0,YT+.065,MZ);h.castShadow=true;s.ph.add(h); // Einfülltrichter
+   [-1,1].forEach(a=>box(.003,.085,.11,hop,a*.034,YT+.068,MZ,s.ph));box(.06,.03,.025,hop,0,YT+.005,MZ,s.ph)}
   // Waagenanzeige
   s.dc=document.createElement('canvas');s.dc.width=256;s.dc.height=96;s.dt=new THREE.CanvasTexture(s.dc);s.dt.colorSpace=THREE.SRGBColorSpace;
   const dm=new THREE.Mesh(new THREE.PlaneGeometry(.16,.06),new THREE.MeshBasicMaterial({map:s.dt}));dm.position.set(.36,BY-.14,.22);s.g.add(dm);box(.18,.08,.03,dark,.36,BY-.14,.2,s.g);
@@ -320,7 +322,7 @@ const BUILD={
   s.stored=[]}
 };
 function fillLids(s,only){s.mags=s.mags||LIDS.map(()=>[]);LIDS.forEach((l,i)=>{if(only!=null&&only!==i)return;s.mags[i].forEach(c=>c.removeFromParent());s.mags[i]=[];const [x,z]=magXZ(l.a);for(let k=0;k<10;k++){const c=makeLid(i);c.position.copy(W(s,x,s.magBase+k*LIDH,z));s.mags[i].push(c)}})}
-function fillBalls(s){s.res.forEach((r,i)=>{r.st.forEach(m=>m.removeFromParent());r.st=[];for(let k=0;k<6;k++){const m=ball(BALLS[i],s.g);m.position.set(r.x,BY+.513+k*2*BR,r.z);r.st.push(m)}})}
+function fillBalls(s){s.res.forEach((r,i)=>{r.st.forEach(m=>m.removeFromParent());r.st=[];for(let k=0;k<14;k++){const m=ball(BALLS[i],s.g);m.position.set(r.x,s.Y0+k*2*BR,r.z);r.st.push(m)}})}
 document.fonts&&Promise.all([document.fonts.load('700 40px Quicksand'),document.fonts.load('400 20px Inter')]).then(()=>plaqueDraws.forEach(d=>d())).catch(()=>{});
 const loader=new GLTFLoader();
 STATIONS.forEach(s=>{buildCommon(s);(BUILD[s.type]||(()=>{}))(s);
@@ -450,8 +452,8 @@ const PROC={
   const c=P.userData.can;
   for(let k=0;k<N;k++){const m=r.st.shift();shift(r.st,-2*BR,.2);const a=s.g.worldToLocal(m.getWorldPosition(V(0,0,0)));
    const cp=s.g.worldToLocal(c.getWorldPosition(V(0,0,0)));const end=V(cp.x+[-.016,.016,0][k],cp.y+BR+.016+(k==2?BR*1.4:0),cp.z+[0,0,.012][k]);
-   const mid=V(0,BY+.36,-.12);
-   await tween(.55,t=>{if(t<.5){m.position.lerpVectors(a,mid,t*2)}else{m.position.lerpVectors(mid,end,(t-.5)*2)}});c.attach(m)}
+   const mid=V(a.x,BY+.09,a.z);
+   await tween(.4,t=>{if(t<.4){m.position.lerpVectors(a,mid,t/.4)}else{m.position.lerpVectors(mid,end,(t-.4)/.6)}});c.attach(m)}
   step(s,'Werkstückträger fährt erneut hoch zum Wiegen');await weigh(`Gewicht befüllt (${N} Kugeln ${b.name})`,TARA+N*b.m);
   P.userData.data=`Kugeln ${b.name}, leer ${fmt(TARA)} g, befüllt ${fmt(TARA+N*b.m)} g`;await wait(.3);s.weight=null;s.drawW()},
  async transfer(s){
