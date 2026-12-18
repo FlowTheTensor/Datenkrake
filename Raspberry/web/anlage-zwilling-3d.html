@@ -564,7 +564,7 @@ const destSel=document.getElementById('dest'),bStart=document.getElementById('bS
 const home={p:cam.position.clone(),t:ctl.target.clone()};let tpDir=V(1,0,0),tpLook=null,lastP=null;
 function ringDir(p,o){const n=.08;if(p.x<XL-n)return o.set(-1,0,0);if(Math.abs(p.x-XR)<n&&p.z<ZB-n&&p.z>ZT+n)return o.set(0,0,-1);if(Math.abs(p.x-XL)<n&&p.z<ZB-n&&p.z>ZT+n)return o.set(0,0,1);
  return o.set(p.z>0?1:-1,0,0)} // unten nach rechts, rechts nach hinten, oben nach links, links nach vorn; Stich zum Hochregallager nach links
-const tpOff=V(0,0,1),TP_DIST=.45,TP_EL=.36;let tpZoom=1; // Zoom in der Third-Person-Ansicht (Mausrad oder Zwei-Finger-Geste)
+const tpOff=V(0,0,1),TP_DIST=.45,TP_EL=.36;let tpZoom=2.6; // Zoom (Voreinstellung nach Eckels Referenzbild) in der Third-Person-Ansicht (Mausrad oder Zwei-Finger-Geste)
 {const el=renderer.domElement,zoomBy=f=>{tpZoom=Math.min(5,Math.max(.3,tpZoom*f))},pts=new Map();let pd=0;
  el.addEventListener('wheel',e=>{if(camMode.value!=='third')return;e.preventDefault();zoomBy(Math.exp(e.deltaY*.0012))},{passive:false,capture:true});
  el.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);pd=0});
@@ -647,7 +647,10 @@ function frame(){
  if(camMode.value=='third'&&lastP){ // Third-Person: Blick von rechts (in Fahrtrichtung) flach auf den Träger, also auf die Außenseite der Anlage; um Ecken schwenkt die Kamera mit
   ringDir(lastP,tpDir); // Fahrtrichtung aus der Lage im Ring, gilt auch beim Halten und nach dem Spulen
   const tg=lastP.clone().add(V(0,.035,0)),want=V(-tpDir.z,0,tpDir.x);
-  if(!tpLook){tpOff.copy(want);tpLook=1}else{tpOff.lerp(want,Math.min(1,dt*2.5));if(tpOff.lengthSq()<1e-6)tpOff.copy(want);tpOff.normalize()}
+  if(lastP.x<XL-.08&&lastP.z>0)want.set(0,0,1); // Stich zum Hochregallager (unten): weiter von außen schauen
+  if(!tpLook){tpOff.copy(want);tpLook=1}else{ // über den Winkel drehen, damit auch eine Kehrtwende (Gegenrichtung) sauber schwenkt
+   const a=Math.atan2(tpOff.z,tpOff.x);let d=Math.atan2(want.z,want.x)-a;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>PI-.01)d=PI-.01;
+   const b=a+d*Math.min(1,dt*2.5);tpOff.set(Math.cos(b),0,Math.sin(b))}
   ctl.target.copy(tg);cam.position.copy(tg).addScaledVector(tpOff,TP_DIST*tpZoom*Math.cos(TP_EL)).add(V(0,TP_DIST*tpZoom*Math.sin(TP_EL),0))}
  if(camMode.value=='follow'&&P){const p=P.getWorldPosition(V(0,0,0));const k=Math.min(1,dt*2),dx=(p.x-ctl.target.x)*k,dz=(p.z-ctl.target.z)*k;ctl.target.x+=dx;ctl.target.z+=dz;cam.position.x+=dx;cam.position.z+=dz}
  ctl.update();if(REAL.on&&REAL.comp){if(++REAL.tick%30==0)realScene();REAL.comp.render()}else renderer.render(scene,cam);requestAnimationFrame(frame)}
