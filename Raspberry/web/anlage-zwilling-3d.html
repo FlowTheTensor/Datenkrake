@@ -910,7 +910,11 @@ async function realInit(){
 /* Tiefenunschärfe: scharf ist, worauf die Kamera schaut (Ziel der Steuerung), der Hintergrund wird deutlich weich */
 async function initDOF(){const [{EffectComposer},{RenderPass},{BokehPass},{OutputPass}]=await Promise.all([import('three/addons/postprocessing/EffectComposer.js'),import('three/addons/postprocessing/RenderPass.js'),import('three/addons/postprocessing/BokehPass.js'),import('three/addons/postprocessing/OutputPass.js')]);
  const c=new EffectComposer(renderer);c.addPass(new RenderPass(scene,cam));DOF.pass=new BokehPass(scene,cam,DOF.par);c.addPass(DOF.pass);c.addPass(new OutputPass());DOF.comp=c;realSize()}
-function dofFocus(){const f=cam.position.distanceTo(ctl.target);[DOF.pass,REAL.bokeh].forEach(p=>{if(p){p.uniforms.focus.value=f;p.uniforms.aperture.value=DOF.par.aperture*Math.min(1,Math.max(.12,Math.pow(1.8/f,1.5))); // aus der Nähe stark, in der Übersicht schwächer
+/* Glas und andere transparente Teile nicht in die Tiefenkarte der Unschärfe schreiben, sonst bleibt alles dahinter scharf */
+function dofGlassSafe(p){if(!p||p.__gs)return;p.__gs=1;const r=p.render.bind(p);let list=[],n=0;
+ p.render=(...a)=>{if(n--<=0){list=[];scene.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)&&(o.material.transparent||o.material.transmission>0))list.push(o)});n=60}
+  const vis=list.map(o=>o.visible);list.forEach(o=>o.visible=false);try{r(...a)}finally{list.forEach((o,i)=>o.visible=vis[i])}}}
+function dofFocus(){dofGlassSafe(DOF.pass);dofGlassSafe(REAL.bokeh);const f=cam.position.distanceTo(ctl.target);[DOF.pass,REAL.bokeh].forEach(p=>{if(p){p.uniforms.focus.value=f;p.uniforms.aperture.value=DOF.par.aperture*Math.min(1,Math.max(.12,Math.pow(1.8/f,1.5))); // aus der Nähe stark, in der Übersicht schwächer
   p.enabled=DOF.on}})}
 function realSize(){if(DOF.comp)DOF.comp.setPixelRatio(renderer.getPixelRatio()),DOF.comp.setSize(view.clientWidth,view.clientHeight);if(!REAL||!REAL.comp)return;const w=view.clientWidth,h=view.clientHeight;REAL.comp.setPixelRatio(renderer.getPixelRatio());REAL.comp.setSize(w,h)}
 async function setReal(on){REAL.on=on;window.__realOn=on;realBox.checked=on;try{localStorage.setItem('zwilling3d-real',on?'1':'0')}catch(e){}
