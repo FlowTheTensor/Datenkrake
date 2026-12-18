@@ -190,7 +190,7 @@ function plaque(s){const w=Math.min(.62,s.len-.16),c=document.createElement('can
  box(w+.02,.11,.004,alu,0,BY-.33,.25,s.g)}
 
 /* ---------- Werkstücke ---------- */
-const palletMat=M(0x3b4a5a),canMat=M(0xf4f4f1,{metalness:0,roughness:.35}),canIn=M(0x151515,{metalness:0,roughness:.6,side:THREE.BackSide}),LIDS=[{name:'rot',c:0xd63b3b,a:PI},{name:'grün',c:0x348054,a:5*PI/4},{name:'blau',c:0x2c5c96,a:3*PI/2}] /* Schwenkbereich 180° (PI..2PI, Band bei 2PI), Türme über 90° verteilt */;LIDS.forEach(l=>l.mat=M(l.c,{metalness:.3,roughness:.4}));
+const palletMat=M(0x3b4a5a),canMat=M(0xf4f4f1,{metalness:0,roughness:.35}),canIn=M(0x151515,{metalness:0,roughness:.6,side:THREE.BackSide}),LIDS=[{name:'rot',c:0xd63b3b,a:3*PI/2},{name:'grün',c:0x348054,a:5*PI/4},{name:'blau',c:0x2c5c96,a:PI}] /* Schwenkbereich 180° (PI..2PI, Band bei 2PI), Türme über 90° verteilt */;LIDS.forEach(l=>l.mat=M(l.c,{metalness:.3,roughness:.4}));
 const MAG=.075,magMat=M(0xe4e7ea,{metalness:.45,roughness:.28});
 let palletNo=0;
 function makePallet(){const g=new THREE.Group();g.userData={id:'WT-'+String(++palletNo).padStart(2,'0'),rec:[]};box(PW,PH,PW,palletMat,0,PH/2,0,g);cyl(.012,.012,dark,0,PH+.006,0,g);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>cyl(.009,.004,magMat,a*MAG,PH+.002,c*MAG,g));scene.add(g);return g} // Magnete an den 4 Ecken
