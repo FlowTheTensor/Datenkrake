@@ -317,6 +317,43 @@ const loader=new GLTFLoader();
 STATIONS.forEach(s=>{buildCommon(s);(BUILD[s.type]||(()=>{}))(s);
  if(s.glb)loader.load(s.glb,gl=>{s.g.add(gl.scene);s.ph.visible=false},undefined,e=>console.warn('GLB',s.glb,e))});
 [[XR,1],[XR,-1],[XL,1],[XL,-1]].forEach(([x,sg])=>{const a=.45,b=ZB-.1,len=b-a;belt(scene,len,x,sg*(a+len/2),PI/2)});
+/* ---------- Leitstand: MLT (mobiler Lerntrainer) mit S7-1500, HMI, Switch, großem Touchbildschirm (Webshop/MES) und Ablage mit der Datenkrake ---------- */
+const MLT={};
+(function buildMLT(){const g=new THREE.Group();g.position.set(C(.5),0,ZT-1.15);scene.add(g);MLT.g=g; // hinter der oberen Reihe, Blick zur Anlage
+ const W2=.62,D2=.3,post=.035;
+ [-1,1].forEach(a=>[-1,1].forEach(b=>{box(post,1.95,post,alu,a*W2,.08+1.95/2,b*D2,g);cyl(.035,.03,dark,a*W2,.035,b*D2,g).rotation.x=PI/2})); // Pfosten und Rollen
+ [.12,.78,1.0,2.02].forEach(y=>[-1,1].forEach(b=>box(2*W2+post,post,post,alu,0,y,b*D2,g)));[-1,1].forEach(a=>[.12,.78,2.02].forEach(y=>box(post,post,2*D2,alu,a*W2,y,0,g)));
+ box(2*W2,.02,2*D2,M(0xdde1e4,{metalness:.35,roughness:.3}),0,.79,0,g); // Ablage
+ box(2*W2,.02,2*D2,M(0xdde1e4,{metalness:.35,roughness:.3}),0,.13,0,g); // unten
+ const plate=M(0xc9ced2,{metalness:.3,roughness:.4});box(2*W2-.02,.9,.01,plate,0,1.47,-D2+.03,g); // Montageplatte
+ box(2*W2-.1,.035,.03,alu,0,1.62,-D2+.05,g);box(2*W2-.1,.035,.03,alu,0,1.18,-D2+.05,g); // Hutschienen
+ const s7=M(0x2a2f33,{roughness:.5});for(let i=0;i<7;i++)box(i?.035:.07,.13,.09,s7,-.5+(i?.07+i*.04:0),1.62,-D2+.1,g); // S7-1500 mit Baugruppen
+ box(.16,.04,.005,M(0x3fa34d,{emissive:0x3fa34d,emissiveIntensity:.6}),-.38,1.7,-D2+.146,g);
+ box(.22,.035,.07,M(0x2c5c96,{roughness:.4}),.3,1.62,-D2+.08,g);for(let i=0;i<8;i++)box(.012,.01,.004,M(0x39ff6a,{emissive:0x39ff6a,emissiveIntensity:1}),.21+i*.025,1.63,-D2+.117,g); // Netzwerkswitch
+ const hmiC=document.createElement('canvas');hmiC.width=512;hmiC.height=320;const hmiT=new THREE.CanvasTexture(hmiC);hmiT.colorSpace=THREE.SRGBColorSpace;
+ box(.32,.22,.04,M(0x23272b,{roughness:.4}),0,1.2,-D2+.06,g);const hmi=new THREE.Mesh(new THREE.PlaneGeometry(.28,.175),new THREE.MeshBasicMaterial({map:hmiT,toneMapped:false}));hmi.position.set(0,1.2,-D2+.081);g.add(hmi); // HMI
+ const tvC=document.createElement('canvas');tvC.width=1280;tvC.height=720;const tvT=new THREE.CanvasTexture(tvC);tvT.colorSpace=THREE.SRGBColorSpace;
+ box(1.0,.6,.05,M(0x15171a,{roughness:.3}),0,2.36,0,g);const tv=new THREE.Mesh(new THREE.PlaneGeometry(.95,.535),new THREE.MeshBasicMaterial({map:tvT,toneMapped:false}));tv.position.set(0,2.36,.026);g.add(tv); // Touchbildschirm
+ box(.06,.32,.04,alu,0,2.04,-.03,g);
+ // Schild
+ const pc=document.createElement('canvas');pc.width=1024;pc.height=110;const pg=pc.getContext('2d');pg.fillStyle='#fbf9f5';pg.fillRect(0,0,1024,110);pg.fillStyle='#c81e3a';pg.fillRect(0,0,26,110);pg.fillStyle='#1d1d1c';pg.font='700 54px Quicksand, Arial, sans-serif';pg.fillText('Leitstand (MLT)',50,58);pg.font='400 30px Inter, Arial, sans-serif';pg.fillStyle='#5b5852';pg.fillText('S7-1500 · HMI · Switch · Webshop/MES · Datenkrake',50,96);
+ const pt=new THREE.CanvasTexture(pc);pt.colorSpace=THREE.SRGBColorSpace;const pl=new THREE.Mesh(new THREE.PlaneGeometry(.62,.067),new THREE.MeshStandardMaterial({map:pt,roughness:.6}));pl.position.set(0,.7,D2+.02);g.add(pl);
+ // Datenkrake (Raspberry Pi 5 im gedruckten Gehäuse) auf der Ablage
+ loader.load('models/datenkrake_pi5.glb',gl=>{const m=gl.scene;m.position.set(.35,.8,.05);m.rotation.y=-.3;m.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();if(o.material)o.material=M(o.name.includes('deckel')||(o.parent&&o.parent.name.includes('deckel'))?0xc81e3a:0x6e7680,{roughness:.5})}});g.add(m);MLT.pi=m},undefined,e=>console.warn('Datenkrake GLB',e));
+ box(.3,.02,.2,M(0x2b2d30,{roughness:.4}),-.3,.81,.02,g); // Laptop-Ablage (Tastatur)
+ // Bildschirminhalte: großer Bildschirm = MES-Übersicht, HMI = Stationsstatus
+ MLT.draw=()=>{const c=tvC.getContext('2d');c.fillStyle='#fbf9f5';c.fillRect(0,0,1280,720);c.fillStyle='#c81e3a';c.fillRect(0,0,1280,90);
+  c.fillStyle='#fff';c.font='700 48px Quicksand, Arial, sans-serif';c.fillText('MES · Fertigungsauftrag',40,62);
+  const p=P&&P.userData;c.fillStyle='#1d1d1c';c.font='700 44px Inter, Arial, sans-serif';
+  c.fillText(p&&p.order?`Auftrag ${p.order} · Träger ${p.id}`:'Kein Auftrag aktiv',40,170);c.font='400 34px Inter, Arial, sans-serif';c.fillStyle='#5b5852';
+  c.fillText(p&&p.dest?'Ziel: '+p.dest:'',40,225);c.fillStyle='#1d1d1c';const st=(stepEl.textContent||'').slice(0,60);c.fillText(st,40,300);
+  STATIONS.forEach((s,i)=>{const x=40+(i%5)*244,y=380+Math.floor(i/5)*150,on=Object.values(s.S).some(o=>o.v);c.fillStyle=on?'#348054':'#e7e1d6';c.fillRect(x,y,224,120);c.fillStyle=on?'#fff':'#1d1d1c';c.font='700 24px Inter, Arial, sans-serif';
+   const w=s.name.split(' ');c.fillText(w[0],x+12,y+44);c.font='400 22px Inter, Arial, sans-serif';c.fillText(w.slice(1).join(' ').slice(0,18),x+12,y+78)});
+  tvT.needsUpdate=true;
+  const h=hmiC.getContext('2d');h.fillStyle='#0f2230';h.fillRect(0,0,512,320);h.fillStyle='#4aa3ff';h.font='700 30px Inter, Arial, sans-serif';h.fillText('HMI · Anlage',20,44);
+  h.fillStyle='#fff';h.font='400 24px Inter, Arial, sans-serif';h.fillText(`Zyklen: ${typeof cyc!=='undefined'?cyc:0}`,20,100);h.fillText(running?'Betrieb: AUTOMATIK':'Betrieb: HALT',20,140);h.fillStyle=running?'#39ff6a':'#ffb020';h.beginPath();h.arc(460,130,22,0,7);h.fill();
+  h.fillStyle='#9fb3c4';h.font='400 20px Inter, Arial, sans-serif';h.fillText(fmt(simT)+' s',20,290);hmiT.needsUpdate=true};
+})();
 
 /* ---------- Transportweg: Rechteckring mit Stichstrecken links ---------- */
 const L1=XR-XL,L2=ZB-ZT,TOT=2*(L1+L2),e=1e-3;
@@ -566,6 +603,7 @@ function frame(){
   if(s.tw&&s.tw[0].vz)s.tw.forEach((t,i)=>t.vz.forEach(b=>b.position.z=b.userData.k*(b.userData.r+.01+s.vzOpen[i]*.03)));
   s.rfMat.emissiveIntensity=simT-s.rfT>=0&&simT-s.rfT<.5?3:0;});
  syncMech();
+ if((MLT.tk=(MLT.tk||0)+1)%15==0)MLT.draw();
  drawSigs();clockEl.textContent=fmt(simT)+(SRC.v==='demo'?' s Simulationszeit':D.live?' s seit Live-Start':' s seit Beginn der Aufzeichnung');
  let mx;if(SRC.v==='demo'){maxT=Math.max(maxT,simT,CHAP.length?CHAP[CHAP.length-1].t:0);mx=Math.max(120,Math.ceil((maxT+10)/10)*10)}else mx=dataMax();if(+tl.max!==mx)tl.max=mx;drawChap(mx);
  if(!dragging&&seekTo==null){tl.value=simT;tlOut.textContent=fmt(simT)+' s'}
