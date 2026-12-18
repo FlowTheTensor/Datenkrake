@@ -194,7 +194,8 @@ function plaque(s){const w=Math.min(.62,s.len-.16),c=document.createElement('can
 const palletMat=M(0x1d1e20,{roughness:.6}),canMat=M(0xf4f4f1,{metalness:0,roughness:.35}),canIn=M(0x151515,{metalness:0,roughness:.6,side:THREE.BackSide}),LIDS=[{name:'rot',c:0xd63b3b,a:3*PI/2},{name:'grün',c:0x348054,a:5*PI/4},{name:'blau',c:0x2c5c96,a:PI}] /* Schwenkbereich 180° (PI..2PI, Band bei 2PI), Türme über 90° verteilt */;LIDS.forEach(l=>l.mat=M(l.c,{metalness:.3,roughness:.4}));
 const MAG=.075,magMat=M(0xe4e7ea,{metalness:.45,roughness:.28});
 let palletNo=0;
-function makePallet(){const g=new THREE.Group();g.userData={id:'WT-'+String(++palletNo).padStart(2,'0'),rec:[]};box(PW,PH,PW,palletMat,0,PH/2,0,g);cyl(.012,.012,dark,0,PH+.006,0,g);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>cyl(.009,.004,magMat,a*MAG,PH+.002,c*MAG,g));scene.add(g);return g} // Magnete an den 4 Ecken
+function makePallet(){const g=new THREE.Group();g.userData={id:'WT-'+String(++palletNo).padStart(2,'0'),rec:[]};box(PW,PH,PW,palletMat,0,PH/2,0,g);{const r0=CANR+.003,h=.012,m=new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(r0+.02,0),new THREE.Vector2(r0+.012,h),new THREE.Vector2(r0,h),new THREE.Vector2(r0,0)],48),palletMat);m.position.y=PH;m.castShadow=m.receiveShadow=true;g.add(m)} // Mulde: erhabener Ring, in dem die Dose sitzt
+ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>cyl(.009,.004,magMat,a*MAG,PH+.002,c*MAG,g));scene.add(g);return g} // Magnete an den 4 Ecken
 function makeCan(){const g=new THREE.Group();cyl(CANR,CANH,canMat,0,CANH/2,0,g,true);cyl(CANR-.0015,CANH-.001,canIn,0,CANH/2+.0005,0,g,true);cyl(CANR-.002,.004,M(0x151515,{roughness:.6}),0,.014,0,g);scene.add(g);return g} /* Dosenunterteil: außen weiß, innen schwarz */
 function makeLid(k){const g=new THREE.Group();cyl(CANR+.003,LIDH,LIDS[k].mat,0,LIDH/2,0,g);scene.add(g);return g}
 const magXZ=a=>[Math.sin(a)*.21,-.21+Math.cos(a)*.21];
@@ -359,7 +360,8 @@ const MLT={};
   const p=P&&P.userData;c.fillStyle='#1d1d1c';c.font='700 44px Inter, Arial, sans-serif';
   c.fillText(p&&p.order?`Auftrag ${p.order} · Träger ${p.id}`:'Kein Auftrag aktiv',40,170);c.font='400 34px Inter, Arial, sans-serif';c.fillStyle='#5b5852';
   c.fillText(p&&p.dest?'Ziel: '+p.dest:'',40,225);c.fillStyle='#1d1d1c';const st=(stepEl.textContent||'').slice(0,60);c.fillText(st,40,300);
-  STATIONS.forEach((s,i)=>{const x=40+(i%5)*244,y=380+Math.floor(i/5)*150,on=Object.values(s.S).some(o=>o.v);c.fillStyle=on?'#348054':'#e7e1d6';c.fillRect(x,y,224,120);c.fillStyle=on?'#fff':'#1d1d1c';c.font='700 24px Inter, Arial, sans-serif';
+  STATIONS.forEach((s,i)=>{const x=40+(i%5)*244,y=380+Math.floor(i/5)*150,rs=p&&p.rec?p.rec.filter(r=>r.st===s.name):null,done=rs?rs.some(r=>r.ev!=='Einfahrt'):s.rfT>0,act=!!(rs&&rs.length&&!done),on=done||act; // Status je Auftrag: erledigt grün, gerade aktiv rot, offen hell
+   c.fillStyle=act?'#c81e3a':done?'#348054':'#e7e1d6';c.fillRect(x,y,224,120);c.fillStyle=on?'#fff':'#1d1d1c';c.font='700 24px Inter, Arial, sans-serif';
    const w=s.name.split(' ');c.fillText(w[0],x+12,y+44);c.font='400 22px Inter, Arial, sans-serif';c.fillText(w.slice(1).join(' ').slice(0,18),x+12,y+78)});
   tvT.needsUpdate=true;
   const h=hmiC.getContext('2d');h.fillStyle='#0f2230';h.fillRect(0,0,512,320);h.fillStyle='#4aa3ff';h.font='700 30px Inter, Arial, sans-serif';h.fillText('HMI · Anlage',20,44);
@@ -556,7 +558,12 @@ const destSel=document.getElementById('dest'),bStart=document.getElementById('bS
 const home={p:cam.position.clone(),t:ctl.target.clone()};let tpDir=V(1,0,0),tpLook=null,lastP=null;
 function ringDir(p,o){const n=.08;if(p.x<XL-n)return o.set(-1,0,0);if(Math.abs(p.x-XR)<n&&p.z<ZB-n&&p.z>ZT+n)return o.set(0,0,-1);if(Math.abs(p.x-XL)<n&&p.z<ZB-n&&p.z>ZT+n)return o.set(0,0,1);
  return o.set(p.z>0?1:-1,0,0)} // unten nach rechts, rechts nach hinten, oben nach links, links nach vorn; Stich zum Hochregallager nach links
-const tpOff=V(0,0,1),TP_DIST=.45,TP_EL=.36; // Abstand und Blickwinkel (~20°) wie im Referenzbild
+const tpOff=V(0,0,1),TP_DIST=.45,TP_EL=.36;let tpZoom=1; // Zoom in der Third-Person-Ansicht (Mausrad oder Zwei-Finger-Geste)
+{const el=renderer.domElement,zoomBy=f=>{tpZoom=Math.min(5,Math.max(.3,tpZoom*f))},pts=new Map();let pd=0;
+ el.addEventListener('wheel',e=>{if(camMode.value!=='third')return;e.preventDefault();zoomBy(Math.exp(e.deltaY*.0012))},{passive:false,capture:true});
+ el.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);pd=0});
+ el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(camMode.value!=='third'||pts.size!==2)return;const [p,q]=[...pts.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(pd)zoomBy(pd/d);pd=d});
+ ['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,e=>{pts.delete(e.pointerId);pd=0}))} // Abstand und Blickwinkel (~20°) wie im Referenzbild
 camMode.onchange=()=>{if(camMode.value!='third'){cam.position.copy(home.p);ctl.target.copy(home.t)}tpLook=null};
 const tl=document.getElementById('tl'),tlOut=document.getElementById('tlOut');
 let maxT=0,seekTo=null,dragging=false;
@@ -624,7 +631,7 @@ function frame(){
   ringDir(lastP,tpDir); // Fahrtrichtung aus der Lage im Ring, gilt auch beim Halten und nach dem Spulen
   const tg=lastP.clone().add(V(0,.035,0)),want=V(-tpDir.z,0,tpDir.x);
   if(!tpLook){tpOff.copy(want);tpLook=1}else{tpOff.lerp(want,Math.min(1,dt*2.5));if(tpOff.lengthSq()<1e-6)tpOff.copy(want);tpOff.normalize()}
-  ctl.target.copy(tg);cam.position.copy(tg).addScaledVector(tpOff,TP_DIST*Math.cos(TP_EL)).add(V(0,TP_DIST*Math.sin(TP_EL),0))}
+  ctl.target.copy(tg);cam.position.copy(tg).addScaledVector(tpOff,TP_DIST*tpZoom*Math.cos(TP_EL)).add(V(0,TP_DIST*tpZoom*Math.sin(TP_EL),0))}
  if(camMode.value=='follow'&&P){const p=P.getWorldPosition(V(0,0,0));const k=Math.min(1,dt*2),dx=(p.x-ctl.target.x)*k,dz=(p.z-ctl.target.z)*k;ctl.target.x+=dx;ctl.target.z+=dz;cam.position.x+=dx;cam.position.z+=dz}
  ctl.update();if(REAL.on&&REAL.comp){if(++REAL.tick%30==0)realScene();REAL.comp.render()}else renderer.render(scene,cam);requestAnimationFrame(frame)}
 /* ---------- Datenquellen: Demo-Lauf, aufgenommene Prozessdaten (CSV), OPC-UA-Demo-Server ---------- */
