@@ -329,7 +329,7 @@ STATIONS.forEach(s=>{buildCommon(s);(BUILD[s.type]||(()=>{}))(s);
  if(s.glb)loader.load(s.glb,gl=>{s.g.add(gl.scene);s.ph.visible=false},undefined,e=>console.warn('GLB',s.glb,e))});
 [[XR,1],[XR,-1],[XL,1],[XL,-1]].forEach(([x,sg])=>{const a=.45,b=ZB-.1,len=b-a;belt(scene,len,x,sg*(a+len/2),PI/2)});
 /* ---------- Leitstand: MLT (mobiler Lerntrainer) mit S7-1500, HMI, Switch, großem Touchbildschirm (Webshop/MES) und Ablage mit der Datenkrake ---------- */
-const MLT={};
+const MLT={ip:''}; // IP des Leitstands fürs Schild, sobald bekannt
 (function buildMLT(){const g=new THREE.Group();g.position.set(C(2),0,ZT-2.3);scene.add(g);MLT.g=g; // hinter der oberen Reihe auf Höhe Handling, Blick zur Anlage
  const W2=.62,D2=.3,post=.035;
  [-1,1].forEach(a=>{box(post,1.95,post,alu,a*W2,.08+1.95/2,-D2,g); // Gestänge nur hinten, vorne offen
@@ -351,8 +351,11 @@ const MLT={};
  const tvC=document.createElement('canvas');tvC.width=1280;tvC.height=720;const tvT=new THREE.CanvasTexture(tvC);tvT.colorSpace=THREE.SRGBColorSpace;
  box(2*W2-.04,.68,.05,M(0x15171a,{roughness:.3}),0,1.67,-D2+.06,g);const tv=new THREE.Mesh(new THREE.PlaneGeometry(2*W2-.08,(2*W2-.08)*9/16),new THREE.MeshBasicMaterial({map:tvT,toneMapped:false}));tv.position.set(0,1.67,-D2+.086);g.add(tv); // Touchbildschirm über dem HMI
  // Schild
- const pc=document.createElement('canvas');pc.width=1024;pc.height=110;const pg=pc.getContext('2d');pg.fillStyle='#fbf9f5';pg.fillRect(0,0,1024,110);pg.fillStyle='#c81e3a';pg.fillRect(0,0,26,110);pg.fillStyle='#1d1d1c';pg.font='700 54px Quicksand, Arial, sans-serif';pg.fillText('Leitstand (MLT)',50,58);pg.font='400 30px Inter, Arial, sans-serif';pg.fillStyle='#5b5852';pg.fillText('S7-1500 · HMI · Switch · Webshop/MES · Datenkrake',50,96);
- const pt=new THREE.CanvasTexture(pc);pt.colorSpace=THREE.SRGBColorSpace;const pl=new THREE.Mesh(new THREE.PlaneGeometry(.62,.067),new THREE.MeshStandardMaterial({map:pt,roughness:.6}));pl.position.set(0,.7,D2+.02);g.add(pl);
+ { /* Schild wie bei den Stationen: Name und IP */ const pc=document.createElement('canvas'),PW2=.62;pc.width=1024;pc.height=Math.round(1024*.1/PW2);const pg=pc.getContext('2d'),H=pc.height;
+  pg.fillStyle='#fbf9f5';pg.fillRect(0,0,1024,H);pg.fillStyle='#c81e3a';pg.fillRect(0,0,26,H);pg.strokeStyle='#9aa1a6';pg.lineWidth=6;pg.strokeRect(3,3,1018,H-6);
+  pg.fillStyle='#1d1d1c';pg.font=`700 ${Math.round(H*.46)}px Quicksand, Arial, sans-serif`;pg.fillText('Leitstand',58,H*.56);
+  pg.font=`400 ${Math.round(H*.2)}px Inter, Arial, sans-serif`;pg.fillStyle='#5d666d';pg.fillText(MLT.ip?'IP '+MLT.ip:'',58,H*.86);
+  const pt=new THREE.CanvasTexture(pc);pt.colorSpace=THREE.SRGBColorSpace;pt.anisotropy=4;const pl=new THREE.Mesh(new THREE.PlaneGeometry(PW2,.1),new THREE.MeshStandardMaterial({map:pt,roughness:.6}));pl.position.set(0,.7,D2+.02);g.add(pl);box(PW2+.02,.11,.004,alu,0,.7,D2+.017,g)}
  // Datenkrake (Raspberry Pi 5 im gedruckten Gehäuse) auf der Ablage
  loader.load('models/datenkrake_pi5.glb',gl=>{const m=gl.scene;m.position.set(-.38,.8,.04);m.rotation.y=.25;m.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();if(o.material)o.material=M(o.name.includes('deckel')||(o.parent&&o.parent.name.includes('deckel'))?0xc81e3a:0x6e7680,{roughness:.5})}});g.add(m);MLT.pi=m},undefined,e=>console.warn('Datenkrake GLB',e));
  box(.3,.02,.2,M(0x2b2d30,{roughness:.4}),.3,.81,.02,g); // Tastatur
@@ -567,6 +570,17 @@ const tpOff=V(0,0,1),TP_DIST=.45,TP_EL=.36;let tpZoom=1; // Zoom in der Third-Pe
  el.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);pd=0});
  el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(camMode.value!=='third'||pts.size!==2)return;const [p,q]=[...pts.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(pd)zoomBy(pd/d);pd=d});
  ['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,e=>{pts.delete(e.pointerId);pd=0}))} // Abstand und Blickwinkel (~20°) wie im Referenzbild
+/* Klick auf eine Station (oder den Leitstand): Kamera fährt dorthin, außer sie folgt gerade dem Träger */
+{const el=renderer.domElement,rc=new THREE.Raycaster(),ndc=new THREE.Vector2();let down=null;
+ el.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+ el.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5||camMode.value!=='free')return;down=null;
+  const r=el.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(ndc,cam);
+  const roots=[...STATIONS.map(s=>s.g),MLT.g],hit=rc.intersectObjects(roots,true)[0];if(!hit)return;
+  let o=hit.object;while(o&&!roots.includes(o))o=o.parent;if(!o)return;
+  const tg=o===MLT.g?o.position.clone().add(V(0,1.1,0)):o.getWorldPosition(V(0,0,0)).setY(BY+.1),dir=cam.position.clone().sub(ctl.target),dist=o===MLT.g?2.6:1.9;
+  dir.setLength(dist);if(dir.y<dist*.35)dir.y=dist*.35;dir.setLength(dist);
+  const p0=cam.position.clone(),t0=ctl.target.clone(),p1=tg.clone().add(dir),T0=performance.now(),D=700;
+  const anim=now=>{const k=Math.min(1,(now-T0)/D),q=k*k*(3-2*k);cam.position.lerpVectors(p0,p1,q);ctl.target.lerpVectors(t0,tg,q);if(k<1&&camMode.value==='free')requestAnimationFrame(anim)};requestAnimationFrame(anim)})}
 camMode.onchange=()=>{if(camMode.value!='third'){cam.position.copy(home.p);ctl.target.copy(home.t)}tpLook=null};
 const tl=document.getElementById('tl'),tlOut=document.getElementById('tlOut');
 let maxT=0,seekTo=null,dragging=false;
