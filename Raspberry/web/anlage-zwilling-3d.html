@@ -32,6 +32,8 @@ aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;
 h2{font:700 16px/1.2 Quicksand,Arial,sans-serif;margin:18px 0 8px}
 h2:first-child{margin-top:0}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[hidden]{display:none!important}
+.balls{display:flex;align-items:center;gap:10px;min-height:40px;font-size:14px}.balls label{gap:5px;min-height:40px}.balls .d{display:inline-block;width:12px;height:12px;border-radius:50%}.balls input{width:52px;min-height:36px;font:15px Inter,sans-serif;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 6px}
 button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 button.pri{background:var(--blue);border-color:var(--blue);color:#fff;min-width:110px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--out);outline-offset:2px}
@@ -87,16 +89,18 @@ tr.on td:first-child{font-weight:600}
 <div id="view"><div id="now"><b id="stepTxt">3D-Ansicht wird geladen …</b><span id="clock">0,0 s</span></div></div>
 <aside>
 <h2>Steuerung</h2>
-<label>Datenquelle <select id="src"><option value="demo">Demo-Lauf (Simulation)</option><option value="csv">Prozessdaten aus CSV</option><option value="opcua">OPC-UA-Demo-Server (live)</option></select></label>
+<label><span aria-hidden="true">🔌</span> Datenquelle <select id="src"><option value="demo">Demo-Lauf (Simulation)</option><option value="csv">Prozessdaten aus CSV</option><option value="opcua">OPC-UA-Demo-Server (live)</option></select></label>
 <label id="prodWrap" hidden>Produktion <select id="prod"></select></label>
 <p class="srcinfo" id="srcInfo" hidden></p>
+<label class="demo-only">Deckelfarbe <select id="lidSel"><option value="0">rot</option><option value="1">grün</option><option value="2">blau</option></select></label>
+<div class="demo-only balls"><span>Kugeln</span><label title="rote Kugeln"><i class="d" style="background:#d63b3b"></i><input type="number" id="nR" min="0" max="5" value="1" aria-label="Anzahl rote Kugeln"></label><label title="grüne Kugeln"><i class="d" style="background:#348054"></i><input type="number" id="nG" min="0" max="5" value="1" aria-label="Anzahl grüne Kugeln"></label><label title="blaue Kugeln"><i class="d" style="background:#2c5c96"></i><input type="number" id="nB" min="0" max="5" value="1" aria-label="Anzahl blaue Kugeln"></label></div>
+<label class="demo-only"><span aria-hidden="true">📦</span> Einlagern in <select id="dest"><option value="hrl">Hochregallager</option><option value="pl2">Palettenlager 2</option><option value="wechsel">abwechselnd</option></select></label>
 <div class="row"><button class="pri" id="bStart">Start</button><button id="bReset">Zurücksetzen</button></div>
-<label class="demo-only">Einlagern in <select id="dest"><option value="hrl">Hochregallager</option><option value="pl2">Palettenlager 2</option><option value="wechsel">abwechselnd</option></select></label>
 <label class="demo-only">Zeitverhalten <select id="timing"><option value="kompakt">kompakt (Unterricht)</option><option value="real">wie die reale Anlage</option></select></label>
 <label class="demo-only">Betriebsart <select id="mode"><option value="loop">Dauerbetrieb</option><option value="one">Ein Zyklus</option></select></label>
 <label><span id="spLbl">Tempo</span> <input type="range" id="speed" min="0.25" max="4" step="0.25" value="1"><output id="spOut">1×</output></label>
+<label><span aria-hidden="true">🎥</span> Kamera <select id="camMode"><option value="free">Übersicht (frei drehbar)</option><option value="follow">Übersicht folgt dem Träger</option><option value="third">Third-Person mit dem Träger</option></select></label>
 <label class="chk"><input type="checkbox" id="real"> Realistische Darstellung</label>
-<label>Kamera <select id="camMode"><option value="free">Übersicht (frei drehbar)</option><option value="follow">Übersicht folgt dem Träger</option><option value="third">Third-Person mit dem Träger</option></select></label>
 <div class="kpi demo-only"><div><b id="kCyc">0</b><span>Zyklen fertig</span></div><div><b id="kTime">–</b><span>letzte Zykluszeit</span></div><div><b id="kMag">0</b><span>eingelagert HRL / PL2</span></div></div>
 <h2>Ablauf</h2>
 <ol id="log"></ol>
@@ -446,19 +450,21 @@ const PROC={
   const c=t.items.shift();P.attach(c);P.userData.can=c;P.userData.data=`Dosenunterteil aus Turm ${i+1}`;await vz(s,i,0);await shift(t.items,-CANH,.35);
   step(s,'Hub senkt die beladene Palette ab');await lift(s,'unten');dropTo(P,BY)},
  async abfuellen(s){
-  const kind=cyc%3,b=BALLS[kind],r=s.res[kind],N=3;
+  const cnt=ballCounts(),N=cnt.reduce((a,b)=>a+b,0),txt=cnt.map((n,k)=>n?`${n}× ${BALLS[k].name}`:'').filter(Boolean).join(', ')||'keine';
   const weigh=async(label,val)=>{s.lift.position.x=0;s.lift.position.y=BY;s.lift.attach(P);await lift(s,'mitte',BY+.025);
    s.weight=null;s.drawW();await wait(.5);s.weight=val;s.drawW();step(s,`${label}: ${fmt(val)} g`);await wait(.6);await lift(s,'unten');dropTo(P,BY)};
   step(s,'Werkstückträger fährt kurz hoch auf die Waage');await weigh('Leergewicht',TARA);
-  step(s,`Kugelfarbe ${b.name} gewählt, ${N} Kugeln werden eingefüllt`);
-  if(r.st.length<N){fillBalls(s)}
-  const c=P.userData.can;
-  for(let k=0;k<N;k++){const m=r.st.shift();shift(r.st,-2*BR,.2);const a=s.g.worldToLocal(m.getWorldPosition(V(0,0,0)));
-   const cp=s.g.worldToLocal(c.getWorldPosition(V(0,0,0)));const end=V(cp.x+[-.016,.016,0][k],cp.y+BR+.016+(k==2?BR*1.4:0),cp.z+[0,0,.012][k]);
-   const mid=V(a.x,BY+.09,a.z);
-   await tween(.4,t=>{if(t<.4){m.position.lerpVectors(a,mid,t/.4)}else{m.position.lerpVectors(mid,end,(t-.4)/.6)}});c.attach(m)}
-  step(s,'Werkstückträger fährt erneut hoch zum Wiegen');await weigh(`Gewicht befüllt (${N} Kugeln ${b.name})`,TARA+N*b.m);
-  P.userData.data=`Kugeln ${b.name}, leer ${fmt(TARA)} g, befüllt ${fmt(TARA+N*b.m)} g`;await wait(.3);s.weight=null;s.drawW()},
+  step(s,`Kugeln werden eingefüllt: ${txt}`);
+  if(s.res.some((r,k)=>r.st.length<cnt[k]))fillBalls(s);
+  const c=P.userData.can;let slot=0;
+  const drop=async(k)=>{const r=s.res[k];for(let q=0;q<cnt[k];q++){const m=r.st.shift(),n=slot++;shift(r.st,-2*BR,.2);const a=s.g.worldToLocal(m.getWorldPosition(V(0,0,0)));
+    const cp=s.g.worldToLocal(c.getWorldPosition(V(0,0,0))),L=Math.floor(n/7),j=n%7,an=j*PI/3+L*.5,rr=j?2*BR+.0012:0;
+    const end=V(cp.x+Math.cos(an)*rr,cp.y+BR+.016+L*1.8*BR,cp.z+Math.sin(an)*rr),mid=V(a.x,BY+.09,a.z);
+    await tween(.4,t=>{if(t<.4){m.position.lerpVectors(a,mid,t/.4)}else{m.position.lerpVectors(mid,end,(t-.4)/.6)}});c.attach(m);await wait(.08)}};
+  await Promise.all([0,1,2].map(drop)); // Kugeln verschiedener Farben fallen gleichzeitig
+  const g=TARA+cnt.reduce((a,n,k)=>a+n*BALLS[k].m,0);
+  step(s,'Werkstückträger fährt erneut hoch zum Wiegen');await weigh(`Gewicht befüllt (${N} Kugeln)`,g);
+  P.userData.data=`Kugeln ${txt}, leer ${fmt(TARA)} g, befüllt ${fmt(g)} g`;await wait(.3);s.weight=null;s.drawW()},
  async transfer(s){
   if(s.robot){step(s,'Durchfahrt, ABB-Cobot ist außer Betrieb');await wait(.4)}
   else{step(s,'Palette wird weitergeleitet');await wait(.4)}},
@@ -470,7 +476,7 @@ const PROC={
   const swing=async to=>{setS(s,to>s.ang?'AM-MB9_SchwenkGUZS':'AM-MB8_SchwenkUZS',1);await lerpTo(s,'ang',to,1);setS(s,'AM-MB8_SchwenkUZS',0);setS(s,'AM-MB9_SchwenkGUZS',0)};
   const hub=async y=>{setS(s,'AM-MB4_Hub1',y<s.armY?1:0);await lerpTo(s,'armY',y,.45);setS(s,'AM-MB4_Hub1',0)};
   const top=BY+.3;
-  const li=cyc%3,L=LIDS[li];
+  const li=+lidSel.value,L=LIDS[li];
   if(!s.mags[li].length){step(s,`Deckelturm ${L.name} leer, wird nachgefüllt`);fillLids(s,li);await wait(.4)}
   step(s,`Saugarm schwenkt zum Deckelturm ${L.name}`);if(Math.abs(s.ang-L.a)>.01)await swing(L.a);
   step(s,`Saugarm holt einen ${L.name}en Deckel`);
@@ -560,6 +566,7 @@ function sense(){
  })}
 
 /* ---------- Bedienung ---------- */
+const lidSel=document.getElementById('lidSel'),ballIn=['nR','nG','nB'].map(id=>document.getElementById(id)),ballCounts=()=>ballIn.map(e=>Math.max(0,Math.min(5,Math.round(+e.value)||0)));
 const destSel=document.getElementById('dest'),bStart=document.getElementById('bStart'),mode=document.getElementById('mode'),sp=document.getElementById('speed'),camMode=document.getElementById('camMode');
 const home={p:cam.position.clone(),t:ctl.target.clone()};let tpDir=V(1,0,0),tpLook=null,lastP=null;
 function ringDir(p,o){const n=.08;if(p.x<XL-n)return o.set(-1,0,0);if(Math.abs(p.x-XR)<n&&p.z<ZB-n&&p.z>ZT+n)return o.set(0,0,-1);if(Math.abs(p.x-XL)<n&&p.z<ZB-n&&p.z>ZT+n)return o.set(0,0,1);
@@ -880,8 +887,8 @@ async function chapPrescan(){if(SRC.v!=='demo')return;reset();runLoop();
  for(let T=20;cyc<1&&T<=600&&SRC.v==='demo';T+=20)await advance(T);
  for(let i=CHAP.length-1;i>=0;i--)if(CHAP[i].t>=cycEnd-1e-6)CHAP.splice(i,1); // nur der erste Zyklus, weitere Marken entstehen beim Abspielen
  if(SRC.v==='demo'){reset();maxT=0}chapDirty=true}
-destSel.addEventListener('change',()=>{if(SRC.v!=='demo')return;for(let i=CHAP.length-1;i>=0;i--)if(CHAP[i].t>simT+1e-6)CHAP.splice(i,1);chapDirty=true;
- if(simT===0&&!running)chapPrescan()}); // anderes Ziellager = anderer Ablauf ab hier
+[destSel,lidSel,...ballIn].forEach(el=>el.addEventListener('change',()=>{if(SRC.v!=='demo')return;for(let i=CHAP.length-1;i>=0;i--)if(CHAP[i].t>simT+1e-6)CHAP.splice(i,1);chapDirty=true;
+ if(simT===0&&!running)chapPrescan()})); // anderes Ziellager, andere Deckelfarbe oder Kugeln = anderer Ablauf ab hier
 const timingSel=document.getElementById('timing');
 timingSel.onchange=()=>{VBD=timingSel.value==='real'?VB_REAL:VBAND;const was=running;reset();maxT=0;CHAP.length=0;chapPrescan().then(()=>{if(was){running=true;runLoop();setBtn()}})};
 await chapPrescan();
