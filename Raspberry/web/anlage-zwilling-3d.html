@@ -324,15 +324,20 @@ STATIONS.forEach(s=>{buildCommon(s);(BUILD[s.type]||(()=>{}))(s);
 const MLT={};
 (function buildMLT(){const g=new THREE.Group();g.position.set(C(2),0,ZT-2.3);scene.add(g);MLT.g=g; // hinter der oberen Reihe auf Höhe Handling, Blick zur Anlage
  const W2=.62,D2=.3,post=.035;
- [-1,1].forEach(a=>[-1,1].forEach(b=>{box(post,1.95,post,alu,a*W2,.08+1.95/2,b*D2,g);cyl(.035,.03,dark,a*W2,.035,b*D2,g).rotation.x=PI/2})); // Pfosten und Rollen
- [.12,.78,1.0,2.02].forEach(y=>[-1,1].forEach(b=>box(2*W2+post,post,post,alu,0,y,b*D2,g)));[-1,1].forEach(a=>[.12,.78,2.02].forEach(y=>box(post,post,2*D2,alu,a*W2,y,0,g)));
+ [-1,1].forEach(a=>{box(post,1.95,post,alu,a*W2,.08+1.95/2,-D2,g); // Gestänge nur hinten, vorne offen
+  [-1,1].forEach(b=>cyl(.035,.03,dark,a*W2,.035,b*D2,g).rotation.x=PI/2); // Rollen
+  box(post,post,2*D2,alu,a*W2,.12,0,g);box(post,.05,2*D2,alu,a*W2,.765,0,g)}); // Fahrgestell, Konsolen der Ablage
+ [.12,.78,1.0,2.02].forEach(y=>box(2*W2+post,post,post,alu,0,y,-D2,g));box(2*W2+post,post,post,alu,0,.12,D2,g);
  box(2*W2,.02,2*D2,M(0xdde1e4,{metalness:.35,roughness:.3}),0,.79,0,g); // Ablage
  box(2*W2,.02,2*D2,M(0xdde1e4,{metalness:.35,roughness:.3}),0,.13,0,g); // unten
  const plate=M(0xc9ced2,{metalness:.3,roughness:.4});box(2*W2-.02,.9,.01,plate,0,1.47,-D2+.03,g); // Montageplatte
  box(2*W2-.1,.035,.03,alu,0,1.18,-D2+.05,g); // Hutschiene
  const s7=M(0x2a2f33,{roughness:.5});for(let i=0;i<7;i++)box(i?.035:.07,.13,.09,s7,-.48+(i?.07+i*.04:0),1.2,-D2+.1,g); // S7-1500 mit Baugruppen, direkt links neben dem HMI
  box(.16,.04,.005,M(0x3fa34d,{emissive:0x3fa34d,emissiveIntensity:.6}),-.36,1.28,-D2+.146,g);
- box(.22,.035,.07,M(0x2c5c96,{roughness:.4}),.36,1.2,-D2+.08,g);for(let i=0;i<8;i++)box(.012,.01,.004,M(0x39ff6a,{emissive:0x39ff6a,emissiveIntensity:1}),.27+i*.025,1.21,-D2+.117,g); // Netzwerkswitch
+ { /* Siemens Managed Switch (SCALANCE), hochkant auf der Hutschiene, Ports zweireihig */
+  const sx=.3,sy=1.2,sz=-D2+.1;box(.075,.16,.1,M(0x3a4047,{roughness:.45}),sx,sy,sz,g);box(.075,.03,.004,M(0x00999a,{roughness:.4}),sx,sy+.065,sz+.052,g);
+  const port=M(0x111315,{roughness:.6}),led=M(0x39ff6a,{emissive:0x39ff6a,emissiveIntensity:1});
+  for(let r=0;r<4;r++)for(let c=0;c<2;c++){box(.022,.018,.006,port,sx-.017+c*.034,sy+.03-r*.028,sz+.052,g);box(.004,.004,.004,led,sx-.03+c*.034,sy+.042-r*.028,sz+.054,g)}}
  const hmiC=document.createElement('canvas');hmiC.width=512;hmiC.height=320;const hmiT=new THREE.CanvasTexture(hmiC);hmiT.colorSpace=THREE.SRGBColorSpace;
  box(.32,.22,.04,M(0x23272b,{roughness:.4}),0,1.2,-D2+.06,g);const hmi=new THREE.Mesh(new THREE.PlaneGeometry(.28,.175),new THREE.MeshBasicMaterial({map:hmiT,toneMapped:false}));hmi.position.set(0,1.2,-D2+.081);g.add(hmi); // HMI
  const tvC=document.createElement('canvas');tvC.width=1280;tvC.height=720;const tvT=new THREE.CanvasTexture(tvC);tvT.colorSpace=THREE.SRGBColorSpace;
