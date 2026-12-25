@@ -1,0 +1,104 @@
+# Objekterkennung · ein CNN findet Dinge im Kamerabild
+
+Auf einem Band stehen Krake, Palette und Dose. Ein kleines neuronales Netz soll sagen, was wo steht. Die Lernsituation zeigt den Weg vom einzelnen Kernel über ein komplettes CNN bis zu FOMO und YOLO und endet mit der Frage, wie gut und wie schnell das Ganze ist.
+
+Das Netz ist echt: Es wurde mit 7600 gezeichneten Szenen trainiert und rechnet live im Browser, sobald man etwas verschiebt. Eine Bibliothek braucht es dafür nicht.
+
+Erstellt für den Unterricht an der Jakob-Preh-Schule ([bsnes.de](https://www.bsnes.de)) im Fach Konzepte der KI (KoKI). Vorher passt der Video-Teil der [Datenvorverarbeitung](https://flowthetensor.github.io/LS-Datenvorverarbeitung/#video).
+
+**Live-Version:** [Hier direkt anschauen](https://flowthetensor.github.io/LS-Objekterkennung/)
+
+---
+
+## Die sieben Themen
+
+| Thema | Link | Was man macht | Kernaussage |
+|---|---|---|---|
+| **1 · Was und wo?** | `#aufgabe` | Band bestücken, vier Arten von Antworten vergleichen | je genauer die Antwort, desto mehr Arbeit beim Beschriften und Rechnen |
+| **2 · Pooling** | `#pooling` | ReLU und Max-Pooling verfolgen, Krake verschieben | nach dem Pooling stört ein kleines Verschieben weniger |
+| **3 · CNN** | `#schichten` | in die Karten aller fünf Schichten schauen, auch vor dem Training | vorn Kanten und Farben, hinten ganze Dinge |
+| **4 · Bekannte Netze** | `#netze` | LeNet, AlexNet, VGG, ResNet, MobileNet, EfficientNet vergleichen | mehr Rechenarbeit heißt nicht automatisch besser |
+| **5 · FOMO** | `#fomo` | Raster beobachten, Dinge eng zusammenstellen | Ort und Anzahl, aber keine Größe. Dicht beieinander wird verschmolzen |
+| **6 · YOLO** | `#yolo` | doppelte Rahmen aussortieren, zwei Regler einstellen | jedes Feld schlägt einen Rahmen vor, NMS räumt auf |
+| **7 · Wie gut?** | `#treffer` | Rahmen vergleichen, Kamerabild verschlechtern, Schwelle und Bandtempo ändern | Genauigkeit gegen Trefferquote, und jedes Bild pro Sekunde zählt |
+
+In der Datenkrake gehören die Themen 1 bis 6 zur CRISP-DM-Phase Modeling, Thema 7 zur Evaluation.
+
+## Welches Modell für den Arduino UNO Q?
+
+Edge Impulse bietet beides an: **FOMO** liefert nur Mittelpunkte, **YOLO-Pro** liefert Rahmen. Beides läuft auf dem UNO Q. Gemessen hat das Marcelo Rovai mit einer USB-Kamera im [Tutorial zur Objekterkennung auf dem UNO Q](https://github.com/Mjrovai/ARDUINO-UNO-Q):
+
+| Modell | Eingabe | Bilder pro Sekunde |
+|---|---|---|
+| FOMO | 160 × 160 | etwa 10 (hier bremst die Kamera) |
+| YOLO-Pro Nano | 320 × 320 | etwa 7,6 |
+| YOLO-Pro Small | 320 × 320 | etwa 3,3 |
+| YOLOX-Nano (vorinstalliert) | 416 × 416 | etwa 1,7 |
+
+Mit der eigenen Kamera und dem eigenen Modell können andere Werte herauskommen, also am besten selbst messen.
+
+## Bedienung
+
+| Eingabe | Wirkung |
+|---|---|
+| Leertaste oder „Abspielen“ | Ablauf starten und anhalten |
+| → | ein Schritt weiter |
+| R oder „Von vorne“ | Thema zurücksetzen |
+| Maus | Dinge auf dem Band verschieben, Karten, Felder und Netze anklicken |
+
+## Ideen für den Unterricht
+
+- **Thema 1:** Welche Antwort braucht man, um Paletten zu zählen? Welche, um sie mit einem Roboterarm zu greifen?
+- **Thema 3:** Einen Filter suchen, der nur bei der Dose aufleuchtet. Was passiert, wenn man die Dose verdeckt?
+- **Thema 5 und 6:** Dieselbe enge Szene mit FOMO und mit YOLO auswerten. Wer zählt richtig?
+- **Thema 7:** Ein übersehenes Teil kostet 100 Euro, ein Fehlalarm 5 Euro. Wo gehört die Schwelle hin?
+- **Palettendetektor:** Wie schnell darf das Band laufen, damit die gestoppte Durchlaufzeit höchstens 0,2 s daneben liegt?
+
+## Dateien
+
+| Datei | Inhalt |
+|---|---|
+| `index.html`, `style.css` | Seite und Gestaltung im Corporate Design der Schule |
+| `basis.js`, `bausteine.js` | gemeinsame Grundlage der KI-Lernsituationen, Texte, Achsen |
+| `themen.js` | die sieben Themen |
+| `krake.js`, `bild.js` | Bild der Datenkrake als Text, Rechnen mit Bildern |
+| `szene.js` | zeichnet das Band mit Krake, Palette und Dose |
+| `netz.js` | Faltung, Pooling, FOMO, YOLO, Doppelte aussortieren |
+| `netz-daten.js` | die trainierten Gewichte mit 8 Bit je Zahl |
+| `feld.js` | Szene zeigen, Dinge schieben, Netz rechnen lassen |
+| `aufgabe.js`, `pooling.js`, `schichten.js`, `netze.js`, `fomo.js`, `yolo.js`, `treffer.js` | je ein Thema |
+| `ui.js`, `sketch.js` | Bedienelemente, Ablauf, Maus und Tastatur |
+
+## Lokal starten
+
+Ordner in VS Code öffnen und `index.html` mit Live Server starten. p5.js liegt bei; ohne Internet werden Systemschriften verwendet.
+
+## Technische Hinweise
+
+- Aufbau des Netzes: fünf Faltungen mit 3 × 3-Filtern (8, 16, 24, 32, 32 Karten), Max-Pooling nach den ersten drei. Ein FOMO-Kopf und ein YOLO-Kopf teilen sich dieses Netz.
+- Der YOLO-Kopf ist vereinfacht: ein Raster und ein Rahmen je Feld. Echte YOLO-Netze sind viel größer und nutzen meist drei Raster.
+- Beim Training kamen auch graue Klötze vor, die das Netz ignorieren soll.
+- Die Testbilder in Thema 7 kamen im Training nicht vor. Sie sind aber genauso gezeichnet, deshalb sind die Ergebnisse besser als mit echten Kamerabildern.
+- Die Zahlen in Thema 4 (Gewichte, Rechenschritte, richtig erkannte Bilder auf ImageNet) stammen aus [torchvision](https://github.com/pytorch/vision), ausgewertet mit den Gewichten der ersten Veröffentlichung. LeNet-5 löste eine andere Aufgabe und steht deshalb nicht im Diagramm.
+
+## Lizenz
+
+[![CC BY 4.0](https://img.shields.io/badge/Lizenz-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/deed.de)
+
+**Objekterkennung** von **Christoph Rothaug, Jakob-Preh-Schule Bad Neustadt**, steht unter der Lizenz [Creative Commons Namensnennung 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.de). Der vollständige Lizenztext steht in der Datei [`LICENSE`](LICENSE).
+
+Du darfst das Material (Quellcode, Texte, Aufgaben und Grafiken) kopieren, weitergeben und verändern, auch kommerziell. Dafür musst du
+
+- den Urheber nennen: *Christoph Rothaug, Jakob-Preh-Schule Bad Neustadt*,
+- auf die Lizenz verlinken: <https://creativecommons.org/licenses/by/4.0/deed.de>,
+- angeben, ob du etwas verändert hast.
+
+Vorschlag für die Namensnennung: *„Objekterkennung“ von Christoph Rothaug, Jakob-Preh-Schule Bad Neustadt, CC BY 4.0, https://github.com/FlowTheTensor/LS-Objekterkennung*
+
+**Ausgenommen** von dieser Lizenz sind:
+
+| Bestandteil | Rechte |
+|---|---|
+| `libraries/p5.min.js` | [p5.js](https://p5js.org), GNU LGPL 2.1 |
+| `assets/logo-jps.png`, `assets/logo-jps-hell.png` | Logo der Jakob-Preh-Schule – alle Rechte bei der Schule |
+| Schriften Quicksand, Inter, JetBrains Mono | über Google Fonts eingebunden, SIL Open Font License 1.1 |
