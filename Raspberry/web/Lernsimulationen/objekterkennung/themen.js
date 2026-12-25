@@ -12,7 +12,7 @@ const SZENARIEN = {
   },
   faltung: {
     name: "Faltung und Pooling",
-    untertitel: "Ein Mittelwertfilter wandert über das Bild, danach bleibt von je vier Feldern das größte",
+    untertitel: "Ein Filterkern wandert über das Bild der Datenkrake, danach bleibt von je vier Pixeln der hellste",
   },
   relu: {
     name: "ReLU",

@@ -55,14 +55,26 @@ function erstelleUi() {
 
   bestuecken("aufgabe", 660);
 
+  const kerne = Object.keys(Q_KERNE).map((id) => [id, Q_KERNE[id].name]);
+  wahlKnoepfe("faltung", kerne.slice(0, 4), 1080, 584, 112, () => qArt, qKernWaehlen);
+  wahlKnoepfe("faltung", kerne.slice(4), 1080, 624, 112, () => qArt, qKernWaehlen);
+  ui.kern = Array.from({ length: 10 }, (_, i) => {
+    const el = i < 9 ? platziere(createInput(""), 1080 + (i % 3) * 68, 676 + Math.floor(i / 3) * 44, 62, "zahl") : platziere(createInput(""), 1200, 814, 78, "zahl");
+    el.attribute("inputmode", "text");
+    el.attribute("aria-label", i < 9 ? `Filterkern Zeile ${Math.floor(i / 3) + 1}, Spalte ${(i % 3) + 1}` : "geteilt durch");
+    el.input(() => qEintragen(i, el.value()));
+    el.elt.addEventListener("focus", () => el.elt.select());
+    el.elt.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") {
+        el.elt.blur();
+      }
+    });
+    gruppe.faltung.push(el);
+    return el;
+  });
   gruppe.faltung.push(
-    knopf(74, 540, 126, "Krake", qKrake, "kopf"),
-    knopf(208, 540, 126, "+ Störpixel", qStoerpixel, "kopf"),
-    knopf(342, 540, 132, "Leeren", () => {
-      laeuft = false;
-      qBild.fill(0);
-    }, "kopf"),
-    verweis(1240, 796, 312, "CNN Explainer öffnen ↗", CNN_EXPLAINER),
+    knopf(806, 547, 222, "Diese Stelle vorrechnen ▶", qVorrechnen, "primaer", "klein"),
+    verweis(1300, 814, 252, "CNN Explainer (englisch) ↗", CNN_EXPLAINER),
   );
 
   regler("relu", 0, 8, 1, 190, 847, 350, () => mSchub, (v) => {
@@ -138,6 +150,13 @@ function aktualisiereUi() {
       zeige(el, id === thema);
     }
   }
+  // Eingabefelder nachführen, außer in das Feld wird gerade getippt
+  ui.kern.forEach((el, i) => {
+    const soll = String(i < 9 ? qKern[i] : qTeiler).replace(".", ",");
+    if (document.activeElement !== el.elt && el.value() !== soll) {
+      el.value(soll);
+    }
+  });
   for (const [el, lies] of ui.regler) {
     if (Number(el.value()) !== lies()) {
       el.value(lies());

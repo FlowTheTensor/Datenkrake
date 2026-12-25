@@ -258,3 +258,22 @@ a.ui:hover,
 a.ui:focus-visible {
   background: var(--accent-dark);
 }
+
+/* Zahlenfelder für den eigenen Filterkern */
+input.ui.zahl {
+  height: 2.5em;
+  margin: 0;
+  padding: 0 0.2em;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  text-align: center;
+}
+
+input.ui.zahl:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

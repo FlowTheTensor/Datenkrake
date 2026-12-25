@@ -94,7 +94,7 @@ function draw() {
 
 const STATUS = {
   aufgabe: "Dinge dazustellen, verschieben und vergleichen, was jede der vier Antworten darüber verrät",
-  faltung: "„Abspielen“ rechnet Feld für Feld vor · Feld anklicken zeigt die Rechnung · im linken Bild Pixel an- und ausschalten",
+  faltung: "„Abspielen“ rechnet eine Stelle vor und wandert dann über das ganze Bild · Filterkern wechseln oder eigene Zahlen eintragen",
   relu: "„Abspielen“ zeigt ReLU und Pooling · danach die Krake unten verschieben und die Prozentzahlen vergleichen",
   schichten: "„Abspielen“ geht durch alle fünf Schichten · Karte anklicken macht sie groß · auch „vor dem Training“ ansehen",
   netze: "„Abspielen“ geht durch die Jahre · Kreis anklicken wählt ein Netz · unten die Zahl der Karten verändern",

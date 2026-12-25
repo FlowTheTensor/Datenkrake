@@ -15,7 +15,7 @@ Erstellt für den Unterricht an der Jakob-Preh-Schule ([bsnes.de](https://www.bs
 | Thema | Link | Was man macht | Kernaussage |
 |---|---|---|---|
 | **1 · Was und wo?** | `#aufgabe` | Band bestücken, vier Arten von Antworten vergleichen | je genauer die Antwort, desto mehr Arbeit beim Beschriften und Rechnen |
-| **2 · Faltung und Pooling** | `#faltung` | Mittelwertfilter Feld für Feld nachrechnen, danach Max-Pooling, eigene Pixel zeichnen | Faltung heißt: neun Pixel mal neun Gewichte, addieren, weiterrücken |
+| **2 · Faltung und Pooling** | `#faltung` | Mittelwertfilter am Bild der Datenkrake Summand für Summand nachrechnen, andere Filterkerne wählen oder selbst eintragen, danach Max-Pooling | Faltung heißt: neun Pixel mal neun Zahlen, addieren, weiterrücken |
 | **3 · ReLU** | `#relu` | Kantenfilter mit Minuszahlen, ReLU und Pooling verfolgen, Krake verschieben | nach dem Pooling stört ein kleines Verschieben weniger |
 | **4 · CNN** | `#schichten` | in die Karten aller fünf Schichten schauen, auch vor dem Training | vorn Kanten und Farben, hinten ganze Dinge |
 | **5 · Bekannte Netze** | `#netze` | LeNet, AlexNet, VGG, ResNet, MobileNet, EfficientNet vergleichen | mehr Rechenarbeit heißt nicht automatisch besser |
@@ -54,7 +54,7 @@ Mit der eigenen Kamera und dem eigenen Modell können andere Werte herauskommen,
 ## Ideen für den Unterricht
 
 - **Thema 1:** Welche Antwort braucht man, um Paletten zu zählen? Welche, um sie mit einem Roboterarm zu greifen?
-- **Thema 2:** Vor dem Klick selbst rechnen: Welcher Wert kommt heraus? Wie muss man zeichnen, damit nach der Faltung noch eine 9 übrig bleibt?
+- **Thema 2:** Eine Stelle erst selbst ausrechnen, dann mit „Diese Stelle vorrechnen“ prüfen. Danach einen eigenen Filterkern erfinden: Wer findet einen für schräge Kanten?
 - **Thema 4:** Einen Filter suchen, der nur bei der Dose aufleuchtet. Was passiert, wenn man die Dose verdeckt?
 - **Thema 6 und 7:** Dieselbe enge Szene mit FOMO und mit YOLO auswerten. Wer zählt richtig?
 - **Thema 8:** Ein übersehenes Teil kostet 100 Euro, ein Fehlalarm 5 Euro. Wo gehört die Schwelle hin?
