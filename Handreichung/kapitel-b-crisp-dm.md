@@ -63,9 +63,9 @@ nur die *Technik* („Daten sammeln“).
 begründete Einordnung. Bei der Arbeit an Node-RED-Flows ist das meist Data
 Understanding oder Data Preparation.
 
-### Kapitel B: Zwei Phasen zum Ausprobieren
+### Kapitel B: Arbeitsauftrag unter dem Ablauf
 
-> Beide Lernsituationen verwenden dieselben Schritte wie der Audio-Anomalieerkenner auf dem Arduino UNO Q. Sucht je ein Beispiel dafür, dass man aus einer späteren Phase in eine frühere zurückspringen muss.
+> Beide Lernsimulationen verwenden dieselben Schritte wie der Audio-Anomalieerkenner auf dem Arduino UNO Q. Sucht je ein Beispiel dafür, dass man aus einer späteren Phase in eine frühere zurückspringen muss.
 
 **Mögliche Antworten:**
 
