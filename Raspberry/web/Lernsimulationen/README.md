@@ -12,9 +12,15 @@ eigene GitHub-Pages-Seite. Verlinkt sind sie in Kapitel B (CRISP-DM) der Hauptse
 
 ## Aktualisieren
 
-Die Ordner sind Kopien der eigenen Repos. Nach einer Änderung dort die Dateien hierher kopieren, **außer
-`index.html`**: Diese lädt die Schriften hier aus `../../vendor/fonts.css` statt von Google Fonts. Ändert sich auch
-die `index.html`, muss der Block mit den Schriften danach wieder angepasst werden.
+Die Ordner sind Kopien der eigenen Repos. **Geändert wird nur dort, nie hier.** So kommt ein neuer Stand hierher:
+
+1. Im LS-Repo ändern und pushen.
+2. Im Hauptordner der Datenkrake `Lernsimulationen-aktualisieren.bat` doppelklicken. Das Skript holt den Stand von
+   GitHub, stellt die Schriften auf `../../vendor/fonts.css` um und zeigt, welche Dateien sich ändern.
+3. Kontrollieren und die Datenkrake pushen.
+
+Vergessen? Die GitHub Action „Lernsimulationen aktuell?“ vergleicht täglich und bei jedem Push. Sind die Kopien
+veraltet, wird sie rot. Die Bilder in `vorschau/` erneuert das Skript nicht.
 
 Danach auf dem Raspberry das Web-Image neu bauen:
 
@@ -25,8 +31,8 @@ docker compose up -d --build web
 
 ## Weitere Lernsituation ergänzen
 
-1. Ordner hier anlegen, Name klein geschrieben und ohne `LS-`.
-2. Schriften auf `../../vendor/fonts.css` umstellen.
+1. In `Lernsimulationen-aktualisieren.ps1` oben eine Zeile mit Ordner (klein geschrieben, ohne `LS-`) und Repo ergänzen.
+2. `Lernsimulationen-aktualisieren.bat` starten.
 3. In `content/` beim passenden Kapitel verlinken.
 
 Das `Dockerfile` und GitHub Pages liefern den ganzen Ordner aus, dort ist nichts zu ändern.
