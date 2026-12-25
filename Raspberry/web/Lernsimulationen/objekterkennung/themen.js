@@ -1,5 +1,5 @@
 // =============================================================================
-//  themen.js – die acht Themen in der roten Leiste
+//  themen.js – die zehn Themen in der roten Leiste
 // =============================================================================
 //  Ein Thema lässt sich im Link wählen, zum Beispiel index.html#yolo
 // =============================================================================
@@ -10,9 +10,17 @@ const SZENARIEN = {
     name: "Was und wo?",
     untertitel: "Ein Bild, vier Fragen: benennen, zählen, einrahmen oder genau umreißen",
   },
+  ueberblick: {
+    name: "Überblick",
+    untertitel: "Das große Ganze: wo Faltung, ReLU und Pooling im Netz sitzen und wofür man sie braucht",
+  },
   faltung: {
-    name: "Faltung und Pooling",
-    untertitel: "Ein Filterkern wandert über das Bild der Datenkrake, danach bleibt von je vier Pixeln der hellste",
+    name: "Faltung",
+    untertitel: "Ein Filterkern wandert über das Bild der Datenkrake und sucht ein Muster",
+  },
+  maxpooling: {
+    name: "Max-Pooling",
+    untertitel: "Von jedem Quadrat bleibt nur der hellste Pixel. Das Bild wird kleiner, das Wichtige bleibt",
   },
   relu: {
     name: "ReLU",

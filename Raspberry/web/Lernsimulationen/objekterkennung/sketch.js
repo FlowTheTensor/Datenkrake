@@ -3,7 +3,7 @@
 // =============================================================================
 //  Dateien
 //    basis.js        gemeinsame Grundlage (Layout, Farben, Kopfzeile, UI-Helfer)
-//    themen.js       die acht Themen der Leiste
+//    themen.js       die zehn Themen der Leiste
 //    bausteine.js    Texte, Pfeile, Achsen
 //    krake.js        das Bild der Datenkrake als Text
 //    bild.js         Rechnen mit Bildern: verkleinern, falten
@@ -11,10 +11,11 @@
 //    netz.js         das CNN: Faltung, Pooling, FOMO, YOLO, Doppelte aussortieren
 //    netz-daten.js   die trainierten Gewichte als Text
 //    feld.js         Szene zeigen, Dinge schieben, Netz rechnen lassen
-//    aufgabe.js      Thema 1      faltung.js      Thema 2
-//    relu.js         Thema 3      schichten.js    Thema 4
-//    netze.js        Thema 5      fomo.js         Thema 6
-//    yolo.js         Thema 7      treffer.js      Thema 8
+//    aufgabe.js      Thema 1      ueberblick.js   Thema 2
+//    faltung.js      Thema 3      maxpooling.js   Thema 4
+//    relu.js         Thema 5      schichten.js    Thema 6
+//    netze.js        Thema 7      fomo.js         Thema 8
+//    yolo.js         Thema 9      treffer.js      Thema 10
 //    ui.js           Knöpfe, Regler und Links
 //    sketch.js       Ablauf, Maus und Tastatur (diese Datei)
 //
@@ -31,7 +32,9 @@ const APP_TITEL = "Objekterkennung";
 
 const THEMEN = {
   aufgabe: THEMA_AUFGABE,
+  ueberblick: THEMA_UEBERBLICK,
   faltung: THEMA_FALTUNG,
+  maxpooling: THEMA_MAXPOOLING,
   relu: THEMA_RELU,
   schichten: THEMA_SCHICHTEN,
   netze: THEMA_NETZE,
@@ -94,6 +97,8 @@ function draw() {
 
 const STATUS = {
   aufgabe: "Dinge dazustellen, verschieben und vergleichen, was jede der vier Antworten darüber verrät",
+  ueberblick: "„Abspielen“ geht den ganzen Weg · eine Station anklicken zeigt das Bild davor und danach",
+  maxpooling: "„Abspielen“ vergleicht erst ein Quadrat und wandert dann über das ganze Bild · Größe, Schrittweite und Art verstellen",
   faltung: "„Abspielen“ rechnet eine Stelle vor und wandert dann über das ganze Bild · Filterkern wechseln oder eigene Zahlen eintragen",
   relu: "„Abspielen“ zeigt ReLU und Pooling · danach die Krake unten verschieben und die Prozentzahlen vergleichen",
   schichten: "„Abspielen“ geht durch alle fünf Schichten · Karte anklicken macht sie groß · auch „vor dem Training“ ansehen",

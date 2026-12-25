@@ -1,5 +1,5 @@
 // =============================================================================
-//  relu.js – Thema 3: ReLU bei einem Kantenfilter, Pooling und Verschieben
+//  relu.js – Thema 5: ReLU bei einem Kantenfilter, Pooling und Verschieben
 // =============================================================================
 const P_PKERNEL = { x: 24, y: 84, w: 500, h: 500, titel: "1  Ergebnis eines Kantenfilters" };
 const P_PRELU = { x: 540, y: 84, w: 500, h: 500, titel: "2  ReLU: Minus wird 0" };

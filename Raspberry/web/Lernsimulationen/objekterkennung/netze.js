@@ -1,9 +1,10 @@
 // =============================================================================
-//  netze.js – Thema 5: bekannte CNNs und ihre Ideen
+//  netze.js – Thema 7: bekannte CNNs und ihre Ideen
 // =============================================================================
 const P_BDIAGRAMM = { x: 24, y: 84, w: 760, h: 500, titel: "Treffer gegen Rechenarbeit" };
 const P_BNETZ = { x: 800, y: 84, w: 776, h: 500, titel: "Aufbau und neue Idee" };
-const P_BSPAR = { x: 24, y: 600, w: 1552, h: 284, titel: "Der Trick von MobileNet: ein Filter in zwei Teilen" };
+const P_BKARTE = { x: 24, y: 600, w: 560, h: 284, titel: "Was ist eine Karte?" };
+const P_BSPAR = { x: 600, y: 600, w: 976, h: 284, titel: "Der Trick von MobileNet: ein Filter in zwei Teilen" };
 const R_BDIAGRAMM = { x: 96, y: 140, w: 660, h: 368 };
 
 // Werte für ImageNet mit 1000 Arten aus torchvision: Millionen Gewichte,
@@ -11,7 +12,7 @@ const R_BDIAGRAMM = { x: 96, y: 140, w: 660, h: 368 };
 // bloecke: [Auflösung, Kanäle] grob entlang des Netzes
 const NETZE = [
   { id: "lenet", name: "LeNet-5", jahr: 1998, gewichte: 0.06, arbeit: 0.0004, quote: null, bloecke: [[32, 1], [14, 6], [5, 16]],
-    idee: "Kernel, Pooling, Kernel, Pooling", text: "Las handgeschriebene Ziffern auf Schecks. Der Aufbau aus Thema 2 und 3 stammt im Grunde von hier. Farbfotos mit 1000 Arten waren damals noch nicht möglich." },
+    idee: "Kernel, Pooling, Kernel, Pooling", text: "Las handgeschriebene Ziffern auf Schecks. Der Aufbau aus Thema 3 bis 5 stammt im Grunde von hier. Farbfotos mit 1000 Arten waren damals noch nicht möglich." },
   { id: "alexnet", name: "AlexNet", jahr: 2012, gewichte: 61.1, arbeit: 0.71, quote: 56.5, bloecke: [[224, 3], [55, 64], [27, 192], [13, 384], [13, 256]],
     idee: "Groß, mit ReLU, auf Grafikkarten", text: "Gewann 2012 den ImageNet-Wettbewerb mit großem Abstand. Danach wechselte fast die ganze Bilderkennung zu CNNs." },
   { id: "vgg", name: "VGG-16", jahr: 2014, gewichte: 138.4, arbeit: 15.5, quote: 71.6, bloecke: [[224, 3], [224, 64], [112, 128], [56, 256], [28, 512], [14, 512]],
@@ -28,9 +29,11 @@ let bWahl = 4;
 let bZeigt = NETZE.length;
 let bT = 0;
 let bKanaele = 64;
+const bSpeicher = {};
 
 const THEMA_NETZE = {
   start() {
+    szeneStart();
     bWahl = 4;
     bZeigt = NETZE.length;
     bKanaele = 64;
@@ -125,7 +128,7 @@ function zeichneNetze() {
   });
   schreibe("Kreisfläche: Anzahl der Gewichte", r.x + r.w - 12, r.y + r.h - 16, 13, FARBE.grau, { h: RIGHT });
   if (bWahl === 0) {
-    marke("LeNet-5 fehlt hier, es kannte nur Ziffern", r.x + r.w / 2, r.y + 20, FARBE.akzent, CENTER);
+    marke("LeNet-5 fehlt hier, es kannte nur Ziffern", r.x + r.w * 0.62, 440, FARBE.akzent, CENTER);
   }
 
   panel(P_BNETZ);
@@ -166,8 +169,44 @@ function zeichneNetze() {
     schreibe(w, 824 + i * 250, 556, 18, FARBE.text, { mono: true, fett: true });
   });
 
+  panel(P_BKARTE);
+  zeichneKarte(wahl);
   panel(P_BSPAR);
   zeichneSparen();
+}
+
+// ein Filter, eine Karte: echte Karten aus der ersten Schicht des kleinen Netzes
+function zeichneKarte(wahl) {
+  const { l, r } = szeneNetz();
+  const karten = merke(bSpeicher, "karten", szeneSchluessel(), () => [1, 6, 7].map((f) => {
+    const k = r.karten[0];
+    let hoch = 0.01;
+    for (let i = f; i < k.d.length; i += k.k) {
+      hoch = Math.max(hoch, k.d[i]);
+    }
+    return kartenLeinwand(k.d, k.n, k.k, f, hoch);
+  }));
+  zeigeBild(l, { x: 48, y: 676, w: 84, h: 84 }, true);
+  schreibe("Bild", 90, 654, 13.5, FARBE.text, { fett: true, h: CENTER });
+  pfeil(138, 718, 172, 718, FARBE.neutral, 3, 10);
+  const farben = [FARBE.blau, FARBE.senf, FARBE.gruen];
+  karten.forEach((k, i) => {
+    const x = 180 + i * 130;
+    noStroke();
+    fill(...farben[i], 60);
+    rect(x, 641, 118, 26, 13);
+    schreibe(`Filter ${i + 1}`, x + 59, 654, 13.5, FARBE.text, { fett: true, h: CENTER });
+    const r2 = { x: x + 17, y: 676, w: 84, h: 84 };
+    zeigeBild(k, r2, true);
+    noFill();
+    stroke(...farben[i]);
+    strokeWeight(3);
+    rect(r2.x, r2.y, 84, 84, 2);
+    schreibe(`Karte ${i + 1}`, x + 59, 774, 13.5, FARBE.text, { fett: true, h: CENTER });
+  });
+  const zahlen = wahl.bloecke[1];
+  const ende = schreibeAbsatz("Eine Karte ist das Ergebnisbild eines Filters. Sie zeigt, wo im Bild sein Muster vorkommt. Viele Filter ergeben also viele Karten.", 48, 788, 512, 15, FARBE.text);
+  schreibe(`${wahl.name}: ${zahlen[1]} Karten mit ${zahlen[0]} × ${zahlen[0]} Feldern heißt ${zahlen[1]} Filter.`, 48, ende + 16, 14.5, FARBE.akzent, { fett: true });
 }
 
 function zeichneSparen() {
@@ -175,53 +214,50 @@ function zeichneSparen() {
   const normal = 9 * m * m;
   const teil1 = 9 * m;
   const teil2 = m * m;
-  schreibe("Karten vorn und hinten", 48, 664, 14.5, FARBE.text, { fett: true });
-  schreibe(String(m), 340, 664, 16, FARBE.text, { mono: true, fett: true, h: RIGHT });
-  schreibeAbsatz("So viele Malnehmen fallen für ein einziges Feld der neuen Karten an.", 48, 736, 292, 15, FARBE.text);
-  schreibe(`${zahl(normal / (teil1 + teil2), 1)}-mal weniger`, 48, 806, 22, FARBE.gruen, { titel: true, fett: true });
-  schreibe("Arbeit bei fast gleichem Ergebnis", 48, 834, 14, FARBE.grau);
+  schreibe("Karten hinein und hinaus", 624, 660, 14.5, FARBE.text, { fett: true });
+  schreibe(String(m), 864, 660, 16, FARBE.text, { mono: true, fett: true, h: RIGHT });
+  schreibe(`${zahl(normal / (teil1 + teil2), 1)}-mal weniger`, 624, 744, 22, FARBE.gruen, { titel: true, fett: true });
+  schreibeAbsatz("Malnehmen für ein Feld der neuen Karten. Erst damit läuft Bilderkennung auf dem Handy und dem Arduino UNO Q flott.", 624, 762, 240, 14.5, FARBE.text);
 
-  const breite = 620;
-  schreibe("Normaler Filter: jeder schaut auf alle Karten zugleich", 400, 664, 15.5, FARBE.text, { fett: true });
+  const breite = 380;
+  schreibe("Normal: jeder Filter schaut auf alle Karten", 900, 660, 15, FARBE.text, { fett: true });
   noStroke();
   fill(...FARBE.akzent);
-  rect(400, 680, breite, 34, 5);
-  schreibe(`3 × 3 × ${m} × ${m}`, 400, 734, 14.5, FARBE.grau, { mono: true });
-  schreibe(tausender(normal), 400 + breite, 734, 17, FARBE.text, { mono: true, fett: true, h: RIGHT });
-  schreibe("Zerlegt: erst je Karte ein 3 × 3-Filter, dann mit 1 × 1 mischen", 400, 778, 15.5, FARBE.text, { fett: true });
+  rect(900, 676, breite, 30, 5);
+  schreibe(`3 × 3 × ${m} × ${m}`, 900, 724, 14, FARBE.grau, { mono: true });
+  schreibe(tausender(normal), 900 + breite, 724, 17, FARBE.text, { mono: true, fett: true, h: RIGHT });
+  schreibe("Zerlegt: je Karte ein Filter, dann mischen", 900, 768, 15, FARBE.text, { fett: true });
   noStroke();
   fill(...FARBE.flaeche2);
-  rect(400, 794, breite, 34, 5);
+  rect(900, 784, breite, 30, 5);
   const b1 = (teil1 / normal) * breite;
-  const b2 = (teil2 / normal) * breite;
   fill(...FARBE.senf);
-  rect(400, 794, Math.max(2, b1), 34, 3);
+  rect(900, 784, Math.max(2, b1), 30, 3);
   fill(...FARBE.gruen);
-  rect(400 + b1, 794, b2, 34, 3);
-  schreibe(`3 × 3 × ${m}  +  ${m} × ${m}`, 400, 848, 14.5, FARBE.grau, { mono: true });
-  schreibe(tausender(teil1 + teil2), 400 + breite, 848, 17, FARBE.text, { mono: true, fett: true, h: RIGHT });
+  rect(900 + b1, 784, (teil2 / normal) * breite, 30, 3);
+  schreibe(`3 × 3 × ${m} + ${m} × ${m}`, 900, 832, 14, FARBE.grau, { mono: true });
+  schreibe(tausender(teil1 + teil2), 900 + breite, 832, 17, FARBE.text, { mono: true, fett: true, h: RIGHT });
 
   // Skizze: Stapel Karten, je Karte ein Filter, dann eine Säule quer durch
-  const stapel = (x, y, farbe, i) => {
+  const farben = [FARBE.blau, FARBE.senf, FARBE.gruen, FARBE.akzent];
+  const stapel = (x, farbe, i) => {
     stroke(...FARBE.flaeche);
     strokeWeight(1.5);
     fill(...farbe);
-    rect(x + i * 10, y - i * 8, 70, 70, 3);
+    rect(x + i * 9, 724 - i * 8, 62, 62, 3);
   };
-  const farben = [FARBE.blau, FARBE.senf, FARBE.gruen, FARBE.akzent];
-  farben.forEach((_, i) => stapel(1080, 750, [...FARBE.neutral, 180], 3 - i));
+  farben.forEach((f, i) => stapel(1316, [...FARBE.neutral, 180], 3 - i));
   farben.forEach((f, i) => {
     stroke(...f);
     strokeWeight(3);
     noFill();
-    rect(1080 + (3 - i) * 10 + 6, 750 - (3 - i) * 8 + 44, 20, 20, 2);
+    rect(1316 + (3 - i) * 9 + 5, 724 - (3 - i) * 8 + 38, 18, 18, 2);
   });
-  schreibe("je Karte ein Filter", 1130, 846, 13.5, FARBE.text, { h: CENTER });
-  pfeil(1200, 770, 1244, 770, FARBE.senf, 4, 13);
-  farben.forEach((f, i) => stapel(1264, 750, [...farben[3 - i], 190], 3 - i));
+  schreibe("je Karte ein Filter", 1360, 812, 13, FARBE.text, { h: CENTER });
+  pfeil(1412, 744, 1444, 744, FARBE.senf, 4, 12);
+  farben.forEach((f, i) => stapel(1456, [...farben[3 - i], 190], 3 - i));
   stroke(...FARBE.text);
   strokeWeight(3);
-  line(1290, 800, 1330, 768);
-  schreibe("1 × 1 mischt sie", 1314, 846, 13.5, FARBE.text, { h: CENTER });
-  schreibeAbsatz("Genau das macht Bilderkennung auf dem Handy und auf dem Arduino UNO Q erst flott.", 1404, 706, 152, 15, FARBE.text);
+  line(1480, 770, 1516, 742);
+  schreibe("1 × 1 mischt sie", 1500, 812, 13, FARBE.text, { h: CENTER });
 }

@@ -1,6 +1,15 @@
-# Datenvorverarbeitung · vom Schall zu Zahlen, mit denen eine KI lernen kann
+# Datenvorverarbeitung · aus Schall und Bildern werden Zahlen für eine KI
 
-Eine Sekunde Motorgeräusch sind 16.000 Messwerte. Damit kann kein Verfahren direkt etwas anfangen. Erst die Vorverarbeitung macht daraus wenige aussagekräftige Zahlen, die **Merkmale**. Diese Lernsituation geht den Weg Schritt für Schritt und zum Anhören. Es sind dieselben fünf Wege wie im Audio-Anomalieerkenner auf dem Arduino UNO Q ([Datenkrake](https://github.com/FlowTheTensor/Datenkrake/tree/main/ArduinoUnoQ/AudioAnomalie)).
+Die Lernsituation hat zwei Teile mit je sieben Themen. Oben rechts wird umgeschaltet, im Link geht es direkt:
+
+| Link | Teil |
+|---|---|
+| [`index.html#audio`](https://flowthetensor.github.io/LS-Datenvorverarbeitung/#audio) | Audio: vom Motorgeräusch zu Merkmalen |
+| [`index.html#video`](https://flowthetensor.github.io/LS-Datenvorverarbeitung/#video) | Video: vom Kamerabild zur Eingabe für ein CNN |
+
+Einzelne Themen gehen auch, zum Beispiel `#video-kernel` oder `#audio-mel`. Die Namen stehen in `themen.js`.
+
+**Audio:** Eine Sekunde Motorgeräusch sind 16.000 Messwerte. Damit kann kein Verfahren direkt etwas anfangen. Erst die Vorverarbeitung macht daraus wenige aussagekräftige Zahlen, die **Merkmale**. Diese Lernsituation geht den Weg Schritt für Schritt und zum Anhören. Es sind dieselben fünf Wege wie im Audio-Anomalieerkenner auf dem Arduino UNO Q ([Datenkrake](https://github.com/FlowTheTensor/Datenkrake/tree/main/ArduinoUnoQ/AudioAnomalie)).
 
 Erstellt für den Unterricht an der Jakob-Preh-Schule ([bsnes.de](https://www.bsnes.de)) im Fach Konzepte der KI (KoKI).
 
@@ -8,7 +17,23 @@ Erstellt für den Unterricht an der Jakob-Preh-Schule ([bsnes.de](https://www.bs
 
 ---
 
-## Die sieben Themen
+## Video: die sieben Themen
+
+Alle Beispiele nutzen das Bild der Datenkrake.
+
+| Thema | Was man macht | Kernaussage |
+|---|---|---|
+| **1 · Pixel** | Auflösung ändern, Lupe verschieben | ein Bild ist eine Tabelle mit drei Zahlen je Pixel |
+| **2 · Helligkeit** | Licht verstellen, Histogramm strecken, Schwelle setzen | eine feste Schwelle versagt, sobald sich das Licht ändert |
+| **3 · Kernel** | Rahmen über das Bild schieben, Zahlen selbst ändern | neun Zahlen reichen, um Kanten zu finden |
+| **4 · Filter** | Rauschen und Störpixel mit drei Filtern entfernen | Gauß passt gut zu Rauschen, Median zu Störpixeln |
+| **5 · Bildgröße** | verzerren, abschneiden oder Rand auffüllen | kleine Dinge bestehen in der Eingabe nur noch aus wenigen Pixeln |
+| **6 · Varianten** | drehen, zoomen, spiegeln, heller und dunkler | aus wenigen Trainingsbildern werden viele, der Rahmen wandert mit |
+| **7 · Eingabe ins Netz** | durch 255 teilen, Farben trennen, Paket packen | hinein gehen nur Farbwerte. Die Filter lernt das CNN selbst |
+
+In Thema 5 stehen auch die Namen aus Edge Impulse (Squash, Fit shortest axis, Fit longest axis). Das Kamerabild hat dieselbe Größe wie beim [Palettendetektor](https://github.com/FlowTheTensor/palettedetector).
+
+## Audio: die sieben Themen
 
 | Thema | Was man macht | Kernaussage |
 |---|---|---|
@@ -51,6 +76,10 @@ Die Unwucht brummt mit 50 Hz. Kleine Laptop-Lautsprecher geben das kaum wieder, 
 
 ## Ideen für den Unterricht
 
+- **Ab wann erkennbar?** Video 1 abspielen. Wer zuerst „Krake“ ruft, nennt die Auflösung.
+- **Eigener Kernel:** Einen Kernel suchen, der nur schräge Kanten findet.
+- **Filter-Wettbewerb:** Zu einer Störung die Einstellung mit der kleinsten Abweichung finden.
+- **Kleine Dinge:** Ab welcher Eingabegröße ist die kleine Krake noch zu erkennen? Was heißt das für den Platz der Kamera?
 - **Falscher Ton:** Mit welcher Abtastrate wird aus 1.500 Hz ein Ton von 500 Hz? Erst rechnen, dann anhören.
 - **Kompromiss:** Eine Fensterlänge suchen, bei der man das Klopfen und den 3.000-Hz-Ton gut erkennt.
 - **FFT von Hand:** Zwei Wellen auf Karopapier zeichnen, punktweise malnehmen, Kästchen über und unter der Nulllinie zählen.
@@ -65,10 +94,13 @@ Die Unwucht brummt mit 50 Hz. Kleine Laptop-Lautsprecher geben das kaum wieder, 
 |---|---|
 | `index.html`, `style.css` | Seite und Gestaltung im Corporate Design der Schule |
 | `basis.js`, `bausteine.js` | gemeinsame Grundlage der KI-Lernsituationen, Texte, Achsen |
-| `themen.js` | die sieben Themen |
+| `themen.js` | alle Themen, aufgeteilt in Audio und Video |
 | `mathe.js` | Geräusche und alle fünf Wege, ohne p5 |
 | `klang.js` | Anhören, Wellenform und Klangbild |
-| `abtasten.js`, `fenster.js`, `fourier.js`, `mel.js`, `mfcc.js`, `zeitwerte.js`, `vergleich.js` | je ein Thema |
+| `abtasten.js`, `fenster.js`, `fourier.js`, `mel.js`, `mfcc.js`, `zeitwerte.js`, `vergleich.js` | je ein Audio-Thema |
+| `krake.js` | Bild der Datenkrake als Text, damit es auch ohne Webserver geht |
+| `bild.js` | Rechnen mit Bildern: verkleinern, Kernel, Median, Histogramm |
+| `pixel.js`, `helligkeit.js`, `kernel.js`, `filter.js`, `groesse.js`, `varianten.js`, `eingabe.js` | je ein Video-Thema |
 | `ui.js`, `sketch.js` | Bedienelemente, Ablauf, Maus und Tastatur |
 
 Eigene Geräusche: Eintrag in `GERAEUSCHE` und die passenden Töne in `erzeugeGeraeusch` in `mathe.js` ergänzen.

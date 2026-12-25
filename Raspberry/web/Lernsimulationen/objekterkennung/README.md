@@ -10,24 +10,26 @@ Erstellt für den Unterricht an der Jakob-Preh-Schule ([bsnes.de](https://www.bs
 
 ---
 
-## Die acht Themen
+## Die zehn Themen
 
 | Thema | Link | Was man macht | Kernaussage |
 |---|---|---|---|
 | **1 · Was und wo?** | `#aufgabe` | Band bestücken, vier Arten von Antworten vergleichen | je genauer die Antwort, desto mehr Arbeit beim Beschriften und Rechnen |
-| **2 · Faltung und Pooling** | `#faltung` | Mittelwertfilter am Bild der Datenkrake Summand für Summand nachrechnen, andere Filterkerne wählen oder selbst eintragen, danach Max-Pooling | Faltung heißt: neun Pixel mal neun Zahlen, addieren, weiterrücken |
-| **3 · ReLU** | `#relu` | Kantenfilter mit Minuszahlen, ReLU und Pooling verfolgen, Krake verschieben | nach dem Pooling stört ein kleines Verschieben weniger |
-| **4 · CNN** | `#schichten` | in die Karten aller fünf Schichten schauen, auch vor dem Training | vorn Kanten und Farben, hinten ganze Dinge |
-| **5 · Bekannte Netze** | `#netze` | LeNet, AlexNet, VGG, ResNet, MobileNet, EfficientNet vergleichen | mehr Rechenarbeit heißt nicht automatisch besser |
-| **6 · FOMO** | `#fomo` | Raster beobachten, Dinge eng zusammenstellen | Ort und Anzahl, aber keine Größe. Dicht beieinander wird verschmolzen |
-| **7 · YOLO** | `#yolo` | doppelte Rahmen aussortieren, zwei Regler einstellen | jedes Feld schlägt einen Rahmen vor, NMS räumt auf |
-| **8 · Wie gut?** | `#treffer` | Rahmen vergleichen, Kamerabild verschlechtern, Schwelle und Bandtempo ändern | Genauigkeit gegen Trefferquote, und jedes Bild pro Sekunde zählt |
+| **2 · Überblick** | `#ueberblick` | den ganzen Weg vom Kamerabild zur Antwort Station für Station gehen, immer mit Bild davor und danach | Faltung sucht Muster, ReLU lässt nur Treffer durch, Pooling macht klein |
+| **3 · Faltung** | `#faltung` | Mittelwertfilter am Bild der Datenkrake Summand für Summand nachrechnen, andere Filterkerne wählen oder selbst eintragen | neun Pixel mal neun Zahlen, addieren, weiterrücken. Das Ergebnisbild eines Filters heißt Karte |
+| **4 · Max-Pooling** | `#maxpooling` | die ganze Krake vorher und nachher vergleichen, Größe des Quadrats, Schrittweite und Maximum, Durchschnitt oder Minimum einstellen | von jedem Quadrat bleibt ein Pixel, starke Treffer überleben |
+| **5 · ReLU** | `#relu` | Kantenfilter mit Minuszahlen, ReLU und Pooling verfolgen, Krake verschieben | nach dem Pooling stört ein kleines Verschieben weniger |
+| **6 · CNN** | `#schichten` | in die Karten aller fünf Schichten schauen, auch vor dem Training | vorn Kanten und Farben, hinten ganze Dinge |
+| **7 · Bekannte Netze** | `#netze` | LeNet, AlexNet, VGG, ResNet, MobileNet, EfficientNet vergleichen, nachsehen, was eine Karte ist | mehr Rechenarbeit heißt nicht automatisch besser |
+| **8 · FOMO** | `#fomo` | Raster beobachten, Dinge eng zusammenstellen | Ort und Anzahl, aber keine Größe. Dicht beieinander wird verschmolzen |
+| **9 · YOLO** | `#yolo` | doppelte Rahmen aussortieren, zwei Regler einstellen | jedes Feld schlägt einen Rahmen vor, NMS räumt auf |
+| **10 · Wie gut?** | `#treffer` | Rahmen vergleichen, Kamerabild verschlechtern, Schwelle und Bandtempo ändern | Genauigkeit gegen Trefferquote, und jedes Bild pro Sekunde zählt |
 
-In der Datenkrake gehören die Themen 1 bis 7 zur CRISP-DM-Phase Modeling, Thema 8 zur Evaluation.
+In der Datenkrake gehören die Themen 1 bis 9 zur CRISP-DM-Phase Modeling, Thema 10 zur Evaluation.
 
 ## Zum Weiterschauen
 
-Der [CNN Explainer](https://poloclub.github.io/cnn-explainer/) ist eine sehr gute Ergänzung. Dort sieht man Faltung, ReLU und Max-Pooling an einem Netz, das Fotos in zehn Arten einteilt (englisch, braucht Internet). Er ist in den Themen 2 und 4 verlinkt. Entwickelt wurde er an der Georgia Tech und der Oregon State University, siehe [Repo](https://github.com/poloclub/cnn-explainer) und [Veröffentlichung](https://arxiv.org/abs/2004.15004).
+Der [CNN Explainer](https://poloclub.github.io/cnn-explainer/) ist eine sehr gute Ergänzung. Dort sieht man Faltung, ReLU und Max-Pooling an einem Netz, das Fotos in zehn Arten einteilt (englisch, braucht Internet). Er ist in den Themen 3 und 6 verlinkt. Entwickelt wurde er an der Georgia Tech und der Oregon State University, siehe [Repo](https://github.com/poloclub/cnn-explainer) und [Veröffentlichung](https://arxiv.org/abs/2004.15004).
 
 ## Welches Modell für den Arduino UNO Q?
 
@@ -54,10 +56,12 @@ Mit der eigenen Kamera und dem eigenen Modell können andere Werte herauskommen,
 ## Ideen für den Unterricht
 
 - **Thema 1:** Welche Antwort braucht man, um Paletten zu zählen? Welche, um sie mit einem Roboterarm zu greifen?
-- **Thema 2:** Eine Stelle erst selbst ausrechnen, dann mit „Diese Stelle vorrechnen“ prüfen. Danach einen eigenen Filterkern erfinden: Wer findet einen für schräge Kanten?
-- **Thema 4:** Einen Filter suchen, der nur bei der Dose aufleuchtet. Was passiert, wenn man die Dose verdeckt?
-- **Thema 6 und 7:** Dieselbe enge Szene mit FOMO und mit YOLO auswerten. Wer zählt richtig?
-- **Thema 8:** Ein übersehenes Teil kostet 100 Euro, ein Fehlalarm 5 Euro. Wo gehört die Schwelle hin?
+- **Thema 2:** Zum Einstieg durchspielen und nach Thema 6 noch einmal: Wer kann jetzt jede Station in einem Satz erklären?
+- **Thema 3:** Eine Stelle erst selbst ausrechnen, dann mit „Diese Stelle vorrechnen“ prüfen. Danach einen eigenen Filterkern erfinden: Wer findet einen für schräge Kanten?
+- **Thema 4:** Wie groß darf das Quadrat werden, bis man die Krake nicht mehr erkennt? Mit „Ergebnis in wahrer Größe zeigen“ sieht man, wie wenig dann übrig ist.
+- **Thema 6:** Einen Filter suchen, der nur bei der Dose aufleuchtet. Was passiert, wenn man die Dose verdeckt?
+- **Thema 8 und 9:** Dieselbe enge Szene mit FOMO und mit YOLO auswerten. Wer zählt richtig?
+- **Thema 10:** Ein übersehenes Teil kostet 100 Euro, ein Fehlalarm 5 Euro. Wo gehört die Schwelle hin?
 - **Palettendetektor:** Wie schnell darf das Band laufen, damit die gestoppte Durchlaufzeit höchstens 0,2 s daneben liegt?
 
 ## Dateien
@@ -66,13 +70,13 @@ Mit der eigenen Kamera und dem eigenen Modell können andere Werte herauskommen,
 |---|---|
 | `index.html`, `style.css` | Seite und Gestaltung im Corporate Design der Schule |
 | `basis.js`, `bausteine.js` | gemeinsame Grundlage der KI-Lernsituationen, Texte, Achsen |
-| `themen.js` | die acht Themen |
+| `themen.js` | die zehn Themen |
 | `krake.js`, `bild.js` | Bild der Datenkrake als Text, Rechnen mit Bildern |
 | `szene.js` | zeichnet das Band mit Krake, Palette und Dose |
 | `netz.js` | Faltung, Pooling, FOMO, YOLO, Doppelte aussortieren |
 | `netz-daten.js` | die trainierten Gewichte mit 8 Bit je Zahl |
 | `feld.js` | Szene zeigen, Dinge schieben, Netz rechnen lassen |
-| `aufgabe.js`, `faltung.js`, `relu.js`, `schichten.js`, `netze.js`, `fomo.js`, `yolo.js`, `treffer.js` | je ein Thema |
+| `aufgabe.js`, `ueberblick.js`, `faltung.js`, `maxpooling.js`, `relu.js`, `schichten.js`, `netze.js`, `fomo.js`, `yolo.js`, `treffer.js` | je ein Thema |
 | `ui.js`, `sketch.js` | Bedienelemente, Ablauf, Maus und Tastatur |
 
 ## Lokal starten
@@ -84,8 +88,8 @@ Ordner in VS Code öffnen und `index.html` mit Live Server starten. p5.js liegt 
 - Aufbau des Netzes: fünf Faltungen mit 3 × 3-Filtern (8, 16, 24, 32, 32 Karten), Max-Pooling nach den ersten drei. Ein FOMO-Kopf und ein YOLO-Kopf teilen sich dieses Netz.
 - Der YOLO-Kopf ist vereinfacht: ein Raster und ein Rahmen je Feld. Echte YOLO-Netze sind viel größer und nutzen meist drei Raster.
 - Beim Training kamen auch graue Klötze vor, die das Netz ignorieren soll.
-- Die Testbilder in Thema 8 kamen im Training nicht vor. Sie sind aber genauso gezeichnet, deshalb sind die Ergebnisse besser als mit echten Kamerabildern.
-- Die Zahlen in Thema 5 (Gewichte, Rechenschritte, richtig erkannte Bilder auf ImageNet) stammen aus [torchvision](https://github.com/pytorch/vision), ausgewertet mit den Gewichten der ersten Veröffentlichung. LeNet-5 löste eine andere Aufgabe und steht deshalb nicht im Diagramm.
+- Die Testbilder in Thema 10 kamen im Training nicht vor. Sie sind aber genauso gezeichnet, deshalb sind die Ergebnisse besser als mit echten Kamerabildern.
+- Die Zahlen in Thema 7 (Gewichte, Rechenschritte, richtig erkannte Bilder auf ImageNet) stammen aus [torchvision](https://github.com/pytorch/vision), ausgewertet mit den Gewichten der ersten Veröffentlichung. LeNet-5 löste eine andere Aufgabe und steht deshalb nicht im Diagramm.
 
 ## Lizenz
 

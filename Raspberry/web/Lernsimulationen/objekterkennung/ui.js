@@ -56,11 +56,11 @@ function erstelleUi() {
   bestuecken("aufgabe", 660);
 
   const kerne = Object.keys(Q_KERNE).map((id) => [id, Q_KERNE[id].name]);
-  wahlKnoepfe("faltung", kerne.slice(0, 4), 1080, 584, 112, () => qArt, qKernWaehlen);
-  wahlKnoepfe("faltung", kerne.slice(4), 1080, 624, 112, () => qArt, qKernWaehlen);
+  for (let i = 0; i < 4; i++) {
+    wahlKnoepfe("faltung", kerne.slice(i * 2, i * 2 + 2), 1160, 128 + i * 38, 192, () => qArt, qKernWaehlen);
+  }
   ui.kern = Array.from({ length: 10 }, (_, i) => {
-    const el = i < 9 ? platziere(createInput(""), 1080 + (i % 3) * 68, 676 + Math.floor(i / 3) * 44, 62, "zahl") : platziere(createInput(""), 1200, 814, 78, "zahl");
-    el.attribute("inputmode", "text");
+    const el = i < 9 ? platziere(createInput(""), 1160 + (i % 3) * 68, 292 + Math.floor(i / 3) * 44, 62, "zahl") : platziere(createInput(""), 1280, 441, 78, "zahl");
     el.attribute("aria-label", i < 9 ? `Filterkern Zeile ${Math.floor(i / 3) + 1}, Spalte ${(i % 3) + 1}` : "geteilt durch");
     el.input(() => qEintragen(i, el.value()));
     el.elt.addEventListener("focus", () => el.elt.select());
@@ -73,9 +73,25 @@ function erstelleUi() {
     return el;
   });
   gruppe.faltung.push(
-    knopf(806, 547, 222, "Diese Stelle vorrechnen ▶", qVorrechnen, "primaer", "klein"),
-    verweis(1300, 814, 252, "CNN Explainer (englisch) ↗", CNN_EXPLAINER),
+    knopf(886, 547, 222, "Diese Stelle vorrechnen ▶", qVorrechnen, "primaer", "klein"),
+    verweis(1160, 838, 392, "CNN Explainer (englisch) ↗", CNN_EXPLAINER),
   );
+
+  const quellen = Object.keys(O_QUELLEN).map((id) => [id, O_QUELLEN[id].name]);
+  wahlKnoepfe("maxpooling", quellen.slice(0, 2), 1160, 154, 192, () => oQuelle, (id) => oEinstellen("quelle", id));
+  wahlKnoepfe("maxpooling", quellen.slice(2), 1160, 192, 192, () => oQuelle, (id) => oEinstellen("quelle", id));
+  wahlKnoepfe("maxpooling", Object.keys(O_ARTEN).map((id) => [id, O_ARTEN[id].name]), 1160, 266, 125, () => oArt, (id) => oEinstellen("art", id));
+  regler("maxpooling", 2, 8, 1, 1160, 354, 392, () => oGroesse, (v) => oEinstellen("groesse", v));
+  regler("maxpooling", 1, 8, 1, 1160, 424, 392, () => oSchritt, (v) => oEinstellen("schritt", v));
+  ui.oSieger = kaestchen(1160, 474, 380, "Nur die Sieger-Pixel hervorheben", false, (v) => {
+    oSieger = v;
+  });
+  ui.oEcht = kaestchen(1160, 508, 380, "Ergebnis in wahrer Größe zeigen", false, (v) => {
+    oEcht = v;
+  });
+  gruppe.maxpooling.push(ui.oSieger, ui.oEcht, knopf(886, 607, 222, "Dieses Quadrat vorrechnen ▶", oVorrechnen, "primaer", "klein"));
+
+  gruppe.ueberblick.push(knopf(1348, 89, 214, "Neue Szene würfeln", szeneWuerfeln, "primaer", "klein"));
 
   regler("relu", 0, 8, 1, 190, 847, 350, () => mSchub, (v) => {
     mSchub = v;
@@ -93,7 +109,7 @@ function erstelleUi() {
     bZeigt = NETZE.length;
     bWahl = i;
   });
-  regler("netze", 8, 256, 8, 48, 684, 292, () => bKanaele, (v) => {
+  regler("netze", 8, 256, 8, 624, 682, 240, () => bKanaele, (v) => {
     bKanaele = v;
   });
 
@@ -157,6 +173,11 @@ function aktualisiereUi() {
       el.value(soll);
     }
   });
+  for (const [el, wert] of [[ui.oSieger, oSieger], [ui.oEcht, oEcht]]) {
+    if (el.checked() !== wert) {
+      el.checked(wert);
+    }
+  }
   for (const [el, lies] of ui.regler) {
     if (Number(el.value()) !== lies()) {
       el.value(lies());

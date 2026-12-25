@@ -1,17 +1,15 @@
 // =============================================================================
-//  faltung.js – Thema 2: Faltung am Bild der Datenkrake, danach Max-Pooling
+//  faltung.js – Thema 3: Faltung am Bild der Datenkrake
 // =============================================================================
-const P_QBILD = { x: 24, y: 84, w: 500, h: 440, titel: "1  Datenkrake in Grau: 64 × 64 Pixel" };
-const P_QFALT = { x: 540, y: 84, w: 500, h: 440, titel: "2  Nach der Faltung: 62 × 62" };
-const P_QPOOL = { x: 1056, y: 84, w: 520, h: 440, titel: "3  Nach dem Max-Pooling: 31 × 31" };
-const P_QRECHNEN = { x: 24, y: 540, w: 1016, h: 344, titel: "So entsteht ein einziger Pixel" };
-const P_QKERN = { x: 1056, y: 540, w: 520, h: 344, titel: "Filterkern wählen oder selbst eintragen" };
-const R_QBILD = { x: 91, y: 128, w: 366, h: 366 };
-const R_QFALT = { x: 607, y: 128, w: 366, h: 366 };
-const R_QPOOL = { x: 1133, y: 128, w: 366, h: 366 };
+const P_QBILD = { x: 24, y: 84, w: 540, h: 440, titel: "Vorher: Datenkrake in Grau, 64 × 64 Pixel" };
+const P_QFALT = { x: 580, y: 84, w: 540, h: 440, titel: "Nachher: die Karte dieses Filters, 62 × 62" };
+const P_QKERN = { x: 1136, y: 84, w: 440, h: 440, titel: "Filterkern wählen oder selbst eintragen" };
+const P_QRECHNEN = { x: 24, y: 540, w: 1096, h: 344, titel: "So entsteht ein einziger Pixel" };
+const P_QTEXT = { x: 1136, y: 540, w: 440, h: 344, titel: "Faltung und Karte" };
+const R_QBILD = { x: 111, y: 128, w: 366, h: 366 };
+const R_QFALT = { x: 667, y: 128, w: 366, h: 366 };
 const Q_N = 64;
 const Q_F = 62; // ohne Rand: Der Filter muss ganz ins Bild passen
-const Q_P = 31;
 
 const Q_KERNE = {
   mittel: { name: "Mittelwert", k: [1, 1, 1, 1, 1, 1, 1, 1, 1], t: 9, text: "Durchschnitt aus neun Pixeln. Das Bild wird unscharf, kleine Störungen verschwinden." },
@@ -24,13 +22,11 @@ const Q_KERNE = {
   eigen: { name: "Eigener", k: null, t: 1, text: "Dein eigener Filter. Bild zu hell? Dann größer teilen. Ein CNN findet solche Zahlen beim Training selbst." },
 };
 
-// Ablauf in Sekunden: neun Summanden, Ergebnis, Rest des Bildes, Pooling-Feld, Rest
+// Ablauf in Sekunden: neun Summanden, Ergebnis, dann das ganze Bild
 const Q_TAKT = 0.95;
 const Q_SUMME = 9 * Q_TAKT;
 const Q_EINER = Q_SUMME + 2.4;
-const Q_BILD = Q_EINER + 6;
-const Q_VIER = Q_BILD + 3.5;
-const Q_ENDE = Q_VIER + 4;
+const Q_ENDE = Q_EINER + 8;
 
 let qArt = "mittel";
 let qKern = Q_KERNE.mittel.k.slice();
@@ -39,7 +35,6 @@ let qX = 26; // gewählte Stelle, linke obere Ecke des Fensters
 let qY = 22;
 let qT = Q_ENDE;
 let qNurEins = false; // nur die gewählte Stelle vorrechnen
-let qPool = false; // unten das Pooling statt der Faltung zeigen
 const qSpeicher = {};
 
 function qBild() {
@@ -64,8 +59,7 @@ function qErgebnis() {
         d[y * Q_F + x] = begrenzen(Math.round(s), 0, 255);
       }
     }
-    const p = maxPooling(d, Q_F, 1);
-    return { d, p, l: kartenLeinwand(d, Q_F, 1, 0, 255), lp: kartenLeinwand(p, Q_P, 1, 0, 255) };
+    return { d, l: kartenLeinwand(d, Q_F, 1, 0, 255) };
   });
 }
 
@@ -77,7 +71,6 @@ function qKernWaehlen(id) {
     qTeiler = Q_KERNE[id].t;
   }
   qT = Q_ENDE;
-  qPool = false;
 }
 
 // Zahl aus einem Eingabefeld; auch mit Komma, leer zählt als 0
@@ -88,7 +81,6 @@ function qEintragen(i, text) {
   }
   laeuft = false;
   qT = Q_ENDE;
-  qPool = false;
   qArt = "eigen";
   if (i < 9) {
     qKern[i] = begrenzen(v, -99, 99);
@@ -99,7 +91,6 @@ function qEintragen(i, text) {
 
 function qVorrechnen() {
   qT = 0;
-  qPool = false;
   qNurEins = true;
   laeuft = true;
 }
@@ -119,14 +110,7 @@ const THEMA_FALTUNG = {
   },
   logik(dt) {
     qT += dt;
-    if (qNurEins && qT >= Q_EINER) {
-      qT = Q_ENDE;
-      qPool = false;
-      laeuft = false;
-      return;
-    }
-    qPool = qT >= Q_BILD;
-    if (qT >= Q_ENDE) {
+    if (qT >= Q_ENDE || (qNurEins && qT >= Q_EINER)) {
       qT = Q_ENDE;
       laeuft = false;
     }
@@ -134,24 +118,20 @@ const THEMA_FALTUNG = {
   schritt() {
     laeuft = false;
     qNurEins = false;
-    const marken = [...Array.from({ length: 9 }, (_, i) => (i + 0.99) * Q_TAKT), Q_EINER - 0.01, Q_BILD - 0.01, Q_VIER - 0.01, Q_ENDE];
+    const marken = [...Array.from({ length: 9 }, (_, i) => (i + 0.99) * Q_TAKT), Q_EINER - 0.01, Q_ENDE];
     const naechste = marken.find((m) => m > qT + 0.02);
     qT = naechste === undefined ? marken[0] : naechste;
-    qPool = qT >= Q_BILD;
   },
-  greifen: (mx, my) => (innen(R_QBILD, mx, my) ? "bild" : innen(R_QFALT, mx, my) ? "falten" : innen(R_QPOOL, mx, my) ? "pool" : null),
+  greifen: (mx, my) => (innen(R_QBILD, mx, my) ? "bild" : innen(R_QFALT, mx, my) ? "falten" : null),
   ziehen(mx, my) {
     laeuft = false;
     qT = Q_ENDE;
-    qPool = zieht === "pool";
-    const r = { bild: R_QBILD, falten: R_QFALT, pool: R_QPOOL }[zieht];
-    const n = { bild: Q_N, falten: Q_F, pool: Q_P }[zieht];
-    const x = Math.floor(((mx - r.x) / r.w) * n);
-    const y = Math.floor(((my - r.y) / r.h) * n);
-    const f = zieht === "pool" ? 2 : 1;
-    const v = zieht === "bild" ? 1 : 0;
-    qX = begrenzen((x - v) * f, 0, Q_F - f);
-    qY = begrenzen((y - v) * f, 0, Q_F - f);
+    const vorher = zieht === "bild";
+    const r = vorher ? R_QBILD : R_QFALT;
+    const n = vorher ? Q_N : Q_F;
+    const mitte = vorher ? 1 : 0; // im Bild zeigt die Maus auf die Mitte des Fensters
+    qX = begrenzen(Math.floor(((mx - r.x) / r.w) * n) - mitte, 0, Q_F - 1);
+    qY = begrenzen(Math.floor(((my - r.y) / r.h) * n) - mitte, 0, Q_F - 1);
   },
   zeichne: zeichneFaltung,
 };
@@ -197,57 +177,40 @@ function qKachel(x, y, g, text, farben, groesse) {
 function zeichneFaltung() {
   const e = qErgebnis();
   // Wo steht das Fenster gerade, und wie viel ist schon fertig?
-  const falten = begrenzen((qT - Q_EINER) / (Q_BILD - Q_EINER), 0, 1) * Q_F * Q_F;
-  const pool = begrenzen((qT - Q_VIER) / (Q_ENDE - Q_VIER), 0, 1) * Q_P * Q_P;
-  let x = qX;
-  let y = qY;
-  if (qT >= Q_EINER && qT < Q_BILD) {
-    x = Math.floor(falten) % Q_F;
-    y = Math.min(Q_F - 1, Math.floor(falten / Q_F));
-  } else if (qPool) {
-    x = qX - (qX % 2);
-    y = qY - (qY % 2);
-    if (qT >= Q_VIER && qT < Q_ENDE) {
-      x = (Math.floor(pool) % Q_P) * 2;
-      y = Math.min(Q_P - 1, Math.floor(pool / Q_P)) * 2;
-    }
-  }
+  const falten = Math.floor(begrenzen((qT - Q_EINER) / (Q_ENDE - Q_EINER), 0, 1) * Q_F * Q_F);
+  const wandert = qT >= Q_EINER && qT < Q_ENDE;
+  const x = wandert ? falten % Q_F : qX;
+  const y = wandert ? Math.min(Q_F - 1, Math.floor(falten / Q_F)) : qY;
 
   panel(P_QBILD);
   zeigeBild(qBild().l, R_QBILD, true);
   panel(P_QFALT);
-  qTeilbild(e.l, R_QFALT, Q_F, Math.floor(falten));
-  if (qT >= Q_SUMME && qT < Q_BILD) {
+  qTeilbild(e.l, R_QFALT, Q_F, falten);
+  if (qT >= Q_SUMME && qT < Q_ENDE) {
     const g = R_QFALT.w / Q_F;
     const h = e.d[qY * Q_F + qX];
     noStroke();
     fill(h, h, h);
     rect(R_QFALT.x + qX * g, R_QFALT.y + qY * g, g, g);
   }
-  panel(P_QPOOL);
-  qTeilbild(e.lp, R_QPOOL, Q_P, Math.floor(pool));
-  if (qPool) {
-    qRahmen(R_QFALT, Q_F, x, y, 2);
-    qRahmen(R_QPOOL, Q_P, x / 2, y / 2, 1);
-  } else {
-    qRahmen(R_QBILD, Q_N, x, y, 3);
-    qRahmen(R_QFALT, Q_F, x, y, 1);
-  }
-  schreibe("Fenster mit der Maus verschieben", 274, 509, 13.5, FARBE.grau, { h: CENTER });
-  schreibe("Pixel anklicken, unten steht die Rechnung", 790, 509, 13.5, FARBE.grau, { h: CENTER });
-  schreibe("Von je vier Pixeln bleibt der hellste", 1316, 509, 13.5, FARBE.grau, { h: CENTER });
+  qRahmen(R_QBILD, Q_N, x, y, 3);
+  qRahmen(R_QFALT, Q_F, x, y, 1);
+  schreibe("Fenster mit der Maus verschieben", 294, 509, 13.5, FARBE.grau, { h: CENTER });
+  schreibe("Pixel anklicken, unten steht die Rechnung", 850, 509, 13.5, FARBE.grau, { h: CENTER });
 
   panel(P_QRECHNEN);
-  if (qPool) {
-    zeichnePoolRechnung(e, x, y);
-  } else {
-    zeichneSumme(e, x, y);
-  }
+  zeichneSumme(e, x, y);
 
   panel(P_QKERN);
-  schreibe("geteilt durch", 1080, 830, 14.5, FARBE.text, { fett: true });
-  schreibe(Q_KERNE[qArt].name, 1300, 690, 17, FARBE.text, { titel: true, fett: true });
-  schreibeAbsatz(Q_KERNE[qArt].text, 1300, 706, 252, 15, FARBE.text);
+  schreibe("geteilt durch", 1160, 460, 14.5, FARBE.text, { fett: true });
+  schreibe(Q_KERNE[qArt].name, 1380, 306, 17, FARBE.text, { titel: true, fett: true });
+  schreibeAbsatz(Q_KERNE[qArt].text, 1380, 322, 176, 14.5, FARBE.text);
+
+  panel(P_QTEXT);
+  let ende = schreibeAbsatz("Faltung heißt: Der Filterkern wandert Pixel für Pixel über das Bild und rechnet überall dasselbe.", 1160, 586, 392, 15.5, FARBE.text);
+  schreibe("Was ist eine Karte?", 1160, ende + 24, 16, FARBE.akzent, { fett: true });
+  ende = schreibeAbsatz("Das Ergebnisbild eines Filters. Sie zeigt wie eine Landkarte, wo im Bild sein Muster vorkommt. Englisch: Feature Map.", 1160, ende + 38, 392, 15.5, FARBE.text);
+  schreibeAbsatz("In einem CNN arbeiten viele Filter nebeneinander: 8 Filter ergeben 8 Karten.", 1160, ende + 12, 392, 15.5, FARBE.text);
 }
 
 function zeichneSumme(e, x, y) {
@@ -304,23 +267,23 @@ function zeichneSumme(e, x, y) {
   }
 
   // Summe: neun Plätze mit Plus dazwischen
-  const b = 108;
+  const b = 116;
   for (let i = 0; i < 9; i++) {
     const sx = 48 + i * b;
     const jetzt = langsam && i === nr;
     stroke(...(jetzt ? FARBE.senf : FARBE.linie));
     strokeWeight(jetzt ? 3.5 : 1);
     fill(...FARBE.papier);
-    rect(sx, 776, b - 24, 38, 7);
+    rect(sx, 776, b - 28, 38, 7);
     if (i < da) {
-      schreibe(qText(produkte[i]), sx + (b - 24) / 2, 795, 18, produkte[i] < 0 ? FARBE.akzent : FARBE.text, { mono: true, fett: true, h: CENTER });
+      schreibe(qText(produkte[i]), sx + (b - 28) / 2, 795, 18, produkte[i] < 0 ? FARBE.akzent : FARBE.text, { mono: true, fett: true, h: CENTER });
     }
     if (i > 0) {
-      schreibe("+", sx - 12, 795, 22, i < da ? FARBE.senf : FARBE.linie, { fett: true, h: CENTER });
+      schreibe("+", sx - 14, 795, 22, i < da ? FARBE.senf : FARBE.linie, { fett: true, h: CENTER });
     }
   }
   if (langsam && t >= 0.3 && t < 0.8) {
-    const ziel = 48 + nr * b + (b - 24) / 2;
+    const ziel = 48 + nr * b + (b - 28) / 2;
     schreibe(qText(produkte[nr]), 690 + (ziel - 690) * flug, 658 + (795 - 658) * flug, 24, FARBE.senf, { mono: true, fett: true, h: CENTER });
   }
 
@@ -337,43 +300,7 @@ function zeichneSumme(e, x, y) {
     stroke(...FARBE.senf);
     strokeWeight(3);
     rect(zx + 58, 824, 48, 48, 4);
-    const grund = roh < 0 ? "Unter 0 gibt es kein Grau, also schwarz" : roh > 255 ? "Heller als 255 geht nicht, also weiß" : Number.isInteger(roh) ? "neuer Pixel in Bild 2" : "gerundet, das ist der neue Pixel in Bild 2";
+    const grund = roh < 0 ? "Unter 0 gibt es kein Grau, also schwarz" : roh > 255 ? "Heller als 255 geht nicht, also weiß" : Number.isInteger(roh) ? "neuer Pixel rechts oben" : "gerundet, das ist der neue Pixel rechts oben";
     schreibe(grund, zx + 122, 848, 15, FARBE.text);
   }
-}
-
-function zeichnePoolRechnung(e, x, y) {
-  const vier = [0, 1, Q_F, Q_F + 1].map((d) => e.d[y * Q_F + x + d]);
-  const langsam = qT < Q_VIER;
-  const nr = langsam ? Math.min(3, Math.floor((qT - Q_BILD) / 0.7)) : 3;
-  const bisher = Math.max(...vier.slice(0, nr + 1));
-  const sieger = vier.indexOf(bisher);
-  const g = 88;
-  schreibe("vier Pixel aus Bild 2", 136, 598, 14, FARBE.grau, { h: CENTER });
-  feld({ x: 48, y: 614, w: 2 * g, h: 2 * g });
-  vier.forEach((v, i) => {
-    const kx = 48 + (i % 2) * g;
-    const ky = 614 + Math.floor(i / 2) * g;
-    qKachel(kx, ky, g, String(v), qGrau(v), 24);
-    if (i > nr) {
-      noStroke();
-      fill(...FARBE.flaeche, 185);
-      rect(kx, ky, g, g);
-    }
-  });
-  noFill();
-  stroke(...FARBE.senf);
-  strokeWeight(5);
-  rect(48 + (sieger % 2) * g, 614 + Math.floor(sieger / 2) * g, g, g, 5);
-  pfeil(250, 702, 320, 702, FARBE.senf, 5, 16);
-  schreibe(langsam ? "bisher der hellste" : "der hellste", 394, 634, 14, FARBE.grau, { h: CENTER });
-  qKachel(346, 654, 96, String(bisher), qGrau(bisher), 30);
-  noFill();
-  stroke(...FARBE.senf);
-  strokeWeight(3);
-  rect(346, 654, 96, 96, 5);
-  schreibe(`Max(${vier.join(", ")}) = ${Math.max(...vier)}`, 500, 640, 22, FARBE.text, { mono: true, fett: true });
-  const ende = schreibeAbsatz("Beim Max-Pooling wird nur verglichen, nicht multipliziert. Das Fenster springt um zwei Pixel weiter, jeder Pixel kommt also genau einmal dran.", 500, 664, 510, 16, FARBE.text);
-  schreibeAbsatz("Das Bild ist danach nur noch halb so breit und halb so hoch. Der nächste Filter überblickt mit seinen 3 × 3 Feldern deshalb ein größeres Stück der Krake.", 500, ende + 12, 510, 16, FARBE.text);
-  schreibe("Probier dazu einen Kantenfilter: Helle Kanten bleiben beim Pooling gut erhalten.", 48, 848, 15.5, FARBE.akzent, { fett: true });
 }
