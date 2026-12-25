@@ -237,3 +237,24 @@ html.dunkelmodus button.ui.beispiel:hover:not(:disabled) {
 html.dunkelmodus button.ui.beispiel.aktiv {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
+
+/* Links auf andere Seiten, sehen aus wie die roten Knöpfe */
+a.ui {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 0.35em 0.6em;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-family: "Inter", Arial, sans-serif;
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+}
+
+a.ui:hover,
+a.ui:focus-visible {
+  background: var(--accent-dark);
+}

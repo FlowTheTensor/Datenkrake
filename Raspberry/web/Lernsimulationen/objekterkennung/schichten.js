@@ -1,5 +1,5 @@
 // =============================================================================
-//  schichten.js – Thema 3: ein echtes CNN Schicht für Schicht
+//  schichten.js – Thema 4: ein echtes CNN Schicht für Schicht
 // =============================================================================
 const P_SBILD = { x: 24, y: 84, w: 420, h: 440, titel: "Eingabe: 96 × 96 Pixel" };
 const P_SKARTEN = { x: 460, y: 84, w: 700, h: 560, titel: "Karten dieser Schicht" };

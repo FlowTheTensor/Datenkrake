@@ -1,7 +1,7 @@
 // =============================================================================
-//  pooling.js – Thema 2: ReLU und Max-Pooling Schritt für Schritt
+//  relu.js – Thema 3: ReLU bei einem Kantenfilter, Pooling und Verschieben
 // =============================================================================
-const P_PKERNEL = { x: 24, y: 84, w: 500, h: 500, titel: "1  Ergebnis des Kernels" };
+const P_PKERNEL = { x: 24, y: 84, w: 500, h: 500, titel: "1  Ergebnis eines Kantenfilters" };
 const P_PRELU = { x: 540, y: 84, w: 500, h: 500, titel: "2  ReLU: Minus wird 0" };
 const P_PPOOL = { x: 1056, y: 84, w: 520, h: 500, titel: "3  Max-Pooling: das Größte aus vier" };
 const P_PKETTE = { x: 24, y: 600, w: 1080, h: 284, titel: "Dreimal hintereinander" };
@@ -53,7 +53,7 @@ function mAenderung(stufe) {
   return s / t;
 }
 
-const THEMA_POOLING = {
+const THEMA_RELU = {
   start() {
     mRelu = 1;
     mZahl = 16;
@@ -88,7 +88,7 @@ const THEMA_POOLING = {
     }
   },
   greifen: () => null,
-  zeichne: zeichnePooling,
+  zeichne: zeichneRelu,
 };
 
 // Zahlengitter; farbe(v) liefert [Hintergrund, Schrift]
@@ -108,7 +108,7 @@ function gitter(x, y, g, n, wert, farbe, groesse) {
   }
 }
 
-function zeichnePooling() {
+function zeichneRelu() {
   const k = mKette(0);
   const an = (i, j) => k.roh[(M_ECKE[1] + j) * M_N + M_ECKE[0] + i];
   const grau = (v) => {

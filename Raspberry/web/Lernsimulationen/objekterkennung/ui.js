@@ -6,6 +6,15 @@
 // =============================================================================
 const gruppe = Object.fromEntries(Object.keys(SZENARIEN).map((id) => [id, []]));
 
+const CNN_EXPLAINER = "https://poloclub.github.io/cnn-explainer/";
+
+// Link, der wie ein Knopf aussieht und in einem neuen Tab öffnet
+function verweis(x, y, w, text, adresse) {
+  const el = platziere(createA(adresse, text, "_blank"), x, y, w);
+  el.attribute("rel", "noopener");
+  return el;
+}
+
 function regler(thema, von, bis, schritt, x, y, w, lies, setze) {
   const el = platziere(createSlider(von, bis, lies(), schritt), x, y, w);
   el.input(() => setze(Number(el.value())));
@@ -46,10 +55,21 @@ function erstelleUi() {
 
   bestuecken("aufgabe", 660);
 
-  regler("pooling", 0, 8, 1, 190, 847, 350, () => mSchub, (v) => {
+  gruppe.faltung.push(
+    knopf(74, 540, 126, "Krake", qKrake, "kopf"),
+    knopf(208, 540, 126, "+ Störpixel", qStoerpixel, "kopf"),
+    knopf(342, 540, 132, "Leeren", () => {
+      laeuft = false;
+      qBild.fill(0);
+    }, "kopf"),
+    verweis(1240, 796, 312, "CNN Explainer öffnen ↗", CNN_EXPLAINER),
+  );
+
+  regler("relu", 0, 8, 1, 190, 847, 350, () => mSchub, (v) => {
     mSchub = v;
   });
 
+  gruppe.schichten.push(verweis(48, 836, 372, "Vergleich: CNN Explainer (englisch) ↗", CNN_EXPLAINER));
   wahlKnoepfe("schichten", [[true, "nach dem Training"], [false, "vor dem Training"]], 812, 88, 166, () => sGelernt, (v) => {
     laeuft = false;
     sGelernt = v;

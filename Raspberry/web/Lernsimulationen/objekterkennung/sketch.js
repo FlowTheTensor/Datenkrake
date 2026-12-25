@@ -3,7 +3,7 @@
 // =============================================================================
 //  Dateien
 //    basis.js        gemeinsame Grundlage (Layout, Farben, Kopfzeile, UI-Helfer)
-//    themen.js       die sieben Themen der Leiste
+//    themen.js       die acht Themen der Leiste
 //    bausteine.js    Texte, Pfeile, Achsen
 //    krake.js        das Bild der Datenkrake als Text
 //    bild.js         Rechnen mit Bildern: verkleinern, falten
@@ -11,10 +11,11 @@
 //    netz.js         das CNN: Faltung, Pooling, FOMO, YOLO, Doppelte aussortieren
 //    netz-daten.js   die trainierten Gewichte als Text
 //    feld.js         Szene zeigen, Dinge schieben, Netz rechnen lassen
-//    aufgabe.js      Thema 1      pooling.js      Thema 2
-//    schichten.js    Thema 3      netze.js        Thema 4
-//    fomo.js         Thema 5      yolo.js         Thema 6
-//    treffer.js      Thema 7      ui.js           Knöpfe und Regler
+//    aufgabe.js      Thema 1      faltung.js      Thema 2
+//    relu.js         Thema 3      schichten.js    Thema 4
+//    netze.js        Thema 5      fomo.js         Thema 6
+//    yolo.js         Thema 7      treffer.js      Thema 8
+//    ui.js           Knöpfe, Regler und Links
 //    sketch.js       Ablauf, Maus und Tastatur (diese Datei)
 //
 //  Link zu einem Thema: index.html#yolo
@@ -30,7 +31,8 @@ const APP_TITEL = "Objekterkennung";
 
 const THEMEN = {
   aufgabe: THEMA_AUFGABE,
-  pooling: THEMA_POOLING,
+  faltung: THEMA_FALTUNG,
+  relu: THEMA_RELU,
   schichten: THEMA_SCHICHTEN,
   netze: THEMA_NETZE,
   fomo: THEMA_FOMO,
@@ -92,7 +94,8 @@ function draw() {
 
 const STATUS = {
   aufgabe: "Dinge dazustellen, verschieben und vergleichen, was jede der vier Antworten darüber verrät",
-  pooling: "„Abspielen“ zeigt ReLU und Pooling · danach die Krake unten verschieben und die Prozentzahlen vergleichen",
+  faltung: "„Abspielen“ rechnet Feld für Feld vor · Feld anklicken zeigt die Rechnung · im linken Bild Pixel an- und ausschalten",
+  relu: "„Abspielen“ zeigt ReLU und Pooling · danach die Krake unten verschieben und die Prozentzahlen vergleichen",
   schichten: "„Abspielen“ geht durch alle fünf Schichten · Karte anklicken macht sie groß · auch „vor dem Training“ ansehen",
   netze: "„Abspielen“ geht durch die Jahre · Kreis anklicken wählt ein Netz · unten die Zahl der Karten verändern",
   fomo: "Dinge verschieben und die Karten beobachten · danach zwei gleiche Dinge eng nebeneinander stellen",

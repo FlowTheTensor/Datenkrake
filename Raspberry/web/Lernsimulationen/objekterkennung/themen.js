@@ -1,5 +1,5 @@
 // =============================================================================
-//  themen.js – die sieben Themen in der roten Leiste
+//  themen.js – die acht Themen in der roten Leiste
 // =============================================================================
 //  Ein Thema lässt sich im Link wählen, zum Beispiel index.html#yolo
 // =============================================================================
@@ -10,9 +10,13 @@ const SZENARIEN = {
     name: "Was und wo?",
     untertitel: "Ein Bild, vier Fragen: benennen, zählen, einrahmen oder genau umreißen",
   },
-  pooling: {
-    name: "Pooling",
-    untertitel: "Nach dem Kernel: Minuszahlen weg, vom Rest nur das Stärkste behalten",
+  faltung: {
+    name: "Faltung und Pooling",
+    untertitel: "Ein Mittelwertfilter wandert über das Bild, danach bleibt von je vier Feldern das größte",
+  },
+  relu: {
+    name: "ReLU",
+    untertitel: "Ein Kantenfilter liefert auch Minuszahlen. Die fliegen raus, bevor das Pooling kommt",
   },
   schichten: {
     name: "CNN",

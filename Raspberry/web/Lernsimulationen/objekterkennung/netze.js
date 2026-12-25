@@ -1,5 +1,5 @@
 // =============================================================================
-//  netze.js – Thema 4: bekannte CNNs und ihre Ideen
+//  netze.js – Thema 5: bekannte CNNs und ihre Ideen
 // =============================================================================
 const P_BDIAGRAMM = { x: 24, y: 84, w: 760, h: 500, titel: "Treffer gegen Rechenarbeit" };
 const P_BNETZ = { x: 800, y: 84, w: 776, h: 500, titel: "Aufbau und neue Idee" };
@@ -11,7 +11,7 @@ const R_BDIAGRAMM = { x: 96, y: 140, w: 660, h: 368 };
 // bloecke: [Auflösung, Kanäle] grob entlang des Netzes
 const NETZE = [
   { id: "lenet", name: "LeNet-5", jahr: 1998, gewichte: 0.06, arbeit: 0.0004, quote: null, bloecke: [[32, 1], [14, 6], [5, 16]],
-    idee: "Kernel, Pooling, Kernel, Pooling", text: "Las handgeschriebene Ziffern auf Schecks. Der Aufbau aus Thema 2 stammt im Grunde von hier. Farbfotos mit 1000 Arten waren damals noch nicht möglich." },
+    idee: "Kernel, Pooling, Kernel, Pooling", text: "Las handgeschriebene Ziffern auf Schecks. Der Aufbau aus Thema 2 und 3 stammt im Grunde von hier. Farbfotos mit 1000 Arten waren damals noch nicht möglich." },
   { id: "alexnet", name: "AlexNet", jahr: 2012, gewichte: 61.1, arbeit: 0.71, quote: 56.5, bloecke: [[224, 3], [55, 64], [27, 192], [13, 384], [13, 256]],
     idee: "Groß, mit ReLU, auf Grafikkarten", text: "Gewann 2012 den ImageNet-Wettbewerb mit großem Abstand. Danach wechselte fast die ganze Bilderkennung zu CNNs." },
   { id: "vgg", name: "VGG-16", jahr: 2014, gewichte: 138.4, arbeit: 15.5, quote: 71.6, bloecke: [[224, 3], [224, 64], [112, 128], [56, 256], [28, 512], [14, 512]],

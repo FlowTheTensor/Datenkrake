@@ -1,5 +1,5 @@
 // =============================================================================
-//  yolo.js – Thema 6: Rahmen vorschlagen und doppelte aussortieren
+//  yolo.js – Thema 7: Rahmen vorschlagen und doppelte aussortieren
 // =============================================================================
 const P_YBILD = { x: 24, y: 84, w: 560, h: 560, titel: "Kamerabild mit Rahmen" };
 const P_YTEIL = { x: 24, y: 660, w: 560, h: 224, titel: "Band bestücken" };
