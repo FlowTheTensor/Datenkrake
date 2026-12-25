@@ -1,12 +1,12 @@
-# Lernsituationen
+# Lernsimulationen
 
 Fertige Lernsituationen, die direkt von der Datenkrake ausgeliefert werden. Sie laufen ohne Internet und ohne
 eigene GitHub-Pages-Seite. Verlinkt sind sie in Kapitel B (CRISP-DM) der Hauptseite.
 
 | Ordner | CRISP-DM-Phase | Auf der Datenkrake | Eigenes Repo |
 |---|---|---|---|
-| [`datenvorverarbeitung/`](datenvorverarbeitung/README.md) | 3 Data Preparation | `http://datenkrake.local/lernsituationen/datenvorverarbeitung/` | LS-Datenvorverarbeitung |
-| [`anomalieerkennung/`](anomalieerkennung/README.md) | 4 Modeling, 5 Evaluation | `http://datenkrake.local/lernsituationen/anomalieerkennung/` | LS-Anomalieerkennung |
+| [`datenvorverarbeitung/`](datenvorverarbeitung/README.md) | 3 Data Preparation | `http://datenkrake.local/Lernsimulationen/datenvorverarbeitung/` | LS-Datenvorverarbeitung |
+| [`anomalieerkennung/`](anomalieerkennung/README.md) | 4 Modeling, 5 Evaluation | `http://datenkrake.local/Lernsimulationen/anomalieerkennung/` | LS-Anomalieerkennung |
 
 `vorschau/` enthält die beiden Bilder für die Karten in Kapitel B.
 

@@ -98,6 +98,6 @@ Woran man Verständnis erkennt:
 
 - [`Images/crisp-dm.svg`](../Images/crisp-dm.svg): Grafik des Kreislaufs
 - Abschnitt „Zugrunde liegendes Vorgehensmodell“ im [Haupt-README](../README.md#zugrunde-liegendes-vorgehensmodell-crisp-dm)
-- Lernsituation [Datenvorverarbeitung](../Raspberry/web/lernsituationen/datenvorverarbeitung/README.md): Phase Data Preparation
-- Lernsituation [Anomalieerkennung](../Raspberry/web/lernsituationen/anomalieerkennung/README.md): Phasen Modeling und Evaluation
+- Lernsituation [Datenvorverarbeitung](../Raspberry/web/Lernsimulationen/datenvorverarbeitung/README.md): Phase Data Preparation
+- Lernsituation [Anomalieerkennung](../Raspberry/web/Lernsimulationen/anomalieerkennung/README.md): Phasen Modeling und Evaluation
 - Quiz Kapitel B auf der Hauptseite

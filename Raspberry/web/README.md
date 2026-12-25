@@ -33,8 +33,8 @@ Die Hauptseite besteht aus fuenf kleinen Seiten, die sich Kopf, Navigation, Stil
   `quiz.html#D` oeffnet die Fragen zu Kapitel D.
 - `content/glossar.json` enthaelt alle Glossarbegriffe, `glossar.js` baut daraus den Glossar-Bereich und die Tooltips.
 - `reise-eines-messwerts.html` ist eine eigenstaendige Vertiefungsseite (SPS-Impuls und Akustikmessung Schritt fuer Schritt). Die Inhalte stehen als Liste `REISEN` im Skript der Seite. Bereiche mit `data-glossar-bereich` bekommen ebenfalls Glossar-Tooltips.
-- `lernsituationen/` enthaelt fertige Lernsituationen, die ohne Internet laufen. Verlinkt sind sie in Kapitel B
-  (`content/thema-crispdm.html`), Naeheres steht in [lernsituationen/README.md](lernsituationen/README.md).
+- `Lernsimulationen/` enthaelt fertige Lernsituationen, die ohne Internet laufen. Verlinkt sind sie in Kapitel B
+  (`content/thema-crispdm.html`), Naeheres steht in [Lernsimulationen/README.md](Lernsimulationen/README.md).
 - Neue Seiten muessen auch im `Dockerfile` per `COPY` eingetragen werden.
 
 ## Lernpfade anpassen
