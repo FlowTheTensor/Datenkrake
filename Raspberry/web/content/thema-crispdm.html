@@ -13,9 +13,33 @@
   <ol class="crisp-dm-list">
     <li><b>Business Understanding</b> — warum wir Akustik- und SPS-Daten überhaupt überwachen.</li>
     <li><b>Data Understanding</b> — Audio-Spektren und PLC-Tags über MQTT/OPC-UA sichten.</li>
-    <li><b>Data Preparation</b> — Werte bereinigen, normalisieren, in MariaDB/Historian ablegen.</li>
-    <li><b>Modeling</b> — ML-Verfahren vergleichen (Arduino UNO Q, Data-Lake-Stack).</li>
-    <li><b>Evaluation</b> — den Anomalie-Detektor gegen reale Messwerte prüfen.</li>
+    <li><b>Data Preparation</b> — Werte bereinigen, normalisieren, in MariaDB/Historian ablegen.
+      <a href="lernsituationen/datenvorverarbeitung/index.html" target="_blank" rel="noopener">Lernsituation Datenvorverarbeitung ↗</a></li>
+    <li><b>Modeling</b> — ML-Verfahren vergleichen (Arduino UNO Q, Data-Lake-Stack).
+      <a href="lernsituationen/anomalieerkennung/index.html" target="_blank" rel="noopener">Lernsituation Anomalieerkennung ↗</a></li>
+    <li><b>Evaluation</b> — den Anomalie-Detektor gegen reale Messwerte prüfen.
+      <a href="lernsituationen/anomalieerkennung/index.html" target="_blank" rel="noopener">Lernsituation Anomalieerkennung, Thema 7 ↗</a></li>
     <li><b>Deployment</b> — Orchestrator-Agent delegiert per LAP an den Wartungs-Agent.</li>
   </ol>
+
+  <div class="panel">
+    <div class="panel-head"><h2>Zwei Phasen zum Ausprobieren</h2></div>
+    <div class="ki-links ki-links-grid">
+      <div class="ki-card ls-karte">
+        <img src="lernsituationen/vorschau/datenvorverarbeitung.jpg" alt="Ausschnitt der Lernsituation: Motorgeräusch mit verschiebbarem Fenster und Klangbild" loading="lazy" width="960" height="540">
+        <div class="eyebrow">Phase 3 · Data Preparation</div>
+        <div class="name">Datenvorverarbeitung</div>
+        <div class="chart-note">Aus einem Motorgeräusch werden Zahlen: abtasten, in Fenster schneiden, mit der FFT Töne finden, Mel-Bänder und MFCC bilden, alles auf eine Skala bringen. Mit Ton zum Anhören.</div>
+        <a class="open-btn mt-8" href="lernsituationen/datenvorverarbeitung/index.html" target="_blank" rel="noopener">Datenvorverarbeitung öffnen ↗</a>
+      </div>
+      <div class="ki-card ls-karte">
+        <img src="lernsituationen/vorschau/anomalieerkennung.jpg" alt="Ausschnitt der Lernsituation: sieben Verfahren beurteilen dasselbe Motorgeräusch" loading="lazy" width="960" height="540">
+        <div class="eyebrow">Phase 4 und 5 · Modeling, Evaluation</div>
+        <div class="name">Anomalieerkennung</div>
+        <div class="chart-note">Sieben Verfahren lernen, wie der Normalbetrieb klingt, und beurteilen dasselbe Geräusch. In Thema 7 entscheiden Schwelle und Glättung zwischen Fehlalarm und zu spät.</div>
+        <a class="open-btn mt-8" href="lernsituationen/anomalieerkennung/index.html" target="_blank" rel="noopener">Anomalieerkennung öffnen ↗</a>
+      </div>
+    </div>
+    <div class="chart-note"><b>Arbeitsauftrag:</b> Beide Lernsituationen verwenden dieselben Schritte wie der Audio-Anomalieerkenner auf dem Arduino UNO Q. Sucht je ein Beispiel dafür, dass man aus einer späteren Phase in eine frühere zurückspringen muss.</div>
+  </div>
 </section>

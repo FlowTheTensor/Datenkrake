@@ -63,6 +63,17 @@ nur die *Technik* („Daten sammeln“).
 begründete Einordnung. Bei der Arbeit an Node-RED-Flows ist das meist Data
 Understanding oder Data Preparation.
 
+### Kapitel B: Zwei Phasen zum Ausprobieren
+
+> Beide Lernsituationen verwenden dieselben Schritte wie der Audio-Anomalieerkenner auf dem Arduino UNO Q. Sucht je ein Beispiel dafür, dass man aus einer späteren Phase in eine frühere zurückspringen muss.
+
+**Mögliche Antworten:**
+
+- *Datenvorverarbeitung:* Mit der falschen Abtastrate entsteht ein Ton, den es gar nicht gibt. Das lässt sich
+  später nicht mehr reparieren, man muss neu aufnehmen (zurück zu Data Understanding).
+- *Anomalieerkennung:* Der Isolation Forest übersieht im Überblick die Unwucht. Die Evaluation führt zurück zum
+  Modeling (anderes Verfahren) oder zur Data Preparation (andere Merkmale).
+
 ## Typische Schwierigkeiten
 
 - **CRISP-DM als Einbahnstraße.** Das Modell wird als lineare Abfolge gelernt.
@@ -87,4 +98,6 @@ Woran man Verständnis erkennt:
 
 - [`Images/crisp-dm.svg`](../Images/crisp-dm.svg): Grafik des Kreislaufs
 - Abschnitt „Zugrunde liegendes Vorgehensmodell“ im [Haupt-README](../README.md#zugrunde-liegendes-vorgehensmodell-crisp-dm)
+- Lernsituation [Datenvorverarbeitung](../Raspberry/web/lernsituationen/datenvorverarbeitung/README.md): Phase Data Preparation
+- Lernsituation [Anomalieerkennung](../Raspberry/web/lernsituationen/anomalieerkennung/README.md): Phasen Modeling und Evaluation
 - Quiz Kapitel B auf der Hauptseite
