@@ -213,7 +213,7 @@ function zeichneWelle(canvas, werte) {
   const g = canvas.getContext("2d");
   const w = canvas.width, h = canvas.height;
   g.clearRect(0, 0, w, h);
-  g.fillStyle = "#008184";
+  g.fillStyle = "#5b5852";
   const breite = w / Math.max(werte.length, 1);
   werte.forEach((v, i) => {
     const hoehe = Math.max(1, v * h);
@@ -330,7 +330,7 @@ function zeichneKurve() {
   }
   [60, 45, 30, 15, 0].forEach((s) => g.fillText(s ? `-${s} s` : "jetzt", x(jetzt - s) - 14, h - 5));
   // Schwelle
-  g.strokeStyle = "#d32f2f"; g.setLineDash([6, 4]); g.lineWidth = 2;
+  g.strokeStyle = "#c81e3a"; g.setLineDash([6, 4]); g.lineWidth = 2;
   g.beginPath(); g.moveTo(links, y(schwelle)); g.lineTo(w - 10, y(schwelle)); g.stroke();
   g.setLineDash([]);
   // Einzelne Fenster (grau, dünn) – nur sichtbar, wenn geglättet wird
@@ -340,11 +340,11 @@ function zeichneKurve() {
     g.stroke();
   }
   // Score-Kurve (bei Glättung: Mittelwert der letzten Fenster)
-  g.strokeStyle = "#008184"; g.lineWidth = 2; g.beginPath();
+  g.strokeStyle = "#1d1d1c"; g.lineWidth = 2; g.beginPath();
   scoreVerlauf.forEach(([t, s], i) => (i ? g.lineTo(x(t), y(s)) : g.moveTo(x(t), y(s))));
   g.stroke();
   scoreVerlauf.forEach(([t, s]) => {
-    g.fillStyle = s >= schwelle ? "#d32f2f" : "#008184";
+    g.fillStyle = s >= schwelle ? "#c81e3a" : "#348054";
     g.beginPath(); g.arc(x(t), y(s), 2.5, 0, 7); g.fill();
   });
 }
@@ -501,7 +501,7 @@ let live = null;              // aktives Modell für "Erkennen"
 let liveId = "";
 let dateiPunkte = [];         // Punkte der zuletzt geprüften Datei
 const FARBEN = ["#e65100", "#c62828", "#6a1b9a", "#1565c0", "#795548", "#ad1457"];
-const CLUSTER_FARBEN = ["#2e7d32", "#00838f", "#9e9d24", "#558b2f", "#00695c", "#827717", "#33691e", "#4e342e"];
+const CLUSTER_FARBEN = ["#348054", "#00838f", "#9e9d24", "#558b2f", "#00695c", "#827717", "#33691e", "#4e342e"];
 
 // Was im Bild zu sehen ist – je Verfahren
 const BILD_TEXT = {
@@ -549,7 +549,7 @@ function farbeGruppe(bild, gr) {
 }
 
 function legende(bild) {
-  let html = `<span><i style="background:#2e9d4f"></i>Training „${bild.normal_label}“</span>`;
+  let html = `<span><i style="background:#348054"></i>Training „${bild.normal_label}“</span>`;
   bild.gruppen.forEach((gr) => {
     html += `<span><i style="background:${farbeGruppe(bild, gr)}"></i>${gr.label} (${splitName(gr.split)})</span>`;
   });
@@ -608,7 +608,7 @@ function zeichneModellbild(cv, bild, extra = {}) {
   const punkt = (x, y, r, farbe) => { g.fillStyle = farbe; g.beginPath(); g.arc(px(x), py(y), r, 0, 7); g.fill(); };
   g.globalAlpha = 0.6;
   bild.training.forEach(([x, y], i) => {
-    const c = bild.training_gruppe ? CLUSTER_FARBEN[bild.training_gruppe[i] % CLUSTER_FARBEN.length] : "#2e9d4f";
+    const c = bild.training_gruppe ? CLUSTER_FARBEN[bild.training_gruppe[i] % CLUSTER_FARBEN.length] : "#348054";
     punkt(x, y, 2.5, c);
   });
   g.globalAlpha = 0.8;
@@ -618,7 +618,7 @@ function zeichneModellbild(cv, bild, extra = {}) {
   // 4. Was das Verfahren "weiß"
   (bild.ellipsen || []).forEach((k, i) => {        // GMM: Glocken als Ellipsen
     [1, 2, 3].forEach((d) => {
-      g.strokeStyle = "#00575a";
+      g.strokeStyle = "#5b5852";
       g.globalAlpha = 0.25 + 0.75 * Math.min(1, k.gewicht * 2) * (d === 1 ? 1 : 0.6);
       g.lineWidth = d === 1 ? 2 : 1;
       g.setLineDash(d === 1 ? [] : [5, 4]);
@@ -627,20 +627,20 @@ function zeichneModellbild(cv, bild, extra = {}) {
       g.stroke();
     });
     g.setLineDash([]); g.globalAlpha = 1;
-    g.fillStyle = "#003c3e"; g.font = "bold 12px system-ui";
+    g.fillStyle = "#1d1d1c"; g.font = "bold 12px Inter, system-ui";
     g.fillText(`G${i + 1}`, px(k.x) + 4, py(k.y) - 4);
     g.beginPath(); g.arc(px(k.x), py(k.y), 3, 0, 7); g.fill();
   });
   (bild.zentren || []).forEach(([x, y], i) => {   // K-Means: Mitten als Kreuze
     const X = px(x), Y = py(y);
-    g.strokeStyle = "#1d2b2f"; g.lineWidth = 3;
+    g.strokeStyle = "#1d1d1c"; g.lineWidth = 3;
     g.beginPath(); g.moveTo(X - 7, Y - 7); g.lineTo(X + 7, Y + 7); g.moveTo(X + 7, Y - 7); g.lineTo(X - 7, Y + 7); g.stroke();
-    g.fillStyle = "#1d2b2f"; g.font = "bold 12px system-ui";
+    g.fillStyle = "#1d1d1c"; g.font = "bold 12px system-ui";
     g.fillText(`C${i + 1}`, X + 9, Y - 6);
   });
 
   (bild.stuetzvektoren || []).forEach(([x, y]) => {   // One-Class-SVM: Stützvektoren als Ringe
-    g.strokeStyle = "#1d2b2f"; g.lineWidth = 1.5;
+    g.strokeStyle = "#1d1d1c"; g.lineWidth = 1.5;
     g.beginPath(); g.arc(px(x), py(y), 5, 0, 7); g.stroke();
   });
 
@@ -681,10 +681,10 @@ function zeichneModellbild(cv, bild, extra = {}) {
       e.nachbarn_2d.forEach(([nx, ny]) => { g.beginPath(); g.moveTo(X, Y); g.lineTo(px(nx), py(ny)); g.stroke(); });
       e.nachbarn_2d.forEach(([nx, ny]) => punkt(nx, ny, 4, "#e65100"));
     }
-    g.fillStyle = extra.auffaellig ? "#d32f2f" : "#1d2b2f";
+    g.fillStyle = extra.auffaellig ? "#c81e3a" : "#1d1d1c";
     g.beginPath(); g.arc(X, Y, 7, 0, 7); g.fill();
     g.strokeStyle = "#fff"; g.lineWidth = 2; g.stroke();
-    if (X !== px(x) || Y !== py(y)) { g.fillStyle = "#d32f2f"; g.font = "12px system-ui"; g.fillText("außerhalb", X - 25, Y - 12); }
+    if (X !== px(x) || Y !== py(y)) { g.fillStyle = "#c81e3a"; g.font = "12px system-ui"; g.fillText("außerhalb", X - 25, Y - 12); }
   }
 }
 
@@ -713,7 +713,7 @@ function zeichneRekonstruktion(cv, e, namen) {
     const a = y(v), b = y(e.rekonstruktion[i]);
     g.fillRect(x(i) - 2, Math.min(a, b), 4, Math.abs(a - b));
   });
-  [[e.original, "#1d2b2f"], [e.rekonstruktion, "#008184"]].forEach(([reihe, farbe]) => {
+  [[e.original, "#1d1d1c"], [e.rekonstruktion, "#b87a1c"]].forEach(([reihe, farbe]) => {
     g.strokeStyle = farbe; g.lineWidth = 1.5; g.beginPath();
     reihe.forEach((v, i) => (i ? g.lineTo(x(i), y(v)) : g.moveTo(x(i), y(v))));
     g.stroke();
@@ -734,7 +734,7 @@ function erklaereLive(e, bild) {
     box.innerHTML = `<p><b>Mahalanobis-Abstand</b> zu jeder Glocke (in Glockenbreiten, mit allen Merkmalen gerechnet):</p>` +
       balken(e.abstaende, (i) => `G${i + 1}`, e.naechste, Math.max(...e.abstaende, bild.d_p99 * 1.5), (d) => `d = ${d.toFixed(1)}`) +
       `<p>Nächste Glocke: <b>G${e.naechste + 1}</b>, Abstand <b>${dmin.toFixed(1)}</b>. Im Training meist um <b>${bild.d_median}</b>, fast nie über <b>${bild.d_p99}</b>. ` +
-      (dmin > bild.d_p99 ? "<b style='color:#d32f2f'>→ weiter weg als fast alle Trainingsfenster.</b>" : "→ im üblichen Bereich.") + `</p>` +
+      (dmin > bild.d_p99 ? "<b style='color:#c81e3a'>→ weiter weg als fast alle Trainingsfenster.</b>" : "→ im üblichen Bereich.") + `</p>` +
       `<p class="klein">Warum nicht 1? Mit ${bild.dimensionen} Merkmalen summieren sich kleine Abweichungen: Auch normale Punkte liegen etwa ` +
       `√${bild.dimensionen} ≈ ${Math.sqrt(bild.dimensionen).toFixed(0)} Glockenbreiten weg. Deshalb vergleicht das Modell mit den Trainingsdaten.</p>`;
   } else if (e.art === "kmeans") {
@@ -742,7 +742,7 @@ function erklaereLive(e, bild) {
     box.innerHTML = `<p><b>Abstand zu jeder Gruppenmitte</b>, gemessen in Gruppen-Radien (1 = Rand der Gruppe):</p>` +
       balken(e.abstaende, (i) => `C${i + 1}`, e.naechste, Math.max(...e.abstaende, 2), (d) => `${d.toFixed(2)} Radien`) +
       `<p>Nächste Gruppe: <b>C${e.naechste + 1}</b>. ` + (dmin <= 1 ? "Das Geräusch liegt <b>innerhalb</b> der Gruppe." :
-        `Das Geräusch liegt <b style="color:#d32f2f">${dmin.toFixed(1)}-mal so weit</b> weg wie der Rand der Gruppe.`) + `</p>`;
+        `Das Geräusch liegt <b style="color:#c81e3a">${dmin.toFixed(1)}-mal so weit</b> weg wie der Rand der Gruppe.`) + `</p>`;
   } else if (e.art === "knn") {
     const mittel = e.distanzen.reduce((a, b) => a + b, 0) / e.distanzen.length;
     box.innerHTML = `<p><b>Abstand zu den ${e.distanzen.length} ähnlichsten Trainingsfenstern</b> (orange Linien im Bild):</p>` +
@@ -752,18 +752,18 @@ function erklaereLive(e, bild) {
   } else if (e.art === "iforest") {
     box.innerHTML = `<p><b>Schnitte bis zur Isolation</b> (Mittel über alle Bäume): <b>${e.tiefe}</b></p>` +
       `<p>Normale Trainingsfenster brauchen im Mittel <b>${e.tiefe_training}</b> Schnitte. ` +
-      (e.tiefe < e.tiefe_training * 0.8 ? "<b style='color:#d32f2f'>Dieses Geräusch ist deutlich schneller isoliert → ungewöhnlich.</b>" : "Das ist ähnlich viel → eher normal.") + `</p>` +
+      (e.tiefe < e.tiefe_training * 0.8 ? "<b style='color:#c81e3a'>Dieses Geräusch ist deutlich schneller isoliert → ungewöhnlich.</b>" : "Das ist ähnlich viel → eher normal.") + `</p>` +
       `<p class="klein">Das Bild zeigt einen Baum, der auf den 2 Bildachsen gelernt hat: ${e.schnitte.length} Schnitte (lila Linien), bis das Geräusch allein im lila Kasten liegt.</p>`;
   } else if (e.art === "ocsvm") {
     const innen = e.grenzabstand >= 0;
-    box.innerHTML = `<p><b>Abstand zur Grenze</b>: <b style="color:${innen ? "#2e7d32" : "#d32f2f"}">${e.grenzabstand}</b></p>` +
+    box.innerHTML = `<p><b>Abstand zur Grenze</b>: <b style="color:${innen ? "#348054" : "#c81e3a"}">${e.grenzabstand}</b></p>` +
       `<p>${innen ? "Positiv: Das Geräusch liegt <b>innerhalb</b> der Grenze um den Normalbetrieb."
-        : "Negativ: Das Geräusch liegt <b style='color:#d32f2f'>außerhalb</b> der Grenze."}</p>` +
+        : "Negativ: Das Geräusch liegt <b style='color:#c81e3a'>außerhalb</b> der Grenze."}</p>` +
       `<p class="klein">Die Grenze wird von ${e.stuetzvektoren} Stützvektoren festgelegt (Ringe im Bild). Gerechnet wird mit allen Merkmalen.</p>`;
   } else if (e.art === "rekonstruktion") {
     const groesste = zeichneRekonstruktion(rek, e, bild.merkmal_namen || []);
     const mse = e.original.reduce((a, v, i) => a + (v - e.rekonstruktion[i]) ** 2, 0) / e.original.length;
-    box.innerHTML = `<p><b>Original</b> (schwarz) und <b>Rekonstruktion</b> (türkis) aller ${e.original.length} Merkmale. Rot = Fehler.</p>` +
+    box.innerHTML = `<p><b>Original</b> (schwarz) und <b>Rekonstruktion</b> (orange) aller ${e.original.length} Merkmale. Rot = Fehler.</p>` +
       `<p>Mittlerer quadratischer Fehler: <b>${mse.toFixed(3)}</b>. Größte Abweichungen: ${groesste}.</p>`;
   }
 }
@@ -918,7 +918,7 @@ function zeigeVergleich() {
 }
 
 // ROC-Kurve: x = Fehlalarme, y = Treffer, für jede mögliche Schwelle.
-// Grau: alle anderen Modelle, türkis: das angesehene Modell, roter Punkt: Schwelle 1,0
+// Grau: alle anderen Modelle, schwarz: das angesehene Modell, roter Punkt: Schwelle 1,0
 function zeichneRoc() {
   const cv = $("roc-bild");
   const g = cv.getContext("2d");
@@ -949,9 +949,9 @@ function zeichneRoc() {
     g.fillText("Für die ROC-Kurve fehlen Testaufnahmen „normal“ und Fehlerfälle.", l + 6, o + 20);
     return;
   }
-  linie(v.roc, "#008184", 2.5);
+  linie(v.roc, "#1d1d1c", 2.5);
   if (v.fehlalarme !== null && v.treffer !== null) {
-    g.fillStyle = "#d32f2f";
+    g.fillStyle = "#c81e3a";
     g.beginPath(); g.arc(x(v.fehlalarme / 100), y(v.treffer / 100), 5, 0, 7); g.fill();
     g.fillText("Schwelle 1,0", x(v.fehlalarme / 100) + 8, y(v.treffer / 100) + 4);
   }
@@ -987,7 +987,7 @@ function zeigeErgebnis() {
     const cv = tr.querySelector("canvas"), g = cv.getContext("2d");
     const max = Math.max(...a.verteilung, 1), bw = cv.width / a.verteilung.length;
     a.verteilung.forEach((n, i) => {
-      g.fillStyle = i >= 5 ? "#d32f2f" : "#008184";   // ab Score 1,0 rot
+      g.fillStyle = i >= 5 ? "#c81e3a" : "#348054";   // ab Score 1,0 rot
       const h = (n / max) * cv.height;
       g.fillRect(i * bw, cv.height - h, bw - 1, h);
     });
