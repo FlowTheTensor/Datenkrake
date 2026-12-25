@@ -292,6 +292,7 @@ Kommunikationsprotokolle und Richtungen) siehe
 Raspberry/             IoT-Grundstack (Docker Compose): MQTT, MariaDB, Subscriber,
                        Web-Dashboard, Historian, Grafana, Node-RED, OPC-UA-Demo-Server, Forgejo, n8n
 Raspberry/web/         interaktiver Leitstand, digitaler Zwilling sowie Audio- und PLC-Datenübersichten
+Raspberry/web/Lernsimulationen/  Lernsituationen zu CRISP-DM (Datenvorverarbeitung, Anomalieerkennung), ohne Internet lauffähig
 Raspberry/nodered/     OPC-UA → MQTT, produktiver Flow und Stations-Tabs; verlauf/ = Deploy-Verlauf
 Raspberry/forgejo/     Einrichtung von Forgejo (Konten, Projekt-Repo, Labels, Issue-Vorlagen)
 Raspberry/n8n/         alle Agenten als n8n-Workflows (Poller, Orchestrator, DB, Report, Wartung, ML), Einrichtungsskript
