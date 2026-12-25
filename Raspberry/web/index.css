@@ -514,7 +514,7 @@
   .cd-ablauf{
     --cd-luecke:26px; --cd-rand:38px;
     position:relative; padding-left:var(--cd-rand); grid-template-rows:repeat(7,auto);
-    display:grid; grid-template-columns:minmax(210px,.8fr) minmax(280px,1.35fr) minmax(150px,.6fr);
+    display:grid; grid-template-columns:minmax(200px,.75fr) minmax(230px,1fr) minmax(230px,1fr);
     column-gap:18px; row-gap:var(--cd-luecke);
   }
   .cd-p1{--farbe:#5B5852; grid-row:2;} .cd-p2{--farbe:#B87A1C; grid-row:3;} .cd-p3{--farbe:#2A5F8A; grid-row:4;}
@@ -556,7 +556,6 @@
   /* eine Lernsimulation über zwei Phasen: beide Felder ohne Lücke verbinden */
   .cd-oben{margin-bottom:calc(var(--cd-luecke) * -1); border-bottom:0; border-radius:8px 8px 0 0; padding-bottom:26px;}
   .cd-unten{border-top:1px dashed var(--ink-faint); border-radius:0 0 8px 8px;}
-  .cd-folgt{grid-row:2 / 8; border:1px dashed var(--ink-faint); background:none; text-align:center;}
   /* Kreislauf: läuft links außen von Phase 6 hoch zu Phase 1 */
   .cd-schleife{
     position:absolute; grid-column:1; grid-row:2 / 8; top:26px; bottom:36px; left:calc(var(--cd-rand) * -1 + 10px); width:calc(var(--cd-rand) - 10px);
@@ -569,14 +568,17 @@
     background:var(--surface); padding:8px 0; font-family:"Quicksand",sans-serif; font-weight:700; font-size:13px; line-height:1.3; color:var(--accent);
   }
   .cd-kreislauf{margin:16px 0 0; font-size:13px; color:var(--ink-soft);}
-  @container (max-width:720px){
-    .cd-ablauf{--cd-rand:32px; grid-template-columns:minmax(0,1fr); grid-template-rows:repeat(14,auto);}
+  @container (max-width:740px){
+    .cd-ablauf{--cd-rand:32px; grid-template-columns:minmax(0,1fr); grid-template-rows:repeat(18,auto);}
     .cd-ablauf > *{grid-column:1; grid-row:auto;}
-    .cd-ablauf > .cd-schleife{grid-row:1 / 12; bottom:26px;}
-    .cd-kopf-phase,.cd-kopf-ton{display:none;}
-    .cd-ton{margin-top:calc(var(--cd-luecke) * -1); border-radius:0 0 8px 8px;}
+    .cd-ablauf > .cd-schleife{grid-row:1 / 17; bottom:26px;}
+    .cd-kopf{display:none;}
+    .cd-ton,.cd-video{margin-top:calc(var(--cd-luecke) * -1); border-radius:0 0 8px 8px;}
+    /* ohne Spaltenköpfe steht die Datenart über jedem Feld */
+    .cd-ton::before,.cd-video::before{position:static; width:auto; height:auto; margin:0 0 4px; background:none; font-family:"Quicksand",sans-serif; font-weight:700; font-size:13px; color:var(--ink);}
+    .cd-ton::before{content:"🔊 Geräusche";} .cd-video::before{content:"🎥 Video";}
     .cd-phase{border-radius:10px 10px 0 0;}
-    .cd-phase::after,.cd-ton::before{display:none;}
+    .cd-phase::after{display:none;}
     .cd-oben{margin-bottom:0; border-bottom:1px solid var(--line); padding-bottom:12px;}
     .cd-unten{border-top:0;}
   }

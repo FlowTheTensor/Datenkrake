@@ -7,6 +7,7 @@ param([switch]$Pruefen)
 $Lernsimulationen = @(
     @{ Ordner = 'datenvorverarbeitung'; Repo = 'LS-Datenvorverarbeitung' }
     @{ Ordner = 'anomalieerkennung';    Repo = 'LS-Anomalieerkennung' }
+    @{ Ordner = 'objekterkennung';      Repo = 'LS-Objekterkennung' }
 )
 $Quelle = 'https://github.com/FlowTheTensor'
 
@@ -52,7 +53,7 @@ try {
     foreach ($ls in $Lernsimulationen) {
         $neu = Join-Path $Temp $ls.Ordner
         & git clone --quiet --depth 1 "$Quelle/$($ls.Repo).git" $neu
-        if ($LASTEXITCODE -ne 0) { throw "$($ls.Repo) konnte nicht von GitHub geholt werden. Besteht eine Internetverbindung?" }
+        if ($LASTEXITCODE -ne 0) { throw "$($ls.Repo) konnte nicht von GitHub geholt werden. Gibt es das Repo dort schon, und besteht eine Internetverbindung?" }
         $stand = & git -C $neu log -1 --date=format:'%d.%m.%Y %H:%M' --format='%cd'
         Schriften-Umstellen (Join-Path $neu 'index.html')
 

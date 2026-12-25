@@ -17,17 +17,20 @@
     <div class="cd-rahmen"><div class="cd-ablauf">
       <div class="cd-kopf cd-kopf-phase">Phase</div>
       <div class="cd-kopf cd-kopf-ton">🔊 Geräusche</div>
+      <div class="cd-kopf cd-kopf-video">🎥 Video</div>
       <div class="cd-phase cd-p1">
         <span class="cd-nr" aria-hidden="true">1</span>
         <div><h3>Business Understanding</h3><p>Warum überwachen wir Akustik- und SPS-Daten überhaupt?</p></div>
       </div>
       <div class="cd-feld cd-ton cd-p1"><p>Läuft der Motor gesund, oder bahnt sich ein Schaden an?</p></div>
+      <div class="cd-feld cd-video cd-p1"><p>Wie lange braucht eine Palette auf dem Band?</p></div>
 
       <div class="cd-phase cd-p2">
         <span class="cd-nr" aria-hidden="true">2</span>
         <div><h3>Data Understanding</h3><p>Audio-Spektren und PLC-Tags über MQTT/OPC-UA sichten.</p></div>
       </div>
       <div class="cd-feld cd-ton cd-p2"><p>Motorgeräusche aufnehmen und anhören. Wie klingt der Normalbetrieb?</p></div>
+      <div class="cd-feld cd-video cd-p2"><p>Paletten auf dem Band filmen und in den Bildern mit Rahmen markieren.</p></div>
 
       <div class="cd-phase cd-p3">
         <span class="cd-nr" aria-hidden="true">3</span>
@@ -36,9 +39,16 @@
       <div class="cd-feld cd-ton cd-sim cd-p3">
         <img src="Lernsimulationen/vorschau/datenvorverarbeitung.jpg" alt="Ausschnitt der Lernsimulation: Motorgeräusch mit verschiebbarem Fenster und Klangbild" loading="lazy" width="960" height="540">
         <div class="cd-marke">Phase 3 · Lernsimulation</div>
-        <h4>Datenvorverarbeitung</h4>
+        <h4>Datenvorverarbeitung: Geräusche</h4>
         <p>Aus dem Geräusch werden Zahlen: abtasten, in Fenster schneiden, mit der FFT Töne finden, Mel-Bänder und MFCC bilden, alles auf eine Skala bringen.</p>
-        <a class="cd-knopf" href="Lernsimulationen/datenvorverarbeitung/index.html" target="_blank" rel="noopener">Datenvorverarbeitung öffnen ↗</a>
+        <a class="cd-knopf" href="Lernsimulationen/datenvorverarbeitung/index.html#audio" target="_blank" rel="noopener">Datenvorverarbeitung öffnen ↗</a>
+      </div>
+      <div class="cd-feld cd-video cd-sim cd-p3">
+        <img src="Lernsimulationen/vorschau/datenvorverarbeitung-video.jpg" alt="Ausschnitt der Lernsimulation: ein Kernel wandert über das Bild der Datenkrake und findet Kanten" loading="lazy" width="960" height="540">
+        <div class="cd-marke">Phase 3 · Lernsimulation</div>
+        <h4>Datenvorverarbeitung: Bilder</h4>
+        <p>Aus dem Kamerabild werden Zahlen: Pixel, Helligkeit, Kernel, Bildgröße. Am Ende steht genau das, was in das neuronale Netz hineingeht.</p>
+        <a class="cd-knopf" href="Lernsimulationen/datenvorverarbeitung/index.html#video" target="_blank" rel="noopener">Bild-Vorverarbeitung öffnen ↗</a>
       </div>
 
       <div class="cd-phase cd-p4">
@@ -51,6 +61,12 @@
         <h4>Anomalieerkennung: Verfahren</h4>
         <p>Sieben Verfahren lernen, wie der Normalbetrieb klingt, und beurteilen dasselbe Geräusch.</p>
       </div>
+      <div class="cd-feld cd-video cd-sim cd-oben cd-p4">
+        <img src="Lernsimulationen/vorschau/objekterkennung.jpg" alt="Ausschnitt der Lernsimulation: YOLO rahmt Krake, Palette und Dose auf dem Band ein" loading="lazy" width="960" height="540">
+        <div class="cd-marke">Phase 4 · Lernsimulation, Thema 1 bis 6</div>
+        <h4>Objekterkennung: CNN, FOMO und YOLO</h4>
+        <p>Ein kleines neuronales Netz findet Krake, Palette und Dose im Bild. Man sieht jeder Schicht bei der Arbeit zu.</p>
+      </div>
 
       <div class="cd-phase cd-p5">
         <span class="cd-nr" aria-hidden="true">5</span>
@@ -62,21 +78,24 @@
         <p>Fehlalarm oder zu spät? Schwelle und Glättung einstellen und das Ergebnis bewerten.</p>
         <a class="cd-knopf" href="Lernsimulationen/anomalieerkennung/index.html" target="_blank" rel="noopener">Anomalieerkennung öffnen ↗</a>
       </div>
+      <div class="cd-feld cd-video cd-sim cd-unten cd-p5">
+        <div class="cd-marke">Phase 5 · dieselbe Lernsimulation, Thema 7</div>
+        <h4>Objekterkennung: Wie gut ist das Modell?</h4>
+        <p>Sitzt der Rahmen? Fehlalarm oder übersehen? Und ist der Arduino schnell genug für das Band?</p>
+        <a class="cd-knopf" href="Lernsimulationen/objekterkennung/index.html" target="_blank" rel="noopener">Objekterkennung öffnen ↗</a>
+      </div>
 
       <div class="cd-phase cd-p6">
         <span class="cd-nr" aria-hidden="true">6</span>
         <div><h3>Deployment</h3><p>Orchestrator-Agent delegiert per LAP an den Wartungs-Agent.</p></div>
       </div>
       <div class="cd-feld cd-ton cd-p6"><p>Der Audio-Anomalieerkenner hört auf dem Arduino UNO Q dauerhaft mit.</p></div>
+      <div class="cd-feld cd-video cd-p6"><p>Der Palettendetektor misst Durchlaufzeiten auf einem zweiten Arduino UNO Q. Er wird noch ausgebaut.</p></div>
 
       <!-- Pfeil von Phase 6 zurück zu Phase 1 -->
       <div class="cd-schleife" role="img" aria-label="Pfeil von Phase 6 zurück zu Phase 1"><span aria-hidden="true">und wieder von vorne</span></div>
-
-      <!-- Platz für die Spur Video. Später: diesen Block durch Felder mit cd-video und cd-p1 bis cd-p6 ersetzen. -->
-      <div class="cd-kopf cd-kopf-video">🎥 Video</div>
-      <div class="cd-feld cd-video cd-folgt"><p>Lernsimulationen zu Objekterkennung im Video und CNN folgen.</p></div>
     </div></div>
     <p class="cd-kreislauf">↻ Danach geht es von vorne los: Was Evaluation und Deployment zeigen, führt zurück zu Phase 1 oder 2.</p>
-    <div class="chart-note"><b>Arbeitsauftrag:</b> Beide Lernsimulationen verwenden dieselben Schritte wie der Audio-Anomalieerkenner auf dem Arduino UNO Q. Sucht je ein Beispiel dafür, dass man aus einer späteren Phase in eine frühere zurückspringen muss.</div>
+    <div class="chart-note"><b>Arbeitsauftrag:</b> Die Lernsimulationen zu Geräuschen verwenden dieselben Schritte wie der Audio-Anomalieerkenner auf dem Arduino UNO Q. Sucht je ein Beispiel dafür, dass man aus einer späteren Phase in eine frühere zurückspringen muss.</div>
   </div>
 </section>

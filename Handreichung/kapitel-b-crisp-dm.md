@@ -65,7 +65,7 @@ Understanding oder Data Preparation.
 
 ### Kapitel B: Arbeitsauftrag unter dem Ablauf
 
-> Beide Lernsimulationen verwenden dieselben Schritte wie der Audio-Anomalieerkenner auf dem Arduino UNO Q. Sucht je ein Beispiel dafür, dass man aus einer späteren Phase in eine frühere zurückspringen muss.
+> Die Lernsimulationen zu Geräuschen verwenden dieselben Schritte wie der Audio-Anomalieerkenner auf dem Arduino UNO Q. Sucht je ein Beispiel dafür, dass man aus einer späteren Phase in eine frühere zurückspringen muss.
 
 **Mögliche Antworten:**
 
@@ -98,6 +98,7 @@ Woran man Verständnis erkennt:
 
 - [`Images/crisp-dm.svg`](../Images/crisp-dm.svg): Grafik des Kreislaufs
 - Abschnitt „Zugrunde liegendes Vorgehensmodell“ im [Haupt-README](../README.md#zugrunde-liegendes-vorgehensmodell-crisp-dm)
-- Lernsituation [Datenvorverarbeitung](../Raspberry/web/Lernsimulationen/datenvorverarbeitung/README.md): Phase Data Preparation
-- Lernsituation [Anomalieerkennung](../Raspberry/web/Lernsimulationen/anomalieerkennung/README.md): Phasen Modeling und Evaluation
+- Lernsituation [Datenvorverarbeitung](../Raspberry/web/Lernsimulationen/datenvorverarbeitung/README.md): Phase Data Preparation, für Geräusche (`#audio`) und Bilder (`#video`)
+- Lernsituation [Anomalieerkennung](../Raspberry/web/Lernsimulationen/anomalieerkennung/README.md): Phasen Modeling und Evaluation, für Geräusche
+- Lernsituation [Objekterkennung](../Raspberry/web/Lernsimulationen/objekterkennung/README.md): Phasen Modeling (Thema 1 bis 6) und Evaluation (Thema 7, `#treffer`), für Bilder
 - Quiz Kapitel B auf der Hauptseite

@@ -7,8 +7,9 @@ eigene GitHub-Pages-Seite. Verlinkt sind sie in Kapitel B (CRISP-DM) der Hauptse
 |---|---|---|---|
 | [`datenvorverarbeitung/`](datenvorverarbeitung/README.md) | 3 Data Preparation | `http://datenkrake.local/Lernsimulationen/datenvorverarbeitung/` | LS-Datenvorverarbeitung |
 | [`anomalieerkennung/`](anomalieerkennung/README.md) | 4 Modeling, 5 Evaluation | `http://datenkrake.local/Lernsimulationen/anomalieerkennung/` | LS-Anomalieerkennung |
+| [`objekterkennung/`](objekterkennung/README.md) | 4 Modeling, 5 Evaluation | `http://datenkrake.local/Lernsimulationen/objekterkennung/` | LS-Objekterkennung |
 
-`vorschau/` enthält die beiden Bilder für die Karten in Kapitel B.
+`vorschau/` enthält die Bilder für die Karten in Kapitel B.
 
 ## Aktualisieren
 
