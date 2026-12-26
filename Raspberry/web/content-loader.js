@@ -14,8 +14,8 @@
     'content/thema-a.html'         // H
   ];
   const SEITEN = {
-    start:     { inhalt: [['heroContent', 'content/hero.html'], ['mainContent', 'content/lernpfade.html']],
-                 skripte: ['lernpfade.js'] },
+    start:     { inhalt: [['mainContent', 'content/projektweg.html'], ['mainContent', 'content/hero.html'], ['mainContent', 'content/lernpfade.html']],
+                 skripte: ['projektweg.js', 'lernpfade.js'] },
     kapitel:   { inhalt: KAPITEL.map((pfad) => ['mainContent', pfad]),
                  skripte: ['lernpfade.js', 'kapitel.js'] },
     quiz:      { inhalt: [['mainContent', 'content/quiz.html']], skripte: [] },

@@ -1,0 +1,323 @@
+{
+  "spuren": [
+    {
+      "id": "ton",
+      "name": "Geräusche",
+      "icon": "🔊",
+      "frage": "Läuft der Motor gesund, oder bahnt sich ein Schaden an?",
+      "kurz": "Anomalien am Motorgeräusch erkennen"
+    },
+    {
+      "id": "video",
+      "name": "Video",
+      "icon": "🎥",
+      "frage": "Wie lange braucht eine Palette auf dem Band?",
+      "kurz": "Paletten im Kamerabild finden und Zeiten messen"
+    }
+  ],
+  "phasen": [
+    {
+      "nr": 1,
+      "name": "Ziel klären",
+      "englisch": "Business Understanding",
+      "farbe": "#5B5852",
+      "frage": "Welches Problem lösen wir, und woran merken wir, dass es gelöst ist?",
+      "zurueck": "Hierher kommt ihr zurück, wenn das Ergebnis am Ende zwar funktioniert, aber niemandem hilft.",
+      "ton": {
+        "lesen": [
+          {
+            "kapitel": "B",
+            "text": "Die sechs Phasen im Überblick"
+          },
+          {
+            "kapitel": "C",
+            "text": "Was steht wo? Architektur ansehen"
+          },
+          {
+            "kapitel": "A",
+            "text": "So arbeitet ihr mit Board und Sprints"
+          }
+        ],
+        "aufgaben": [
+          "Schreibt in einem Satz auf, was der Anomalieerkenner melden soll und wem das nützt.",
+          "Legt ein Ziel fest, das man prüfen kann, zum Beispiel: höchstens ein Fehlalarm pro Stunde.",
+          "Tragt eure Aufgaben als Issues ins Board ein."
+        ],
+        "ergebnis": "Projektfrage, prüfbares Ziel und ein gefülltes Board"
+      },
+      "video": {
+        "lesen": [
+          {
+            "kapitel": "B",
+            "text": "Die sechs Phasen im Überblick"
+          },
+          {
+            "kapitel": "C",
+            "text": "Was steht wo? Architektur ansehen"
+          },
+          {
+            "kapitel": "A",
+            "text": "So arbeitet ihr mit Board und Sprints"
+          }
+        ],
+        "aufgaben": [
+          "Schreibt in einem Satz auf, wozu ihr die Durchlaufzeit braucht.",
+          "Legt fest, wie genau die Zeit sein muss, zum Beispiel auf 0,2 Sekunden.",
+          "Klärt, was die Kamera sehen darf. Personen gehören nicht ins Bild.",
+          "Tragt eure Aufgaben als Issues ins Board ein."
+        ],
+        "ergebnis": "Projektfrage, geforderte Genauigkeit und ein gefülltes Board"
+      }
+    },
+    {
+      "nr": 2,
+      "name": "Daten sammeln und verstehen",
+      "englisch": "Data Understanding",
+      "farbe": "#B87A1C",
+      "frage": "Welche Daten haben wir, woher kommen sie, und taugen sie etwas?",
+      "zurueck": "Hierher kommt ihr zurück, wenn Aufnahmen fehlen, falsch beschriftet sind oder zu ähnlich klingen und aussehen.",
+      "ton": {
+        "lesen": [
+          {
+            "kapitel": "D",
+            "text": "Woher die Akustikwerte kommen"
+          },
+          {
+            "kapitel": "E",
+            "text": "Wie Messwerte mit MQTT verschickt werden"
+          },
+          {
+            "text": "Die Reise einer Akustikmessung",
+            "link": "reise-eines-messwerts.html#akustik"
+          }
+        ],
+        "aufgaben": [
+          "Nehmt mit dem Arduino UNO Q Motorgeräusche im Normalbetrieb auf und beschriftet sie.",
+          "Nehmt ein paar Fehlerfälle auf, aber nur mit der Verwendung „Test“.",
+          "Hört euch die Aufnahmen an. Stören Stimmen oder Türen? Dann neu aufnehmen.",
+          "Sichert alle Aufnahmen als ZIP-Datei."
+        ],
+        "ergebnis": "beschriftete Aufnahmen für Training und Test"
+      },
+      "video": {
+        "lesen": [
+          {
+            "kapitel": "D",
+            "text": "Datenquellen und Zwilling der Anlage"
+          },
+          {
+            "kapitel": "E",
+            "text": "Wie Messwerte mit MQTT verschickt werden"
+          },
+          {
+            "text": "Digitaler Zwilling: Wo laufen Paletten?",
+            "link": "anlage-zwilling.html"
+          }
+        ],
+        "aufgaben": [
+          "Filmt leere und beladene Paletten auf dem Band, auch bei anderem Licht.",
+          "Zeichnet in Edge Impulse um jede Palette einen Rahmen.",
+          "Legt einen Teil der Bilder nur zum Prüfen beiseite."
+        ],
+        "ergebnis": "markierte Bilder für Training und Test"
+      }
+    },
+    {
+      "nr": 3,
+      "name": "Daten vorbereiten",
+      "englisch": "Data Preparation",
+      "farbe": "#2A5F8A",
+      "frage": "Wie werden aus Rohdaten Zahlen, mit denen ein Modell rechnen kann?",
+      "zurueck": "Hierher kommt ihr zurück, wenn das Modell den Unterschied nicht sieht, den ihr selbst deutlich hört oder seht.",
+      "ton": {
+        "lesen": [
+          {
+            "kapitel": "F",
+            "text": "Wo die Messwerte gespeichert sind"
+          }
+        ],
+        "simulation": {
+          "titel": "Datenvorverarbeitung: Geräusche",
+          "text": "Abtasten, Fenster, FFT, Mel-Bänder, MFCC, Zeitmerkmale, auf eine Skala bringen.",
+          "bild": "Lernsimulationen/vorschau/datenvorverarbeitung.jpg",
+          "link": "Lernsimulationen/datenvorverarbeitung/index.html#audio"
+        },
+        "aufgaben": [
+          "Wählt in der App eine Vorverarbeitung und begründet die Wahl mit der Lernsimulation.",
+          "Stellt Fensterlänge und Fensterschritt ein.",
+          "Vergleicht zwei Vorverarbeitungen am selben Geräusch."
+        ],
+        "ergebnis": "eine begründete Vorverarbeitung mit Einstellungen"
+      },
+      "video": {
+        "lesen": [
+          {
+            "kapitel": "F",
+            "text": "Wo die Messwerte gespeichert sind"
+          }
+        ],
+        "simulation": {
+          "titel": "Datenvorverarbeitung: Bilder",
+          "text": "Pixel, Helligkeit, Kernel, Filter, Bildgröße, Varianten, Eingabe ins Netz.",
+          "bild": "Lernsimulationen/vorschau/datenvorverarbeitung-video.jpg",
+          "link": "Lernsimulationen/datenvorverarbeitung/index.html#video"
+        },
+        "aufgaben": [
+          "Wählt die Bildgröße. Erkennt ihr die Palette selbst noch?",
+          "Entscheidet: Farbe oder Grau?",
+          "Erzeugt Varianten der Bilder, die in echt vorkommen können."
+        ],
+        "ergebnis": "Bilder in der Größe und Form, die das Netz bekommt"
+      }
+    },
+    {
+      "nr": 4,
+      "name": "Modell trainieren",
+      "englisch": "Modeling",
+      "farbe": "#C81E3A",
+      "frage": "Welches Verfahren passt zu unseren Daten, und wie lernt es?",
+      "zurueck": "Hierher kommt ihr zurück, wenn die Prüfung zeigt, dass ein anderes Verfahren besser passen könnte.",
+      "ton": {
+        "lesen": [
+          {
+            "kapitel": "G",
+            "text": "Verfahren im Vergleich"
+          }
+        ],
+        "simulation": {
+          "titel": "Anomalieerkennung: Verfahren",
+          "text": "Thema 1 bis 6: Überblick, k-NN, GMM, Isolation Forest, One-Class-SVM, Autoencoder.",
+          "bild": "Lernsimulationen/vorschau/anomalieerkennung.jpg",
+          "link": "Lernsimulationen/anomalieerkennung/index.html"
+        },
+        "aufgaben": [
+          "Trainiert in der App ein Modell nur mit Normalgeräuschen.",
+          "Trainiert zwei weitere Verfahren mit derselben Vorverarbeitung.",
+          "Erklärt eurem Nachbarteam, wie euer bestes Verfahren entscheidet."
+        ],
+        "ergebnis": "mindestens drei trainierte Modelle zum Vergleichen"
+      },
+      "video": {
+        "lesen": [
+          {
+            "kapitel": "G",
+            "text": "Verfahren im Vergleich"
+          }
+        ],
+        "simulation": {
+          "titel": "Objekterkennung: CNN, FOMO und YOLO",
+          "text": "Thema 1 bis 10: vom Filter über Training und Inferenz bis zu FOMO und YOLO.",
+          "bild": "Lernsimulationen/vorschau/objekterkennung.jpg",
+          "link": "Lernsimulationen/objekterkennung/index.html#ueberblick"
+        },
+        "aufgaben": [
+          "Entscheidet zwischen FOMO und YOLO. Braucht ihr die Größe der Palette?",
+          "Trainiert das Modell in Edge Impulse.",
+          "Beobachtet den Fehler beim Training. Wird er kleiner?"
+        ],
+        "ergebnis": "ein trainiertes Modell und die Begründung für die Wahl"
+      }
+    },
+    {
+      "nr": 5,
+      "name": "Ergebnis prüfen",
+      "englisch": "Evaluation",
+      "farbe": "#2F6B4F",
+      "frage": "Ist das Modell gut genug für unser Ziel aus Phase 1?",
+      "zurueck": "Nicht gut genug? Dann zurück: andere Merkmale (Phase 3), anderes Verfahren (Phase 4) oder mehr Daten (Phase 2).",
+      "ton": {
+        "lesen": [
+          {
+            "kapitel": "G",
+            "text": "Wie der Anomalie-Poller entscheidet"
+          }
+        ],
+        "simulation": {
+          "titel": "Anomalieerkennung: Score und Schwelle",
+          "text": "Wählt oben Thema 7: Fehlalarm oder zu spät? Schwelle und Glättung einstellen.",
+          "bild": "Lernsimulationen/vorschau/anomalieerkennung.jpg",
+          "link": "Lernsimulationen/anomalieerkennung/index.html"
+        },
+        "aufgaben": [
+          "Vergleicht eure Modelle in der App: Trennschärfe, Fehlalarme, Treffer.",
+          "Stellt Schwelle und Glättung so ein, dass euer Ziel aus Phase 1 erreicht wird.",
+          "Entscheidet im Team: weiter oder zurück? Schreibt die Begründung ins Issue."
+        ],
+        "ergebnis": "eine Entscheidung mit Zahlen: weiter oder zurück"
+      },
+      "video": {
+        "lesen": [
+          {
+            "kapitel": "B",
+            "text": "Was in der Evaluation geprüft wird"
+          }
+        ],
+        "simulation": {
+          "titel": "Objekterkennung: Wie gut?",
+          "text": "Thema 11: Rahmen vergleichen, Fehlalarme zählen, Tempo am Band prüfen.",
+          "bild": "Lernsimulationen/vorschau/objekterkennung.jpg",
+          "link": "Lernsimulationen/objekterkennung/index.html#treffer"
+        },
+        "aufgaben": [
+          "Prüft das Modell mit den beiseitegelegten Bildern.",
+          "Messt, wie viele Bilder pro Sekunde der Arduino schafft.",
+          "Vergleicht die gemessene Durchlaufzeit mit der Stoppuhr.",
+          "Entscheidet im Team: weiter oder zurück? Schreibt die Begründung ins Issue."
+        ],
+        "ergebnis": "eine Entscheidung mit Zahlen: weiter oder zurück"
+      }
+    },
+    {
+      "nr": 6,
+      "name": "In Betrieb nehmen",
+      "englisch": "Deployment",
+      "farbe": "#6B4E71",
+      "frage": "Wie läuft das Modell dauerhaft, und wer reagiert, wenn es etwas meldet?",
+      "zurueck": "Danach geht es von vorne los: Neue Geräusche, neues Licht oder neue Wünsche führen zurück zu Phase 1 oder 2.",
+      "ton": {
+        "lesen": [
+          {
+            "kapitel": "H",
+            "text": "Was die Agenten mit einer Meldung machen"
+          },
+          {
+            "kapitel": "E",
+            "text": "Meldungen mit MQTT verschicken"
+          },
+          {
+            "kapitel": "C",
+            "text": "Wo läuft was?"
+          }
+        ],
+        "aufgaben": [
+          "Lasst das Modell auf dem Arduino UNO Q live mithören.",
+          "Verfolgt am Beamer in n8n, wie aus einer Anomalie ein Wartungsfall wird.",
+          "Stellt euer Projekt im Sprint Review an der Anlage vor."
+        ],
+        "ergebnis": "ein laufender Anomalieerkenner und eine Vorführung"
+      },
+      "video": {
+        "lesen": [
+          {
+            "kapitel": "E",
+            "text": "Meldungen mit MQTT verschicken"
+          },
+          {
+            "kapitel": "H",
+            "text": "Was die Agenten mit einer Meldung machen"
+          },
+          {
+            "kapitel": "C",
+            "text": "Wo läuft was?"
+          }
+        ],
+        "aufgaben": [
+          "Bringt das Modell auf den Arduino UNO Q und richtet die Kamera fest aus.",
+          "Legt die beiden Messlinien fest und messt echte Durchlaufzeiten.",
+          "Stellt euer Projekt im Sprint Review an der Anlage vor."
+        ],
+        "ergebnis": "ein laufender Palettendetektor und eine Vorführung"
+      }
+    }
+  ]
+}

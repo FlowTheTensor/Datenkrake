@@ -1,7 +1,7 @@
 # Lernsimulationen
 
 Fertige Lernsituationen, die direkt von der Datenkrake ausgeliefert werden. Sie laufen ohne Internet und ohne
-eigene GitHub-Pages-Seite. Verlinkt sind sie in Kapitel B (CRISP-DM) der Hauptseite.
+eigene GitHub-Pages-Seite. Verlinkt sind sie im Projektweg (Startseite) und in den Kapiteln B, F und G.
 
 | Ordner | CRISP-DM-Phase | Auf der Datenkrake | Eigenes Repo |
 |---|---|---|---|
@@ -9,7 +9,7 @@ eigene GitHub-Pages-Seite. Verlinkt sind sie in Kapitel B (CRISP-DM) der Hauptse
 | [`anomalieerkennung/`](anomalieerkennung/README.md) | 4 Modeling, 5 Evaluation | `http://datenkrake.local/Lernsimulationen/anomalieerkennung/` | LS-Anomalieerkennung |
 | [`objekterkennung/`](objekterkennung/README.md) | 4 Modeling, 5 Evaluation | `http://datenkrake.local/Lernsimulationen/objekterkennung/` | LS-Objekterkennung |
 
-`vorschau/` enthält die Bilder für die Karten in Kapitel B.
+`vorschau/` enthält die Bilder für die Karten im Projektweg und in den Kapiteln.
 
 ## Aktualisieren
 
@@ -34,6 +34,6 @@ docker compose up -d --build web
 
 1. In `Lernsimulationen-aktualisieren.ps1` oben eine Zeile mit Ordner (klein geschrieben, ohne `LS-`) und Repo ergänzen.
 2. `Lernsimulationen-aktualisieren.bat` starten.
-3. In `content/` beim passenden Kapitel verlinken.
+3. In `content/projektweg.json` bei der passenden Phase und in `content/` beim passenden Kapitel verlinken.
 
 Das `Dockerfile` und GitHub Pages liefern den ganzen Ordner aus, dort ist nichts zu ändern.

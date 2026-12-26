@@ -261,7 +261,12 @@ nicht Teil der Datenkette.
 
 ## Was das Projekt zeigt
 
-Der Leitstand (`index.html`) gliedert das Projekt in acht Kapitel A–H,
+Die Startseite (`index.html`) ist der **Projektweg**: Er führt in sechs Phasen
+nach CRISP-DM durch das Projekt, wahlweise mit Geräuschen oder mit Video. Jede
+Phase nennt Kapitel zum Nachlesen, eine Lernsimulation und Aufgaben zum
+Abhaken ([`content/projektweg.json`](Raspberry/web/content/projektweg.json)).
+
+Zum Nachschlagen gliedert der Leitstand die Technik in acht Kapitel A–H,
 die jeweils Erklärung und laufendes System verbinden:
 
 | Kapitel | Inhalt | Zugehörige Ordner |
@@ -276,7 +281,7 @@ die jeweils Erklärung und laufendes System verbinden:
 | **H Agentensysteme & KI-Integration** | MCP, A2A und LAP im Zusammenspiel, Agenten als n8n-Workflows, live testbar über die Agenten-Konsole im Leitstand, eigene Abläufe in der n8n-Werkstatt | `Raspberry/n8n/`, `n8n-werkstatt/`, `MCPLokalClaudeDesktop/` |
 
 Zu jedem Kapitel gibt es zehn Quizfragen. Wer nicht von A bis H durcharbeiten
-will, wählt oben einen von vier **Lernpfaden** (Erster Überblick,
+will, wählt auf der Startseite einen von vier **Lernpfaden** (Erster Überblick,
 Automatisierer, Datenanalyst, KI-Agenten-Bauer). Er schlägt eine Reihenfolge
 mit konkreten Aufgaben vor, zeigt den Quiz-Stand und vergibt am Ende ein
 Abzeichen. Anpassen lassen sich die Pfade in

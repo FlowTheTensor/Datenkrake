@@ -12,7 +12,7 @@ Die Hauptseite besteht aus fuenf kleinen Seiten, die sich Kopf, Navigation, Stil
 
 | Seite | Inhalt |
 |---|---|
-| `index.html` | Start: Dienste auf dem Pi, die acht Kapitel als Kacheln, Lernpfade |
+| `index.html` | Projektweg (sechs Phasen nach CRISP-DM), darunter die acht Kapitel als Kacheln und die Lernpfade |
 | `kapitel.html` | Kapitel A–H mit Seitenleiste, es ist immer nur ein Kapitel sichtbar |
 | `quiz.html` | Quiz zu allen Kapiteln |
 | `glossar.html` | Glossar mit Suche und Filter |
@@ -21,7 +21,9 @@ Die Hauptseite besteht aus fuenf kleinen Seiten, die sich Kopf, Navigation, Stil
 - Jede Seite sagt mit `<body data-seite="…">`, welche Bausteine sie braucht. `content-loader.js` laedt dazu
   die HTML-Fragmente aus `content/` und startet danach `index.js`, die seitenspezifischen Skripte und `glossar.js`.
 - `content/kopf.html` und `content/fuss.html` sind Kopf mit Navigation und Fusszeile aller Seiten.
-- `content/hero.html` ist der Einstieg der Startseite (Dienste-Leiste und Kapitelkacheln).
+- `content/projektweg.json` enthaelt alle Texte, Links und Aufgaben des Projektwegs, `projektweg.js` zeichnet daraus
+  Uebersicht und Phasen. `index.html#phase3` oeffnet Phase 3.
+- `content/hero.html` enthaelt die Kapitelkacheln der Startseite.
 - `content/thema-*.html` sind die Kapitel, `content/quiz.html`, `content/glossar.html` und
   `content/werkzeuge.html` die Inhalte der Unterseiten.
 - `index.css` enthaelt das komplette Layout und Styling.
@@ -33,9 +35,21 @@ Die Hauptseite besteht aus fuenf kleinen Seiten, die sich Kopf, Navigation, Stil
   `quiz.html#D` oeffnet die Fragen zu Kapitel D.
 - `content/glossar.json` enthaelt alle Glossarbegriffe, `glossar.js` baut daraus den Glossar-Bereich und die Tooltips.
 - `reise-eines-messwerts.html` ist eine eigenstaendige Vertiefungsseite (SPS-Impuls und Akustikmessung Schritt fuer Schritt). Die Inhalte stehen als Liste `REISEN` im Skript der Seite. Bereiche mit `data-glossar-bereich` bekommen ebenfalls Glossar-Tooltips.
-- `Lernsimulationen/` enthaelt fertige Lernsituationen, die ohne Internet laufen. Verlinkt sind sie in Kapitel B
-  (`content/thema-crispdm.html`), Naeheres steht in [Lernsimulationen/README.md](Lernsimulationen/README.md).
+- `Lernsimulationen/` enthaelt fertige Lernsituationen, die ohne Internet laufen. Verlinkt sind sie im
+  Projektweg (`content/projektweg.json`) und in den Kapiteln B, F und G, Naeheres steht in [Lernsimulationen/README.md](Lernsimulationen/README.md).
 - Neue Seiten muessen auch im `Dockerfile` per `COPY` eingetragen werden.
+
+## Projektweg anpassen
+
+Alles steht in `content/projektweg.json`. Jede der sechs Phasen hat Leitfrage (`frage`), Hinweis zum
+Zurueckspringen (`zurueck`) und je Projekt (`ton`, `video`) einen Block:
+
+- `lesen`: Kapitel (`kapitel` A bis H) oder andere Seite (`link`), jeweils mit `text`.
+- `simulation` (optional): `titel`, `text`, `bild`, `link`.
+- `aufgaben`: Arbeitsauftraege zum Abhaken. `ergebnis`: was am Ende der Phase vorliegen soll.
+
+Projekt und Haken liegen nur im `localStorage` des Browsers (Schluessel `datenkrake-projektweg-v1`). Die Haken haengen
+an der Position der Aufgabe: Wird die Reihenfolge geaendert, passen alte Haken nicht mehr.
 
 ## Lernpfade anpassen
 

@@ -1,0 +1,150 @@
+/* Projektweg: führt in sechs Phasen (CRISP-DM) durch das Projekt.
+   Alle Inhalte stehen in content/projektweg.json, hier wird nur gezeichnet.
+   Adressen: index.html (Übersicht), index.html#phase3 (Phase 3).
+   Projekt und Haken bleiben im localStorage dieses Browsers. */
+(function () {
+  'use strict';
+
+  const KAPITEL_FARBE = {
+    A: 'bg-teal', B: 'bg-plum', C: 'bg-ink-soft', D: 'bg-accent-2',
+    E: 'bg-blue', F: 'bg-green', G: 'bg-accent', H: 'bg-accent'
+  };
+  const SPEICHER = 'datenkrake-projektweg-v1';
+
+  const SPUREN = {};
+  let PHASEN = [];
+  let spur = 'ton';
+  let erledigt = {};
+  let letztePhase = 0;
+  try {
+    const z = JSON.parse(localStorage.getItem(SPEICHER) || '{}') || {};
+    spur = z.spur || 'ton';
+    erledigt = z.erledigt || {};
+    letztePhase = z.phase || 0;
+  } catch (e) { /* ohne Speicher geht es auch */ }
+
+  function merken() {
+    try {
+      localStorage.setItem(SPEICHER, JSON.stringify({ spur, erledigt, phase: letztePhase }));
+    } catch (e) { /* siehe oben */ }
+  }
+  const schluessel = (p, i) => `${spur}-${p.nr}-${i}`;
+  const stand = (p) => p[spur].aufgaben.filter((_, i) => erledigt[schluessel(p, i)]).length;
+  const fertig = (p) => stand(p) === p[spur].aufgaben.length;
+  const aussen = (url) => `href="${url}" target="_blank" rel="noopener"`;
+
+  function spurWahl() {
+    return `<div class="pw-spur" role="group" aria-label="Projekt wählen">${Object.entries(SPUREN).map(([id, s]) =>
+      `<button type="button" data-spur="${id}" aria-pressed="${id === spur}"><span class="pw-spur-icon">${s.icon}</span><span><b>${s.name}</b><small>${s.kurz}</small></span></button>`).join('')}</div>`;
+  }
+
+  function start() {
+    const naechste = PHASEN.find((p) => !fertig(p)) || PHASEN[0];
+    const begonnen = PHASEN.some((p) => stand(p) > 0);
+    return `<section class="pw-start">
+      <div class="pw-held"><div>
+        <h1>Euer Weg durch das Projekt</h1>
+        <p class="hero-lead">Ihr bringt einer Maschine das Hören oder Sehen bei. Sechs Phasen führen von der ersten Frage bis zum laufenden System. In jeder Phase lest ihr etwas nach, probiert es aus und setzt es dann im Projekt um.</p>
+      </div><img src="krake_klein.png" alt="Datenkrake Logo" width="120" height="120"></div>
+      <h2 class="pw-zwischen">Welches Projekt macht ihr?</h2>
+      ${spurWahl()}
+      <h2 class="pw-zwischen">${SPUREN[spur].icon} ${SPUREN[spur].frage}</h2>
+      <ol class="pw-weg">${PHASEN.map((p) => `<li style="--farbe:${p.farbe}"><a href="#phase${p.nr}">
+        <span class="pw-nr">${fertig(p) ? '✓' : p.nr}</span>
+        <b>${p.name}</b><small>${p.englisch}</small>
+        <span class="pw-ergebnis">Ergebnis: ${p[spur].ergebnis}</span>
+        <span class="pw-stand">${stand(p)} von ${p[spur].aufgaben.length} erledigt</span></a></li>`).join('')}</ol>
+      <p class="pw-kreis">↻ CRISP-DM ist ein Kreislauf. Ihr dürft und sollt zurückspringen, wenn etwas nicht passt.</p>
+      <a class="pw-los" href="#phase${naechste.nr}">${begonnen ? 'Weiter' : 'Los geht es'} mit Phase ${naechste.nr}: ${naechste.name} →</a>
+    </section>`;
+  }
+
+  function phase(p) {
+    const d = p[spur];
+    const davor = PHASEN[p.nr - 2];
+    const danach = PHASEN[p.nr];
+    let nr = 0;
+    return `<section class="pw-phase" style="--farbe:${p.farbe}">
+      <div class="pw-kopf"><span class="pw-nr">${p.nr}</span><div><h1>${p.name}</h1><small>${p.englisch} · ${SPUREN[spur].icon} ${SPUREN[spur].name}</small></div></div>
+      <p class="pw-frage">${p.frage}</p>
+
+      <div class="pw-schritt"><h2><span>${++nr}</span>Nachlesen</h2>
+        <ul class="pw-lesen">${d.lesen.map((l) => l.kapitel
+          ? `<li><a href="kapitel.html#${l.kapitel}"><span class="pw-kap ${KAPITEL_FARBE[l.kapitel]}">${l.kapitel}</span>${l.text}</a></li>`
+          : `<li><a ${aussen(l.link)}><span class="pw-kap pw-kap-extra">↗</span>${l.text}</a></li>`).join('')}</ul></div>
+
+      ${d.simulation ? `<div class="pw-schritt"><h2><span>${++nr}</span>Ausprobieren</h2>
+        <a class="pw-sim" ${aussen(d.simulation.link)}><img src="${d.simulation.bild}" alt="" loading="lazy" width="960" height="540">
+          <span><b>${d.simulation.titel}</b>${d.simulation.text}<span class="pw-knopf">Lernsimulation öffnen ↗</span></span></a></div>` : ''}
+
+      <div class="pw-schritt pw-tun"><h2><span>${++nr}</span>Im Projekt umsetzen</h2>
+        <ul>${d.aufgaben.map((t, i) => `<li><label><input type="checkbox" data-tun="${schluessel(p, i)}" ${erledigt[schluessel(p, i)] ? 'checked' : ''}><span>${t}</span></label></li>`).join('')}</ul>
+        <p class="pw-fertig ${fertig(p) ? 'ja' : ''}"><b>${fertig(p) ? '✓ Geschafft.' : 'Fertig, wenn ihr das habt:'}</b> ${d.ergebnis}</p></div>
+
+      <p class="pw-zurueck"><b>↺ Zurückspringen</b> ${p.zurueck}</p>
+
+      <div class="pw-blaettern">
+        ${davor ? `<a href="#phase${davor.nr}">← ${davor.nr} · ${davor.name}</a>` : '<a href="#start">← Übersicht</a>'}
+        ${danach ? `<a class="pw-weiter" href="#phase${danach.nr}">${danach.nr} · ${danach.name} →</a>` : '<a class="pw-weiter" href="#phase1">↻ Neue Runde: 1 · Ziel klären</a>'}
+      </div></section>`;
+  }
+
+  function zeichne() {
+    const m = location.hash.match(/^#phase([1-6])$/);
+    const p = m ? PHASEN[m[1] - 1] : null;
+    if (p) {
+      letztePhase = p.nr;
+      merken();
+    }
+    document.getElementById('projektwegNav').innerHTML = `<a href="#start" ${p ? '' : 'aria-current="page"'}><span class="pw-nav-nr">⌂</span><span>Übersicht</span></a>` +
+      PHASEN.map((q) => `<a href="#phase${q.nr}" title="${q.nr} · ${q.name}" style="--farbe:${q.farbe}" ${p === q ? 'aria-current="page"' : ''}><span class="pw-nav-nr">${fertig(q) ? '✓' : q.nr}</span><span>${q.name}</span></a>`).join('') +
+      (p ? spurWahl() : '');
+    document.getElementById('pwInhalt').innerHTML = p ? phase(p) : start();
+    // Kapitelkacheln und Lernpfade stehen nur auf der Übersicht
+    document.querySelectorAll('.pw-nur-start, #lernpfade').forEach((e) => { e.hidden = Boolean(p); });
+    document.title = p ? `Phase ${p.nr} · ${p.name} – Datenkrake` : 'Datenkrake – Projektweg';
+  }
+
+  function springe() {
+    const ziel = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (ziel) { ziel.scrollIntoView({ block: 'start' }); } else { window.scrollTo(0, 0); }
+  }
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-spur]');
+    if (b) {
+      spur = b.dataset.spur;
+      merken();
+      zeichne();
+      const neu = document.querySelector(`[data-spur="${spur}"]`);
+      if (neu) { neu.focus({ preventScroll: true }); }
+    }
+  });
+  document.addEventListener('change', (e) => {
+    const id = e.target.dataset && e.target.dataset.tun;
+    if (id) {
+      erledigt[id] = e.target.checked;
+      merken();
+      zeichne();
+      const feld = document.querySelector(`[data-tun="${id}"]`);
+      if (feld) { feld.focus({ preventScroll: true }); }
+    }
+  });
+
+  fetch('content/projektweg.json')
+    .then((res) => {
+      if (!res.ok) { throw new Error(`content/projektweg.json: ${res.status}`); }
+      return res.json();
+    })
+    .then((daten) => {
+      daten.spuren.forEach((s) => { SPUREN[s.id] = s; });
+      PHASEN = daten.phasen;
+      if (!SPUREN[spur]) { spur = daten.spuren[0].id; }
+      window.addEventListener('hashchange', () => { zeichne(); springe(); });
+      zeichne();
+      if (location.hash.length > 1) { springe(); }
+    })
+    .catch((err) => {
+      document.getElementById('pwInhalt').textContent = `Der Projektweg konnte nicht geladen werden: ${err.message}`;
+    });
+})();

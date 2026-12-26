@@ -26,6 +26,14 @@
   }
 
   /* Seitenleiste */
+  // Zurück zu der Phase des Projektwegs, aus der man gekommen ist (gemerkt von projektweg.js)
+  var phase = 0;
+  try { phase = (JSON.parse(localStorage.getItem('datenkrake-projektweg-v1') || '{}') || {}).phase || 0; } catch(e){}
+  var zumWeg = phase ? ['index.html#phase'+phase, '← Zurück zu Phase '+phase] : ['index.html', '← Zum Projektweg'];
+  var wegLink = el('a', 'kap-link kap-weg', zumWeg[1]);
+  wegLink.href = zumWeg[0];
+  nav.appendChild(wegLink);
+
   KAPITEL.forEach(function(k){
     var a = el('a', 'kap-link');
     a.href = '#'+k[0];

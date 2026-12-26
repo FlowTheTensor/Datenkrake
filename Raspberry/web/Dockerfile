@@ -19,6 +19,7 @@ COPY Raspberry/web/index.css /var/www/html/index.css
 COPY Raspberry/web/index.js /var/www/html/index.js
 COPY Raspberry/web/content-loader.js /var/www/html/content-loader.js
 COPY Raspberry/web/glossar.js /var/www/html/glossar.js
+COPY Raspberry/web/projektweg.js /var/www/html/projektweg.js
 COPY Raspberry/web/lernpfade.js /var/www/html/lernpfade.js
 COPY Raspberry/web/kapitel.js /var/www/html/kapitel.js
 COPY Raspberry/web/content /var/www/html/content
