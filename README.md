@@ -272,7 +272,7 @@ einer Zuordnungsaufgabe zu Audio, Video oder Prozessdaten. Danach führt der
 Phase nennt Kapitel zum Nachlesen, wo es passt eine
 [Lernsimulation](Raspberry/web/Lernsimulationen/README.md), und Aufgaben zum
 Abhaken ([`content/projektweg.json`](Raspberry/web/content/projektweg.json)).
-Für Prozessdaten folgen die Aufgaben noch.
+Bei Prozessdaten wählen die Teams Station, Frage, Signale und Verfahren selbst.
 
 Zum Nachschlagen gliedert das **Infomaterial** (`kapitel.html`) die Technik in sieben Kapitel A–G,
 die jeweils Erklärung und laufendes System verbinden:

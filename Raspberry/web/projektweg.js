@@ -17,6 +17,11 @@
     prozess: { 2: 'plc', 3: 'plc' },
   };
 
+  // Kurze Namen für den kleinen Umlauf in der Seitenleiste
+  const KURZ = ['Ziel', 'Sammeln', 'Vorbereiten', 'Modell', 'Prüfen', 'Betrieb'];
+  // Mittelpunkte der sechs Kreise in der Seitenleiste, im Uhrzeigersinn ab oben
+  const ORTE = [[120, 26], [200, 80], [200, 184], [120, 238], [40, 184], [40, 80]];
+
   const SPUREN = {};
   let PHASEN = [];
   let spur = 'ton';
@@ -44,6 +49,16 @@
       `<button type="button" data-spur="${id}" aria-pressed="${id === spur}"><span class="pw-spur-icon">${s.icon}</span><span><b>${s.name}</b><small>${s.kurz}</small></span></button>`).join('')}</div>`;
   }
 
+  // Kleiner Umlauf in der Seitenleiste: p ist die geöffnete Phase
+  function ring(p) {
+    return `<div class="pw-ring">
+      <svg viewBox="0 0 240 280" aria-hidden="true"><defs><marker id="pwPfeil" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z"/></marker></defs>
+        ${[[145, 42, 173, 62], [200, 122, 200, 157], [174, 202, 147, 221], [94, 222, 67, 203], [40, 157, 40, 122], [66, 63, 93, 43]].map(([a, b, c, e]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${e}" marker-end="url(#pwPfeil)"/>`).join('')}
+        <text x="120" y="138" text-anchor="middle">Daten</text></svg>
+      ${PHASEN.map((q, i) => `<a href="#phase${q.nr}" title="${q.nr} · ${q.name}" aria-label="Phase ${q.nr}: ${q.name}${fertig(q) ? ', erledigt' : ''}" style="--farbe:${q.farbe}; left:${ORTE[i][0]}px; top:${ORTE[i][1]}px" ${p === q ? 'aria-current="page"' : ''}><span class="pw-nav-nr">${fertig(q) ? '✓' : q.nr}</span><span>${KURZ[i]}</span></a>`).join('')}
+    </div>`;
+  }
+
   function start() {
     const naechste = PHASEN.find((p) => !fertig(p)) || PHASEN[0];
     const begonnen = PHASEN.some((p) => stand(p) > 0);
@@ -55,13 +70,16 @@
       <h2 class="pw-zwischen">Welches Projekt macht ihr?</h2>
       ${spurWahl()}
       <h2 class="pw-zwischen">${SPUREN[spur].icon} ${SPUREN[spur].frage}</h2>
+      <div class="pw-umlauf">
+      <i class="pw-bogen pw-bogen-1"></i><i class="pw-bogen pw-bogen-3"></i><i class="pw-bogen pw-bogen-4"></i><i class="pw-bogen pw-bogen-6"></i>
+      <div class="pw-mitte"><b>↻ CRISP-DM ist ein Kreislauf</b>Ihr dürft und sollt zurückspringen, wenn etwas nicht passt.
+        <a class="pw-los" href="#phase${naechste.nr}">${begonnen ? 'Weiter' : 'Los geht es'} mit Phase ${naechste.nr} →</a></div>
       <ol class="pw-weg">${PHASEN.map((p) => `<li style="--farbe:${p.farbe}"><a href="#phase${p.nr}">
         <span class="pw-nr">${fertig(p) ? '✓' : p.nr}</span>
         <b>${p.name}</b><small>${p.englisch}</small>
         <span class="pw-ergebnis">${p[spur].ergebnis ? `Ergebnis: ${p[spur].ergebnis}` : p.frage}</span>
         <span class="pw-stand">${p[spur].aufgaben.length ? `${stand(p)} von ${p[spur].aufgaben.length} erledigt` : 'Aufgaben folgen'}</span></a></li>`).join('')}</ol>
-      <p class="pw-kreis">↻ CRISP-DM ist ein Kreislauf. Ihr dürft und sollt zurückspringen, wenn etwas nicht passt.</p>
-      <a class="pw-los" href="#phase${naechste.nr}">${begonnen ? 'Weiter' : 'Los geht es'} mit Phase ${naechste.nr}: ${naechste.name} →</a>
+      </div>
     </section>`;
   }
 
@@ -102,9 +120,10 @@
       letztePhase = p.nr;
       merken();
     }
-    document.getElementById('projektwegNav').innerHTML = `<a href="#start" ${p ? '' : 'aria-current="page"'}><span class="pw-nav-nr">⌂</span><span>Übersicht</span></a>` +
-      PHASEN.map((q) => `<a href="#phase${q.nr}" title="${q.nr} · ${q.name}" style="--farbe:${q.farbe}" ${p === q ? 'aria-current="page"' : ''}><span class="pw-nav-nr">${fertig(q) ? '✓' : q.nr}</span><span>${q.name}</span></a>`).join('') +
-      (p ? spurWahl() : '');
+    document.getElementById('projektwegNav').innerHTML = p
+      ? `<a href="#start"><span class="pw-nav-nr">⌂</span><span>Übersicht</span></a>${ring(p)}${spurWahl()}` : '';
+    // Auf der Übersicht steht der große Umlauf, dort braucht es keine Seitenleiste
+    document.querySelector('.pw-layout').classList.toggle('pw-ohne-leiste', !p);
     document.getElementById('pwInhalt').innerHTML = p ? phase(p) : start();
     // Die Kapitelkacheln stehen nur auf der Übersicht
     document.querySelectorAll('.pw-nur-start').forEach((e) => { e.hidden = Boolean(p); });

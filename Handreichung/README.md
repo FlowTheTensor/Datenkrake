@@ -41,10 +41,26 @@ organisatorischen Rahmen mit Sprints und Stationsteams.
 **Mit dem Projektweg, selbstständig in Teams.** Die Startseite erklärt
 CRISP-DM. Dann wählen die Teams Audio, Video oder Prozessdaten und ordnen
 zwölf Textblöcke den Phasen zu. Danach führt der Projektweg durch die sechs
-Phasen (Prozessdaten: Aufgaben folgen noch). Jede Phase hat denselben Aufbau: nachlesen,
+Phasen. Jede Phase hat denselben Aufbau: nachlesen,
 ausprobieren, im Projekt umsetzen. Am Ende steht ein Ergebnis, das ihr
 gemeinsam ansehen könnt, bevor das Team weitergeht. Die Haken werden nur im
 jeweiligen Browser gespeichert.
+
+Der Weg **Prozessdaten** ist absichtlich offen: Das Team wählt Station, Frage,
+Signale und Verfahren selbst. Fest sind nur die Zwischenergebnisse. Darauf solltet
+ihr vorbereitet sein:
+
+- **Phase 2, Speichern:** Was ein Team in seinem Stations-Tab in Node-RED ergänzt,
+  landet über `team/…` nur in MariaDB (`quelle = 'team'`), nicht in InfluxDB und
+  Grafana. Zum Ansehen dient die PLC-Übersicht.
+- **Phase 3, Abfragen:** Für SQL gibt es den Benutzer `mcp_read`, der nur lesen darf
+  (Port 3306, Datenbank `telemetry`). Beispiele stehen in
+  [Kapitel E](kapitel-e-datenhaltung.md). Zeitstempel haben ganze Sekunden, sehr
+  kurze Laufzeiten lassen sich damit nicht genau messen.
+- **Phase 4, Modell:** Die einfache Regel ist Pflicht als Vergleich. Der
+  n8n-Workflow 8 (LSTM) trainiert zurzeit nur mit Demo-Daten, weil er seine Werte in
+  einer Tabelle `raw_signals` sucht, die es noch nicht gibt. Eigene Daten trainieren
+  die Teams zum Beispiel in Python.
 
 **Einzelne Kapitel als Baustein.** Jedes Kapitel funktioniert auch für sich,
 z. B. Kapitel D in einer Unterrichtsreihe zu industrieller Kommunikation oder

@@ -18,8 +18,8 @@
       "id": "prozess",
       "name": "Prozessdaten",
       "icon": "🏭",
-      "frage": "Läuft die Anlage im Takt, oder wird eine Station langsamer?",
-      "kurz": "Auffälligkeiten in den Signalen der SPS finden"
+      "frage": "Was verraten die Signale der SPS über die Anlage?",
+      "kurz": "Eine eigene Frage mit Daten der SPS beantworten"
     }
   ],
   "phasen": [
@@ -86,12 +86,21 @@
             "text": "Was steht wo? Architektur ansehen"
           },
           {
+            "text": "Signalliste und Ideen für Kennzahlen",
+            "link": "kapitel.html?oeffne=uaxOverlayBtn#D"
+          },
+          {
             "kapitel": "A",
             "text": "So arbeitet ihr mit Board und Sprints"
           }
         ],
-        "aufgaben": [],
-        "ergebnis": ""
+        "aufgaben": [
+          "Sucht euch eine Station aus und beobachtet sie an der Anlage oder im digitalen Zwilling.",
+          "Formuliert eine eigene Frage an die Daten. Beispiele: Wird eine Station langsamer? Wie lange braucht die nächste Palette? Welche Station bremst die Anlage?",
+          "Legt ein Ziel fest, das man prüfen kann, zum Beispiel: Eine Abweichung ab 2 Sekunden wird erkannt.",
+          "Tragt eure Aufgaben als Issues ins Board ein."
+        ],
+        "ergebnis": "eine Station, eine eigene Frage, ein prüfbares Ziel und ein gefülltes Board"
       }
     },
     {
@@ -168,6 +177,14 @@
             "text": "OPC-UA, MQTT und Node-RED"
           },
           {
+            "text": "Signalliste und Ideen für Kennzahlen",
+            "link": "kapitel.html?oeffne=uaxOverlayBtn#D"
+          },
+          {
+            "kapitel": "E",
+            "text": "In welcher Datenbank die Werte landen"
+          },
+          {
             "text": "Die Reise eines Messwerts",
             "link": "reise-eines-messwerts.html#sps"
           },
@@ -176,8 +193,14 @@
             "link": "anlage-zwilling.html"
           }
         ],
-        "aufgaben": [],
-        "ergebnis": ""
+        "aufgaben": [
+          "Sucht in der Signalliste die Signale, die zu eurer Frage passen, und begründet die Auswahl.",
+          "Ergänzt die Signale in Node-RED im Tab eurer Station. Von dort gehen sie über MQTT unter „team/…“ in die Datenbank MariaDB.",
+          "Prüft in der PLC-Übersicht mit der Datenquelle „Stationsteams“, ob eure Werte ankommen.",
+          "Vergleicht die Werte mit der Anlage oder dem Zwilling. Fehlt etwas, oder ist etwas unmöglich?",
+          "Lasst die Aufzeichnung lange genug laufen und notiert, was in dieser Zeit an der Anlage passiert ist."
+        ],
+        "ergebnis": "gespeicherte Werte eurer Station, die ihr geprüft habt und erklären könnt"
       }
     },
     {
@@ -232,10 +255,26 @@
           {
             "kapitel": "E",
             "text": "Wo die Messwerte gespeichert sind"
+          },
+          {
+            "text": "Signalliste und Ideen für Kennzahlen",
+            "link": "kapitel.html?oeffne=uaxOverlayBtn#D"
           }
         ],
-        "aufgaben": [],
-        "ergebnis": ""
+        "simulation": {
+          "titel": "Datenvorverarbeitung: Merkmale",
+          "text": "Am Beispiel von Geräuschen: Wählt Zeitmerkmale und Vergleichbar machen. Beides braucht ihr auch bei Messwerten der Anlage.",
+          "bild": "Lernsimulationen/vorschau/datenvorverarbeitung.jpg",
+          "link": "Lernsimulationen/datenvorverarbeitung/index.html#audio"
+        },
+        "aufgaben": [
+          "Holt die Werte eurer Station mit SQL aus der Tabelle plc_telemetry. Filtert nach Station, Signal, Zeitraum und Quelle.",
+          "Räumt auf: Was macht ihr mit Lücken, doppelten Werten und Pausen der Anlage?",
+          "Berechnet Merkmale, die zu eurer Frage passen, zum Beispiel Laufzeit, Taktzeit oder Zahl der Schaltvorgänge.",
+          "Speichert eine Tabelle: eine Zeile pro Durchlauf, eine Spalte pro Merkmal.",
+          "Teilt die Tabelle in Daten zum Trainieren und Daten zum Prüfen. Bei Zeitreihen sind die späteren Daten zum Prüfen da."
+        ],
+        "ergebnis": "eine saubere Tabelle mit Merkmalen, getrennt in Training und Prüfung"
       }
     },
     {
@@ -292,8 +331,19 @@
             "text": "Verfahren im Vergleich, LSTM für Durchlaufzeiten"
           }
         ],
-        "aufgaben": [],
-        "ergebnis": ""
+        "simulation": {
+          "titel": "Anomalieerkennung: Verfahren",
+          "text": "Die Verfahren funktionieren auch mit Merkmalen aus Prozessdaten: k-NN, GMM, Isolation Forest, One-Class-SVM, Autoencoder.",
+          "bild": "Lernsimulationen/vorschau/anomalieerkennung.jpg",
+          "link": "Lernsimulationen/anomalieerkennung/index.html"
+        },
+        "aufgaben": [
+          "Stellt zuerst eine einfache Regel auf, zum Beispiel: Meldung, wenn die Laufzeit über einem Grenzwert liegt.",
+          "Entscheidet, was eure Frage braucht: Auffälligkeiten finden, einen Wert vorhersagen oder Gruppen bilden.",
+          "Wählt dazu ein passendes Verfahren und begründet die Wahl.",
+          "Trainiert das Modell nur mit den Trainingsdaten."
+        ],
+        "ergebnis": "eine einfache Regel und ein trainiertes Modell zum Vergleichen"
       }
     },
     {
@@ -351,8 +401,20 @@
             "text": "Was in der Evaluation geprüft wird"
           }
         ],
-        "aufgaben": [],
-        "ergebnis": ""
+        "simulation": {
+          "titel": "Anomalieerkennung: Score und Schwelle",
+          "text": "Wählt oben Thema 7: Fehlalarm oder zu spät? Schwelle und Glättung einstellen.",
+          "bild": "Lernsimulationen/vorschau/anomalieerkennung.jpg",
+          "link": "Lernsimulationen/anomalieerkennung/index.html"
+        },
+        "aufgaben": [
+          "Prüft Regel und Modell mit den Daten, die nicht im Training waren.",
+          "Zählt oder messt, wie oft und wie stark beide danebenliegen.",
+          "Ist das Modell besser als die einfache Regel? Wenn nicht, nehmt die Regel.",
+          "Vergleicht das Ergebnis mit eurem Ziel aus Phase 1.",
+          "Entscheidet im Team: weiter oder zurück? Schreibt die Begründung ins Issue."
+        ],
+        "ergebnis": "eine Entscheidung mit Zahlen: Regel oder Modell, weiter oder zurück"
       }
     },
     {
@@ -411,21 +473,26 @@
       "prozess": {
         "lesen": [
           {
-            "kapitel": "G",
-            "text": "Was die Agenten mit einer Meldung machen"
-          },
-          {
             "kapitel": "D",
             "anker": "kommunikation",
             "text": "Meldungen mit MQTT verschicken"
+          },
+          {
+            "kapitel": "G",
+            "text": "Was die Agenten mit einer Meldung machen"
           },
           {
             "kapitel": "C",
             "text": "Wo läuft was?"
           }
         ],
-        "aufgaben": [],
-        "ergebnis": ""
+        "aufgaben": [
+          "Wendet eure Regel oder euer Modell auf neue Werte an, während die Anlage läuft.",
+          "Zeigt das Ergebnis in einem Dashboard oder verschickt es als Meldung über MQTT.",
+          "Legt fest, wer auf eine Meldung reagiert und was dann zu tun ist.",
+          "Stellt euer Projekt im Sprint Review an der Anlage vor."
+        ],
+        "ergebnis": "eine laufende Auswertung und eine Vorführung"
       }
     }
   ]
