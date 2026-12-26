@@ -3,7 +3,7 @@
 // =============================================================================
 //  Dateien
 //    basis.js        gemeinsame Grundlage (Layout, Farben, Kopfzeile, UI-Helfer)
-//    themen.js       die zehn Themen der Leiste
+//    themen.js       die elf Themen der Leiste
 //    bausteine.js    Texte, Pfeile, Achsen
 //    krake.js        das Bild der Datenkrake als Text
 //    bild.js         Rechnen mit Bildern: verkleinern, falten
@@ -14,8 +14,9 @@
 //    aufgabe.js      Thema 1      ueberblick.js   Thema 2
 //    faltung.js      Thema 3      maxpooling.js   Thema 4
 //    relu.js         Thema 5      schichten.js    Thema 6
-//    netze.js        Thema 7      fomo.js         Thema 8
-//    yolo.js         Thema 9      treffer.js      Thema 10
+//    lernen.js       Thema 7      netze.js        Thema 8
+//    fomo.js         Thema 9      yolo.js         Thema 10
+//    treffer.js      Thema 11
 //    ui.js           Knöpfe, Regler und Links
 //    sketch.js       Ablauf, Maus und Tastatur (diese Datei)
 //
@@ -37,6 +38,7 @@ const THEMEN = {
   maxpooling: THEMA_MAXPOOLING,
   relu: THEMA_RELU,
   schichten: THEMA_SCHICHTEN,
+  lernen: THEMA_LERNEN,
   netze: THEMA_NETZE,
   fomo: THEMA_FOMO,
   yolo: THEMA_YOLO,
@@ -102,6 +104,7 @@ const STATUS = {
   faltung: "„Abspielen“ rechnet eine Stelle vor und wandert dann über das ganze Bild · Filterkern wechseln oder eigene Zahlen eintragen",
   relu: "„Abspielen“ zeigt ReLU und Pooling · danach die Krake unten verschieben und die Prozentzahlen vergleichen",
   schichten: "„Abspielen“ geht durch alle fünf Schichten · Karte anklicken macht sie groß · auch „vor dem Training“ ansehen",
+  lernen: "„Abspielen“ trainiert das Netz · mit → einen Schritt weiter · zwischendurch rechts neue Bilder zeigen und vergleichen",
   netze: "„Abspielen“ geht durch die Jahre · Kreis anklicken wählt ein Netz · unten die Zahl der Karten verändern",
   fomo: "Dinge verschieben und die Karten beobachten · danach zwei gleiche Dinge eng nebeneinander stellen",
   yolo: "„Abspielen“ sortiert doppelte Rahmen aus · danach die beiden Regler verstellen, bis etwas schiefgeht",

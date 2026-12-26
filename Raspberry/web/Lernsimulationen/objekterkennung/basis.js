@@ -622,14 +622,14 @@ function erstelleBeispielReiter(beimKlick) {
   let bx = 128;
   Object.keys(SZENARIEN).forEach((id, i) => {
     const text = `${i + 1} · ${SZENARIEN[id].name}`;
-    const b = 34 + text.length * 8.6;
+    const b = 28 + text.length * 8;
     ui.beispiele[id] = platziere(createButton(text), bx, 63, b, "beispiel");
     ui.beispiele[id].attribute("title", "Beispiel wechseln (neue Daten, Verfahren startet neu)");
     ui.beispiele[id].mousePressed(() => {
       beimKlick(id);
       ui.beispiele[id].elt.blur();
     });
-    bx += b + 10;
+    bx += b + 8;
   });
 }
 

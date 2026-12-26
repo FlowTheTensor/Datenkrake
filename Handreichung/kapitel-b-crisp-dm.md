@@ -100,5 +100,5 @@ Woran man Verständnis erkennt:
 - Abschnitt „Zugrunde liegendes Vorgehensmodell“ im [Haupt-README](../README.md#zugrunde-liegendes-vorgehensmodell-crisp-dm)
 - Lernsituation [Datenvorverarbeitung](../Raspberry/web/Lernsimulationen/datenvorverarbeitung/README.md): Phase Data Preparation, für Geräusche (`#audio`) und Bilder (`#video`)
 - Lernsituation [Anomalieerkennung](../Raspberry/web/Lernsimulationen/anomalieerkennung/README.md): Phasen Modeling und Evaluation, für Geräusche
-- Lernsituation [Objekterkennung](../Raspberry/web/Lernsimulationen/objekterkennung/README.md): Phasen Modeling (Thema 1 bis 9) und Evaluation (Thema 10, `#treffer`), für Bilder
+- Lernsituation [Objekterkennung](../Raspberry/web/Lernsimulationen/objekterkennung/README.md): Phasen Modeling (Thema 1 bis 10) und Evaluation (Thema 11, `#treffer`), für Bilder
 - Quiz Kapitel B auf der Hauptseite

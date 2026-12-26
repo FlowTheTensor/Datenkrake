@@ -1,5 +1,5 @@
 // =============================================================================
-//  fomo.js – Thema 8: Raster statt Rahmen
+//  fomo.js – Thema 9: Raster statt Rahmen
 // =============================================================================
 const P_FBILD = { x: 24, y: 84, w: 560, h: 560, titel: "Kamerabild mit 12 × 12 Feldern" };
 const P_FTEIL = { x: 24, y: 660, w: 560, h: 224, titel: "Band bestücken" };
@@ -126,7 +126,7 @@ function zeichneFomo() {
       : zuViel
         ? "Zu viele: Ein Ding hat Felder an zwei Stellen aufleuchten lassen. Höhere Schwelle hilft."
         : zusammen
-          ? "Zwei gleiche Dinge liegen in Nachbarfeldern und wurden zu einem Treffer verschmolzen. Das ist die Schwäche von FOMO. Unter „9 · YOLO“ steht dieselbe Szene, schau dort nach."
+          ? "Zwei gleiche Dinge liegen in Nachbarfeldern und wurden zu einem Treffer verschmolzen. Das ist die Schwäche von FOMO. Unter „10 · YOLO“ steht dieselbe Szene, schau dort nach."
           : "Zu wenige: Bei einem Ding ist sich das Netz nicht sicher genug. Niedrigere Schwelle probieren.", 624, 696, 432, 16, FARBE.text);
 
   panel(P_FTEXT);

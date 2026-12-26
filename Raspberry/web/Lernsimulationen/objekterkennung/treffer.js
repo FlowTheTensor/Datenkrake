@@ -1,5 +1,5 @@
 // =============================================================================
-//  treffer.js – Thema 10: Überlappung, Fehlalarme und Tempo
+//  treffer.js – Thema 11: Überlappung, Fehlalarme und Tempo
 // =============================================================================
 const P_TIOU = { x: 24, y: 84, w: 500, h: 800, titel: "Sitzt der Rahmen? (IoU)" };
 const P_TTEST = { x: 540, y: 84, w: 520, h: 800, titel: "Prüfung mit neuen Bildern" };

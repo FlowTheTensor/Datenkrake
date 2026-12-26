@@ -55,6 +55,14 @@ function erstelleUi() {
 
   bestuecken("aufgabe", 660);
 
+  wahlKnoepfe("lernen", Object.entries(L_TEMPO), 48, 834, 176, () => lTempo, (id) => {
+    lTempo = id;
+  });
+  wahlKnoepfe("lernen", [["start", "vor dem Training"], ["jetzt", "jetziger Stand"]], 984, 424, 180, () => lStand, (id) => {
+    lStand = id;
+  });
+  gruppe.lernen.push(knopf(1376, 424, 176, "Neues Bild", lNeuesBild, "primaer"));
+
   const kerne = Object.keys(Q_KERNE).map((id) => [id, Q_KERNE[id].name]);
   for (let i = 0; i < 4; i++) {
     wahlKnoepfe("faltung", kerne.slice(i * 2, i * 2 + 2), 1160, 128 + i * 38, 192, () => qArt, qKernWaehlen);

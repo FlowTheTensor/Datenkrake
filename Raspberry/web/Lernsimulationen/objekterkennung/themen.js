@@ -1,5 +1,5 @@
 // =============================================================================
-//  themen.js – die zehn Themen in der roten Leiste
+//  themen.js – die elf Themen in der roten Leiste
 // =============================================================================
 //  Ein Thema lässt sich im Link wählen, zum Beispiel index.html#yolo
 // =============================================================================
@@ -29,6 +29,10 @@ const SZENARIEN = {
   schichten: {
     name: "CNN",
     untertitel: "Ein echtes kleines Netz bei der Arbeit. Jede Schicht baut auf der vorigen auf",
+  },
+  lernen: {
+    name: "Training",
+    untertitel: "Training und Inferenz: Erst lernt das Netz aus vielen Bildern, danach wendet es das Gelernte nur noch an",
   },
   netze: {
     name: "Bekannte Netze",

@@ -1,5 +1,5 @@
 // =============================================================================
-//  netze.js – Thema 7: bekannte CNNs und ihre Ideen
+//  netze.js – Thema 8: bekannte CNNs und ihre Ideen
 // =============================================================================
 const P_BDIAGRAMM = { x: 24, y: 84, w: 760, h: 500, titel: "Treffer gegen Rechenarbeit" };
 const P_BNETZ = { x: 800, y: 84, w: 776, h: 500, titel: "Aufbau und neue Idee" };

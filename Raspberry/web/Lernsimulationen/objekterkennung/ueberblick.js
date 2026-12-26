@@ -232,7 +232,7 @@ function zeichneUeberblick() {
   for (const t of uErklaerung(art, schicht, st[uNr], vor)) {
     y = schreibeAbsatz(t, 840, y, 322, 15.5, FARBE.text) + 12;
   }
-  const hin = { faltung: "Genau erklärt in Thema 3", pooling: "Genau erklärt in Thema 4", relu: "Genau erklärt in Thema 5", antwort: "Genau erklärt in Thema 8 und 9", bild: "Weiter mit „Abspielen“ oder →" }[art];
+  const hin = { faltung: "Genau erklärt in Thema 3", pooling: "Genau erklärt in Thema 4", relu: "Genau erklärt in Thema 5", antwort: "Genau erklärt in Thema 9 und 10", bild: "Weiter mit „Abspielen“ oder →" }[art];
   schreibe(hin, 840, 858, 14, FARBE.akzent, { fett: true });
 
   panel(P_UWOZU);

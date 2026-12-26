@@ -10,7 +10,7 @@ Erstellt für den Unterricht an der Jakob-Preh-Schule ([bsnes.de](https://www.bs
 
 ---
 
-## Die zehn Themen
+## Die elf Themen
 
 | Thema | Link | Was man macht | Kernaussage |
 |---|---|---|---|
@@ -20,12 +20,13 @@ Erstellt für den Unterricht an der Jakob-Preh-Schule ([bsnes.de](https://www.bs
 | **4 · Max-Pooling** | `#maxpooling` | die ganze Krake vorher und nachher vergleichen, Größe des Quadrats, Schrittweite und Maximum, Durchschnitt oder Minimum einstellen | von jedem Quadrat bleibt ein Pixel, starke Treffer überleben |
 | **5 · ReLU** | `#relu` | Kantenfilter mit Minuszahlen, ReLU und Pooling verfolgen, Krake verschieben | nach dem Pooling stört ein kleines Verschieben weniger |
 | **6 · CNN** | `#schichten` | in die Karten aller fünf Schichten schauen, auch vor dem Training | vorn Kanten und Farben, hinten ganze Dinge |
-| **7 · Bekannte Netze** | `#netze` | LeNet, AlexNet, VGG, ResNet, MobileNet, EfficientNet vergleichen, nachsehen, was eine Karte ist | mehr Rechenarbeit heißt nicht automatisch besser |
-| **8 · FOMO** | `#fomo` | Raster beobachten, Dinge eng zusammenstellen | Ort und Anzahl, aber keine Größe. Dicht beieinander wird verschmolzen |
-| **9 · YOLO** | `#yolo` | doppelte Rahmen aussortieren, zwei Regler einstellen | jedes Feld schlägt einen Rahmen vor, NMS räumt auf |
-| **10 · Wie gut?** | `#treffer` | Rahmen vergleichen, Kamerabild verschlechtern, Schwelle und Bandtempo ändern | Genauigkeit gegen Trefferquote, und jedes Bild pro Sekunde zählt |
+| **7 · Training** | `#lernen` | einem Mini-CNN live beim Lernen zusehen, Schritt für Schritt oder schnell, und daneben neue Bilder erkennen lassen | Training: mit Etikett, vorwärts und zurück, Gewichte ändern sich. Inferenz: ohne Etikett, nur vorwärts, Gewichte bleiben fest |
+| **8 · Bekannte Netze** | `#netze` | LeNet, AlexNet, VGG, ResNet, MobileNet, EfficientNet vergleichen, nachsehen, was eine Karte ist | mehr Rechenarbeit heißt nicht automatisch besser |
+| **9 · FOMO** | `#fomo` | Raster beobachten, Dinge eng zusammenstellen | Ort und Anzahl, aber keine Größe. Dicht beieinander wird verschmolzen |
+| **10 · YOLO** | `#yolo` | doppelte Rahmen aussortieren, zwei Regler einstellen | jedes Feld schlägt einen Rahmen vor, NMS räumt auf |
+| **11 · Wie gut?** | `#treffer` | Rahmen vergleichen, Kamerabild verschlechtern, Schwelle und Bandtempo ändern | Genauigkeit gegen Trefferquote, und jedes Bild pro Sekunde zählt |
 
-In der Datenkrake gehören die Themen 1 bis 9 zur CRISP-DM-Phase Modeling, Thema 10 zur Evaluation.
+In der Datenkrake gehören die Themen 1 bis 10 zur CRISP-DM-Phase Modeling, Thema 11 zur Evaluation.
 
 ## Zum Weiterschauen
 
@@ -60,8 +61,9 @@ Mit der eigenen Kamera und dem eigenen Modell können andere Werte herauskommen,
 - **Thema 3:** Eine Stelle erst selbst ausrechnen, dann mit „Diese Stelle vorrechnen“ prüfen. Danach einen eigenen Filterkern erfinden: Wer findet einen für schräge Kanten?
 - **Thema 4:** Wie groß darf das Quadrat werden, bis man die Krake nicht mehr erkennt? Mit „Ergebnis in wahrer Größe zeigen“ sieht man, wie wenig dann übrig ist.
 - **Thema 6:** Einen Filter suchen, der nur bei der Dose aufleuchtet. Was passiert, wenn man die Dose verdeckt?
-- **Thema 8 und 9:** Dieselbe enge Szene mit FOMO und mit YOLO auswerten. Wer zählt richtig?
-- **Thema 10:** Ein übersehenes Teil kostet 100 Euro, ein Fehlalarm 5 Euro. Wo gehört die Schwelle hin?
+- **Thema 7:** Vor dem Training zehn neue Bilder zeigen und mitzählen, wie oft das Netz richtig liegt. Nach 100 gelernten Bildern wiederholen. Danach klären: Was davon passiert bei Edge Impulse, was auf dem Arduino?
+- **Thema 9 und 10:** Dieselbe enge Szene mit FOMO und mit YOLO auswerten. Wer zählt richtig?
+- **Thema 11:** Ein übersehenes Teil kostet 100 Euro, ein Fehlalarm 5 Euro. Wo gehört die Schwelle hin?
 - **Palettendetektor:** Wie schnell darf das Band laufen, damit die gestoppte Durchlaufzeit höchstens 0,2 s daneben liegt?
 
 ## Dateien
@@ -70,13 +72,13 @@ Mit der eigenen Kamera und dem eigenen Modell können andere Werte herauskommen,
 |---|---|
 | `index.html`, `style.css` | Seite und Gestaltung im Corporate Design der Schule |
 | `basis.js`, `bausteine.js` | gemeinsame Grundlage der KI-Lernsituationen, Texte, Achsen |
-| `themen.js` | die zehn Themen |
+| `themen.js` | die elf Themen |
 | `krake.js`, `bild.js` | Bild der Datenkrake als Text, Rechnen mit Bildern |
 | `szene.js` | zeichnet das Band mit Krake, Palette und Dose |
 | `netz.js` | Faltung, Pooling, FOMO, YOLO, Doppelte aussortieren |
 | `netz-daten.js` | die trainierten Gewichte mit 8 Bit je Zahl |
 | `feld.js` | Szene zeigen, Dinge schieben, Netz rechnen lassen |
-| `aufgabe.js`, `ueberblick.js`, `faltung.js`, `maxpooling.js`, `relu.js`, `schichten.js`, `netze.js`, `fomo.js`, `yolo.js`, `treffer.js` | je ein Thema |
+| `aufgabe.js`, `ueberblick.js`, `faltung.js`, `maxpooling.js`, `relu.js`, `schichten.js`, `lernen.js`, `netze.js`, `fomo.js`, `yolo.js`, `treffer.js` | je ein Thema |
 | `ui.js`, `sketch.js` | Bedienelemente, Ablauf, Maus und Tastatur |
 
 ## Lokal starten
@@ -87,9 +89,10 @@ Ordner in VS Code öffnen und `index.html` mit Live Server starten. p5.js liegt 
 
 - Aufbau des Netzes: fünf Faltungen mit 3 × 3-Filtern (8, 16, 24, 32, 32 Karten), Max-Pooling nach den ersten drei. Ein FOMO-Kopf und ein YOLO-Kopf teilen sich dieses Netz.
 - Der YOLO-Kopf ist vereinfacht: ein Raster und ein Rahmen je Feld. Echte YOLO-Netze sind viel größer und nutzen meist drei Raster.
-- Beim Training kamen auch graue Klötze vor, die das Netz ignorieren soll.
-- Die Testbilder in Thema 10 kamen im Training nicht vor. Sie sind aber genauso gezeichnet, deshalb sind die Ergebnisse besser als mit echten Kamerabildern.
-- Die Zahlen in Thema 7 (Gewichte, Rechenschritte, richtig erkannte Bilder auf ImageNet) stammen aus [torchvision](https://github.com/pytorch/vision), ausgewertet mit den Gewichten der ersten Veröffentlichung. LeNet-5 löste eine andere Aufgabe und steht deshalb nicht im Diagramm.
+- Das Mini-CNN in Thema 7 ist ein eigenes, viel kleineres Netz: 24 × 24 Pixel, 6 Filter, 189 Gewichte. Es lernt wirklich im Browser, Bild für Bild mit Lernrate 0,03. Üblich sind sonst kleine Stapel von Bildern.
+- Beim Training des großen Netzes kamen auch graue Klötze vor, die das Netz ignorieren soll.
+- Die Testbilder in Thema 11 kamen im Training nicht vor. Sie sind aber genauso gezeichnet, deshalb sind die Ergebnisse besser als mit echten Kamerabildern.
+- Die Zahlen in Thema 8 (Gewichte, Rechenschritte, richtig erkannte Bilder auf ImageNet) stammen aus [torchvision](https://github.com/pytorch/vision), ausgewertet mit den Gewichten der ersten Veröffentlichung. LeNet-5 löste eine andere Aufgabe und steht deshalb nicht im Diagramm.
 
 ## Lizenz
 
