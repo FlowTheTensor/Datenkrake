@@ -1,0 +1,90 @@
+{
+  "hinweise": [
+    "Diese Notiz beschreibt das Ziel, noch keine Arbeit mit Daten.",
+    "In dieser Notiz werden Daten gesammelt oder angeschaut, aber noch nicht umgeformt.",
+    "In dieser Notiz werden vorhandene Daten umgeformt. Gelernt wird noch nichts.",
+    "In dieser Notiz lernt ein Verfahren aus den Daten.",
+    "In dieser Notiz wird ein fertig trainiertes Modell beurteilt.",
+    "In dieser Notiz arbeitet das Modell schon im Alltag."
+  ],
+  "aufgaben": {
+    "ton": [
+      [
+        "Wir wollen einen Motorschaden bemerken, bevor der Motor ausfällt.",
+        "Wir legen fest: höchstens ein Fehlalarm pro Stunde."
+      ],
+      [
+        "Wir nehmen Motorgeräusche im Normalbetrieb auf.",
+        "Wir hören uns die Aufnahmen an: Stören Stimmen oder Türen?"
+      ],
+      [
+        "Wir schneiden jede Aufnahme in kurze Fenster.",
+        "Wir berechnen mit der FFT, welche Töne in einem Fenster stecken."
+      ],
+      [
+        "Ein Isolation Forest lernt, wie der Normalbetrieb klingt.",
+        "Wir trainieren zum Vergleich auch einen Autoencoder."
+      ],
+      [
+        "Wir zählen Fehlalarme und übersehene Fehler bei den Testaufnahmen.",
+        "Wir vergleichen das beste Modell mit unserem Ziel: weiter oder zurück?"
+      ],
+      [
+        "Der Arduino UNO Q hört dauerhaft am Motor mit.",
+        "Bei einem auffälligen Geräusch wird automatisch die Wartung informiert."
+      ]
+    ],
+    "video": [
+      [
+        "Wir wollen wissen, wie lange eine Palette auf dem Band braucht.",
+        "Wir legen fest: Die Zeit muss auf 0,2 Sekunden genau sein."
+      ],
+      [
+        "Wir filmen leere und beladene Paletten auf dem Band.",
+        "Wir sehen die Bilder durch: Sind welche unscharf oder zu dunkel?"
+      ],
+      [
+        "Wir verkleinern alle Bilder auf dieselbe Größe.",
+        "Wir rechnen die Helligkeit der Pixel in Werte von 0 bis 1 um."
+      ],
+      [
+        "Ein neuronales Netz lernt, Paletten im Bild zu finden.",
+        "Wir trainieren FOMO und YOLO mit denselben Bildern."
+      ],
+      [
+        "Wir zählen, wie viele Paletten das Netz auf den Testbildern übersieht.",
+        "Wir vergleichen die gemessene Zeit mit der Stoppuhr."
+      ],
+      [
+        "Die Kamera hängt fest am Band und misst jede Palette.",
+        "Die Durchlaufzeiten erscheinen laufend im Dashboard."
+      ]
+    ],
+    "prozess": [
+      [
+        "Wir wollen merken, wenn eine Station der Anlage langsamer wird.",
+        "Wir legen fest: Eine Abweichung ab 2 Sekunden soll gemeldet werden."
+      ],
+      [
+        "Wir zeichnen die Signale der SPS über OPC-UA auf.",
+        "Wir schauen uns die Bandsensoren in Grafana an: Fehlen Werte?"
+      ],
+      [
+        "Wir berechnen aus den Zeitstempeln der Sensoren die Durchlaufzeiten.",
+        "Wir entfernen doppelte Werte und bringen alle Zeiten auf eine Skala."
+      ],
+      [
+        "Ein LSTM lernt, aus den letzten zehn Zeiten die nächste vorherzusagen.",
+        "Wir trainieren zum Vergleich eine lineare Regression."
+      ],
+      [
+        "Wir vergleichen die Vorhersagen mit Zeiten, die das Modell nicht kennt.",
+        "Wir prüfen, ob eine absichtlich gebremste Station erkannt wird."
+      ],
+      [
+        "Das Modell prüft jede neue Durchlaufzeit, während die Anlage läuft.",
+        "Wird eine Station langsamer, bekommt die Wartung eine Meldung."
+      ]
+    ]
+  }
+}

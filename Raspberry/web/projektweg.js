@@ -1,6 +1,6 @@
 /* Projektweg: führt in sechs Phasen (CRISP-DM) durch das Projekt.
    Alle Inhalte stehen in content/projektweg.json, hier wird nur gezeichnet.
-   Adressen: index.html (Übersicht), index.html#phase3 (Phase 3).
+   Adressen: projektweg.html (Übersicht), projektweg.html#phase3 (Phase 3).
    Projekt und Haken bleiben im localStorage dieses Browsers. */
 (function () {
   'use strict';
@@ -30,7 +30,7 @@
   }
   const schluessel = (p, i) => `${spur}-${p.nr}-${i}`;
   const stand = (p) => p[spur].aufgaben.filter((_, i) => erledigt[schluessel(p, i)]).length;
-  const fertig = (p) => stand(p) === p[spur].aufgaben.length;
+  const fertig = (p) => p[spur].aufgaben.length > 0 && stand(p) === p[spur].aufgaben.length;
   const aussen = (url) => `href="${url}" target="_blank" rel="noopener"`;
 
   function spurWahl() {
@@ -44,7 +44,7 @@
     return `<section class="pw-start">
       <div class="pw-held"><div>
         <h1>Euer Weg durch das Projekt</h1>
-        <p class="hero-lead">Ihr bringt einer Maschine das Hören oder Sehen bei. Sechs Phasen führen von der ersten Frage bis zum laufenden System. In jeder Phase lest ihr etwas nach, probiert es aus und setzt es dann im Projekt um.</p>
+        <p class="hero-lead">Die sechs Phasen von <a href="index.html">CRISP-DM</a> führen euch von der ersten Frage bis zum laufenden System. In jeder Phase lest ihr etwas nach, probiert es aus und setzt es dann im Projekt um.</p>
       </div><img src="krake_klein.png" alt="Datenkrake Logo" width="120" height="120"></div>
       <h2 class="pw-zwischen">Welches Projekt macht ihr?</h2>
       ${spurWahl()}
@@ -52,8 +52,8 @@
       <ol class="pw-weg">${PHASEN.map((p) => `<li style="--farbe:${p.farbe}"><a href="#phase${p.nr}">
         <span class="pw-nr">${fertig(p) ? '✓' : p.nr}</span>
         <b>${p.name}</b><small>${p.englisch}</small>
-        <span class="pw-ergebnis">Ergebnis: ${p[spur].ergebnis}</span>
-        <span class="pw-stand">${stand(p)} von ${p[spur].aufgaben.length} erledigt</span></a></li>`).join('')}</ol>
+        <span class="pw-ergebnis">${p[spur].ergebnis ? `Ergebnis: ${p[spur].ergebnis}` : p.frage}</span>
+        <span class="pw-stand">${p[spur].aufgaben.length ? `${stand(p)} von ${p[spur].aufgaben.length} erledigt` : 'Aufgaben folgen'}</span></a></li>`).join('')}</ol>
       <p class="pw-kreis">↻ CRISP-DM ist ein Kreislauf. Ihr dürft und sollt zurückspringen, wenn etwas nicht passt.</p>
       <a class="pw-los" href="#phase${naechste.nr}">${begonnen ? 'Weiter' : 'Los geht es'} mit Phase ${naechste.nr}: ${naechste.name} →</a>
     </section>`;
@@ -78,8 +78,8 @@
           <span><b>${d.simulation.titel}</b>${d.simulation.text}<span class="pw-knopf">Lernsimulation öffnen ↗</span></span></a></div>` : ''}
 
       <div class="pw-schritt pw-tun"><h2><span>${++nr}</span>Im Projekt umsetzen</h2>
-        <ul>${d.aufgaben.map((t, i) => `<li><label><input type="checkbox" data-tun="${schluessel(p, i)}" ${erledigt[schluessel(p, i)] ? 'checked' : ''}><span>${t}</span></label></li>`).join('')}</ul>
-        <p class="pw-fertig ${fertig(p) ? 'ja' : ''}"><b>${fertig(p) ? '✓ Geschafft.' : 'Fertig, wenn ihr das habt:'}</b> ${d.ergebnis}</p></div>
+        ${d.aufgaben.length ? `<ul>${d.aufgaben.map((t, i) => `<li><label><input type="checkbox" data-tun="${schluessel(p, i)}" ${erledigt[schluessel(p, i)] ? 'checked' : ''}><span>${t}</span></label></li>`).join('')}</ul>
+        <p class="pw-fertig ${fertig(p) ? 'ja' : ''}"><b>${fertig(p) ? '✓ Geschafft.' : 'Fertig, wenn ihr das habt:'}</b> ${d.ergebnis}</p>` : '<p class="pw-fertig">Die Aufgaben für diesen Weg werden noch ergänzt.</p>'}</div>
 
       <p class="pw-zurueck"><b>↺ Zurückspringen</b> ${p.zurueck}</p>
 

@@ -39,14 +39,15 @@ nicht stimmt?“ (B) über die Datenerhebung (D, E) und Datenhaltung (F) bis zum
 Modell (G) und zur Reaktion der Agenten (H). Kapitel A liefert dazu den
 organisatorischen Rahmen mit Sprints und Stationsteams.
 
-**Mit dem Projektweg, selbstständig in Teams.** Die Startseite führt die Teams
-durch die sechs CRISP-DM-Phasen, wahlweise mit Geräuschen (Anomalieerkennung)
-oder mit Video (Palettendetektor). Jede Phase hat denselben Aufbau: nachlesen,
+**Mit dem Projektweg, selbstständig in Teams.** Die Startseite erklärt
+CRISP-DM. Dann wählen die Teams Audio, Video oder Prozessdaten und ordnen
+zwölf Textblöcke den Phasen zu. Danach führt der Projektweg durch die sechs
+Phasen (Prozessdaten: Aufgaben folgen noch). Jede Phase hat denselben Aufbau: nachlesen,
 ausprobieren, im Projekt umsetzen. Am Ende steht ein Ergebnis, das ihr
 gemeinsam ansehen könnt, bevor das Team weitergeht. Die Haken werden nur im
 jeweiligen Browser gespeichert.
 
-**Mit Lernpfaden, differenziert nach Interesse.** Auf der Hauptseite können die
+**Mit Lernpfaden, differenziert nach Interesse.** Auf der Seite „Projektweg“ können die
 Schülerinnen und Schüler einen von vier Lernpfaden wählen:
 
 | Lernpfad | Kapitel in dieser Reihenfolge | Schwerpunkt |

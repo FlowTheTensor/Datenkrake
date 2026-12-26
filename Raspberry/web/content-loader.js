@@ -14,7 +14,8 @@
     'content/thema-a.html'         // H
   ];
   const SEITEN = {
-    start:     { inhalt: [['mainContent', 'content/projektweg.html'], ['mainContent', 'content/hero.html'], ['mainContent', 'content/lernpfade.html']],
+    start:     { inhalt: [['mainContent', 'content/crispdm-start.html']], skripte: ['crispdm-start.js'] },
+    projektweg: { inhalt: [['mainContent', 'content/projektweg.html'], ['mainContent', 'content/hero.html'], ['mainContent', 'content/lernpfade.html']],
                  skripte: ['projektweg.js', 'lernpfade.js'] },
     kapitel:   { inhalt: KAPITEL.map((pfad) => ['mainContent', pfad]),
                  skripte: ['lernpfade.js', 'kapitel.js'] },

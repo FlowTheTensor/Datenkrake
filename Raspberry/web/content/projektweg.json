@@ -2,7 +2,7 @@
   "spuren": [
     {
       "id": "ton",
-      "name": "Geräusche",
+      "name": "Audio",
       "icon": "🔊",
       "frage": "Läuft der Motor gesund, oder bahnt sich ein Schaden an?",
       "kurz": "Anomalien am Motorgeräusch erkennen"
@@ -13,6 +13,13 @@
       "icon": "🎥",
       "frage": "Wie lange braucht eine Palette auf dem Band?",
       "kurz": "Paletten im Kamerabild finden und Zeiten messen"
+    },
+    {
+      "id": "prozess",
+      "name": "Prozessdaten",
+      "icon": "🏭",
+      "frage": "Läuft die Anlage im Takt, oder wird eine Station langsamer?",
+      "kurz": "Auffälligkeiten in den Signalen der SPS finden"
     }
   ],
   "phasen": [
@@ -67,6 +74,24 @@
           "Tragt eure Aufgaben als Issues ins Board ein."
         ],
         "ergebnis": "Projektfrage, geforderte Genauigkeit und ein gefülltes Board"
+      },
+      "prozess": {
+        "lesen": [
+          {
+            "kapitel": "B",
+            "text": "Die sechs Phasen im Überblick"
+          },
+          {
+            "kapitel": "C",
+            "text": "Was steht wo? Architektur ansehen"
+          },
+          {
+            "kapitel": "A",
+            "text": "So arbeitet ihr mit Board und Sprints"
+          }
+        ],
+        "aufgaben": [],
+        "ergebnis": ""
       }
     },
     {
@@ -75,7 +100,7 @@
       "englisch": "Data Understanding",
       "farbe": "#B87A1C",
       "frage": "Welche Daten haben wir, woher kommen sie, und taugen sie etwas?",
-      "zurueck": "Hierher kommt ihr zurück, wenn Aufnahmen fehlen, falsch beschriftet sind oder zu ähnlich klingen und aussehen.",
+      "zurueck": "Hierher kommt ihr zurück, wenn Daten fehlen, falsch beschriftet sind oder zu wenig Unterschiede zeigen.",
       "ton": {
         "lesen": [
           {
@@ -120,6 +145,28 @@
           "Legt einen Teil der Bilder nur zum Prüfen beiseite."
         ],
         "ergebnis": "markierte Bilder für Training und Test"
+      },
+      "prozess": {
+        "lesen": [
+          {
+            "kapitel": "D",
+            "text": "Woher die Signale der Anlage kommen"
+          },
+          {
+            "kapitel": "E",
+            "text": "OPC-UA, MQTT und Node-RED"
+          },
+          {
+            "text": "Die Reise eines Messwerts",
+            "link": "reise-eines-messwerts.html#sps"
+          },
+          {
+            "text": "Digitaler Zwilling der Anlage",
+            "link": "anlage-zwilling.html"
+          }
+        ],
+        "aufgaben": [],
+        "ergebnis": ""
       }
     },
     {
@@ -128,7 +175,7 @@
       "englisch": "Data Preparation",
       "farbe": "#2A5F8A",
       "frage": "Wie werden aus Rohdaten Zahlen, mit denen ein Modell rechnen kann?",
-      "zurueck": "Hierher kommt ihr zurück, wenn das Modell den Unterschied nicht sieht, den ihr selbst deutlich hört oder seht.",
+      "zurueck": "Hierher kommt ihr zurück, wenn das Modell einen Unterschied nicht findet, den ihr selbst in den Daten deutlich erkennt.",
       "ton": {
         "lesen": [
           {
@@ -168,6 +215,16 @@
           "Erzeugt Varianten der Bilder, die in echt vorkommen können."
         ],
         "ergebnis": "Bilder in der Größe und Form, die das Netz bekommt"
+      },
+      "prozess": {
+        "lesen": [
+          {
+            "kapitel": "F",
+            "text": "Wo die Messwerte gespeichert sind"
+          }
+        ],
+        "aufgaben": [],
+        "ergebnis": ""
       }
     },
     {
@@ -216,6 +273,16 @@
           "Beobachtet den Fehler beim Training. Wird er kleiner?"
         ],
         "ergebnis": "ein trainiertes Modell und die Begründung für die Wahl"
+      },
+      "prozess": {
+        "lesen": [
+          {
+            "kapitel": "G",
+            "text": "Verfahren im Vergleich, LSTM für Durchlaufzeiten"
+          }
+        ],
+        "aufgaben": [],
+        "ergebnis": ""
       }
     },
     {
@@ -265,6 +332,16 @@
           "Entscheidet im Team: weiter oder zurück? Schreibt die Begründung ins Issue."
         ],
         "ergebnis": "eine Entscheidung mit Zahlen: weiter oder zurück"
+      },
+      "prozess": {
+        "lesen": [
+          {
+            "kapitel": "B",
+            "text": "Was in der Evaluation geprüft wird"
+          }
+        ],
+        "aufgaben": [],
+        "ergebnis": ""
       }
     },
     {
@@ -273,7 +350,7 @@
       "englisch": "Deployment",
       "farbe": "#6B4E71",
       "frage": "Wie läuft das Modell dauerhaft, und wer reagiert, wenn es etwas meldet?",
-      "zurueck": "Danach geht es von vorne los: Neue Geräusche, neues Licht oder neue Wünsche führen zurück zu Phase 1 oder 2.",
+      "zurueck": "Danach geht es von vorne los: Neue Daten oder neue Wünsche führen zurück zu Phase 1 oder 2.",
       "ton": {
         "lesen": [
           {
@@ -317,6 +394,24 @@
           "Stellt euer Projekt im Sprint Review an der Anlage vor."
         ],
         "ergebnis": "ein laufender Palettendetektor und eine Vorführung"
+      },
+      "prozess": {
+        "lesen": [
+          {
+            "kapitel": "H",
+            "text": "Was die Agenten mit einer Meldung machen"
+          },
+          {
+            "kapitel": "E",
+            "text": "Meldungen mit MQTT verschicken"
+          },
+          {
+            "kapitel": "C",
+            "text": "Wo läuft was?"
+          }
+        ],
+        "aufgaben": [],
+        "ergebnis": ""
       }
     }
   ]

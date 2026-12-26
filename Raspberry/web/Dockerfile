@@ -7,6 +7,7 @@ RUN docker-php-ext-install mysqli
 COPY Raspberry/web/audiodaten.php /var/www/html/
 COPY Raspberry/web/plcdaten.php /var/www/html/
 COPY Raspberry/web/index.html /var/www/html/
+COPY Raspberry/web/projektweg.html /var/www/html/
 COPY Raspberry/web/kapitel.html /var/www/html/
 COPY Raspberry/web/quiz.html /var/www/html/
 COPY Raspberry/web/glossar.html /var/www/html/
@@ -19,6 +20,7 @@ COPY Raspberry/web/index.css /var/www/html/index.css
 COPY Raspberry/web/index.js /var/www/html/index.js
 COPY Raspberry/web/content-loader.js /var/www/html/content-loader.js
 COPY Raspberry/web/glossar.js /var/www/html/glossar.js
+COPY Raspberry/web/crispdm-start.js /var/www/html/crispdm-start.js
 COPY Raspberry/web/projektweg.js /var/www/html/projektweg.js
 COPY Raspberry/web/lernpfade.js /var/www/html/lernpfade.js
 COPY Raspberry/web/kapitel.js /var/www/html/kapitel.js

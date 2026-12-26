@@ -8,11 +8,12 @@ Der Dienst wird ueber Docker Compose gestartet und ist auf Port `80` erreichbar.
 
 ## Hauptseite modular bearbeiten
 
-Die Hauptseite besteht aus fuenf kleinen Seiten, die sich Kopf, Navigation, Stil und Skripte teilen:
+Die Hauptseite besteht aus sechs kleinen Seiten, die sich Kopf, Navigation, Stil und Skripte teilen:
 
 | Seite | Inhalt |
 |---|---|
-| `index.html` | Projektweg (sechs Phasen nach CRISP-DM), darunter die acht Kapitel als Kacheln und die Lernpfade |
+| `index.html` | Start: CRISP-DM im Ueberblick, Auswahl Audio, Video oder Prozessdaten, Zuordnungsaufgabe |
+| `projektweg.html` | Projektweg in sechs Phasen, darunter die acht Kapitel als Kacheln und die Lernpfade |
 | `kapitel.html` | Kapitel A–H mit Seitenleiste, es ist immer nur ein Kapitel sichtbar |
 | `quiz.html` | Quiz zu allen Kapiteln |
 | `glossar.html` | Glossar mit Suche und Filter |
@@ -21,9 +22,11 @@ Die Hauptseite besteht aus fuenf kleinen Seiten, die sich Kopf, Navigation, Stil
 - Jede Seite sagt mit `<body data-seite="…">`, welche Bausteine sie braucht. `content-loader.js` laedt dazu
   die HTML-Fragmente aus `content/` und startet danach `index.js`, die seitenspezifischen Skripte und `glossar.js`.
 - `content/kopf.html` und `content/fuss.html` sind Kopf mit Navigation und Fusszeile aller Seiten.
+- `content/crispdm-start.html` ist die Erklaerung auf der Startseite. Die Textbloecke der Zuordnungsaufgabe stehen in
+  `content/zuordnung.json`: je Datenart sechs Listen, die erste gehoert zu Phase 1. `crispdm-start.js` mischt sie.
 - `content/projektweg.json` enthaelt alle Texte, Links und Aufgaben des Projektwegs, `projektweg.js` zeichnet daraus
-  Uebersicht und Phasen. `index.html#phase3` oeffnet Phase 3.
-- `content/hero.html` enthaelt die Kapitelkacheln der Startseite.
+  Uebersicht und Phasen. `projektweg.html#phase3` oeffnet Phase 3.
+- `content/hero.html` enthaelt die Kapitelkacheln der Projektweg-Seite.
 - `content/thema-*.html` sind die Kapitel, `content/quiz.html`, `content/glossar.html` und
   `content/werkzeuge.html` die Inhalte der Unterseiten.
 - `index.css` enthaelt das komplette Layout und Styling.
@@ -42,11 +45,12 @@ Die Hauptseite besteht aus fuenf kleinen Seiten, die sich Kopf, Navigation, Stil
 ## Projektweg anpassen
 
 Alles steht in `content/projektweg.json`. Jede der sechs Phasen hat Leitfrage (`frage`), Hinweis zum
-Zurueckspringen (`zurueck`) und je Projekt (`ton`, `video`) einen Block:
+Zurueckspringen (`zurueck`) und je Datenart (`ton`, `video`, `prozess`) einen Block:
 
 - `lesen`: Kapitel (`kapitel` A bis H) oder andere Seite (`link`), jeweils mit `text`.
 - `simulation` (optional): `titel`, `text`, `bild`, `link`.
 - `aufgaben`: Arbeitsauftraege zum Abhaken. `ergebnis`: was am Ende der Phase vorliegen soll.
+  Ist `aufgaben` leer (zurzeit bei `prozess`), zeigt die Seite „Aufgaben folgen“.
 
 Projekt und Haken liegen nur im `localStorage` des Browsers (Schluessel `datenkrake-projektweg-v1`). Die Haken haengen
 an der Position der Aufgabe: Wird die Reihenfolge geaendert, passen alte Haken nicht mehr.

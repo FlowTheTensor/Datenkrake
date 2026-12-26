@@ -46,7 +46,7 @@
       pfade = daten.pfade || [];
       if(zustand.aktiv && !pfadById(zustand.aktiv)) zustand.aktiv = null;
       alles();
-      // index.html#lp-schritt-3: erst nach dem Aufbau des Pfads gibt es das Ziel
+      // projektweg.html#lp-schritt-3: erst nach dem Aufbau des Pfads gibt es das Ziel
       var ziel = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
       if(ziel) ziel.scrollIntoView({block:'center'});
     })
@@ -274,7 +274,7 @@
       var chip = el('a', 'lp-chip' + (alleFertig ? ' fertig' : ''),
         p.icon+' '+p.titel+' · '+(nummern.length > 1 ? 'Schritte ' : 'Schritt ')+
         nummern.map(function(i){ return i+1; }).join(', ')+' von '+p.schritte.length+(alleFertig ? ' ✓' : ''));
-      chip.href = 'index.html#lp-schritt-'+(ziel+1);
+      chip.href = 'projektweg.html#lp-schritt-'+(ziel+1);
       chip.title = p.schritte[ziel].titel+': '+p.schritte[ziel].aufgabe;
       kopf.appendChild(chip);
     });

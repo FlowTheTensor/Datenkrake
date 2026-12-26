@@ -29,7 +29,7 @@
   // Zurück zu der Phase des Projektwegs, aus der man gekommen ist (gemerkt von projektweg.js)
   var phase = 0;
   try { phase = (JSON.parse(localStorage.getItem('datenkrake-projektweg-v1') || '{}') || {}).phase || 0; } catch(e){}
-  var zumWeg = phase ? ['index.html#phase'+phase, '← Zurück zu Phase '+phase] : ['index.html', '← Zum Projektweg'];
+  var zumWeg = phase ? ['projektweg.html#phase'+phase, '← Zurück zu Phase '+phase] : ['projektweg.html', '← Zum Projektweg'];
   var wegLink = el('a', 'kap-link kap-weg', zumWeg[1]);
   wegLink.href = zumWeg[0];
   nav.appendChild(wegLink);
@@ -44,7 +44,7 @@
     links[k[0]] = a;
   });
   nav.appendChild(el('hr'));
-  [['index.html#lernpfade','🧭 Lernpfade'],['quiz.html','✎ Quiz gesamt'],['glossar.html','📖 Glossar']].forEach(function(l){
+  [['projektweg.html#lernpfade','🧭 Lernpfade'],['quiz.html','✎ Quiz gesamt'],['glossar.html','📖 Glossar']].forEach(function(l){
     var a = el('a', 'kap-link kap-extra', l[1]);
     a.href = l[0];
     nav.appendChild(a);
