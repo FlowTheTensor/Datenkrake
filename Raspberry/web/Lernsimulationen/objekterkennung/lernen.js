@@ -374,6 +374,15 @@ function zeichneLKurve() {
   if (!lVerlauf.length) {
     schreibe("Noch nichts gelernt. „Abspielen“ startet das Training.", r.x + r.w / 2, r.y + r.h / 2, 15, FARBE.grau, { h: CENTER });
   }
+  // Legende rechts oben, dort ist die Kurve längst unten
+  noStroke();
+  fill(...FARBE.akzent, 110);
+  circle(r.x + 274, r.y + 20, 7);
+  schreibe("Fehler bei einem einzelnen Bild", r.x + 292, r.y + 20, 13.5, FARBE.text);
+  stroke(...FARBE.akzent);
+  strokeWeight(3);
+  line(r.x + 264, r.y + 42, r.x + 284, r.y + 42);
+  schreibe("Durchschnitt der letzten 20", r.x + 292, r.y + 42, 13.5, FARBE.text);
   const jetzt = lQuote[lQuote.length - 1][1];
   schreibe(`Von 90 nie gelernten Bildern erkennt es ${Math.round(jetzt * 90)} richtig.`, 48, 806, 16, FARBE.text, { fett: true });
 }
