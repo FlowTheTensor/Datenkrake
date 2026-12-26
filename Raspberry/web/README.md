@@ -1,8 +1,8 @@
-<img align="right" src="../../Images/krake_klein.jpg" alt="Datenkrake Logo" width="120">
+<img align="right" src="../../Images/krake_klein.png" alt="Datenkrake Logo" width="120">
 
 # Weboberflaeche
 
-Dieser Ordner enthaelt die Apache/PHP-Weboberflaeche mit Leitstand sowie getrennten Audio- und PLC-Uebersichten.
+Dieser Ordner enthaelt die Apache/PHP-Weboberflaeche: die Webseite fuer den Unterricht, den digitalen Zwilling sowie getrennte Audio- und PLC-Uebersichten.
 
 Der Dienst wird ueber Docker Compose gestartet und ist auf Port `80` erreichbar. `index.html` ist die Startseite, `audiodaten.php` und `plcdaten.php` sind die Datenuebersichten. Die Endpunkte liegen unter `api/`, die gemeinsame Datenbankverbindung unter `includes/db.php`.
 
@@ -13,8 +13,8 @@ Die Hauptseite besteht aus sechs kleinen Seiten, die sich Kopf, Navigation, Stil
 | Seite | Inhalt |
 |---|---|
 | `index.html` | Start: CRISP-DM im Ueberblick, Auswahl Audio, Video oder Prozessdaten, Zuordnungsaufgabe |
-| `projektweg.html` | Projektweg in sechs Phasen, darunter die acht Kapitel als Kacheln und die Lernpfade |
-| `kapitel.html` | Kapitel A–H mit Seitenleiste, es ist immer nur ein Kapitel sichtbar |
+| `projektweg.html` | Projektweg in sechs Phasen, darunter die sieben Kapitel als Kacheln |
+| `kapitel.html` | Infomaterial: Kapitel A–G mit Seitenleiste, es ist immer nur ein Kapitel sichtbar |
 | `quiz.html` | Quiz zu allen Kapiteln |
 | `glossar.html` | Glossar mit Suche und Filter |
 | `werkzeuge.html` | LLM-Chat, Agenten-Konsole, Agenten-Graphen, Agent-Cards, Endpunkte |
@@ -22,7 +22,8 @@ Die Hauptseite besteht aus sechs kleinen Seiten, die sich Kopf, Navigation, Stil
 - Jede Seite sagt mit `<body data-seite="…">`, welche Bausteine sie braucht. `content-loader.js` laedt dazu
   die HTML-Fragmente aus `content/` und startet danach `index.js`, die seitenspezifischen Skripte und `glossar.js`.
 - `content/kopf.html` und `content/fuss.html` sind Kopf mit Navigation und Fusszeile aller Seiten.
-- `content/crispdm-start.html` ist die Erklaerung auf der Startseite. Die Textbloecke der Zuordnungsaufgabe stehen in
+- `content/crispdm-phasen.html` erklaert die sechs Phasen. Der Baustein steht auf der Startseite
+  (`content/crispdm-start.html`) und in Kapitel B, eingefuegt mit `<div data-einfuegen="…">`. Die Textbloecke der Zuordnungsaufgabe stehen in
   `content/zuordnung.json`: je Datenart sechs Listen, die erste gehoert zu Phase 1. `crispdm-start.js` mischt sie.
 - `content/projektweg.json` enthaelt alle Texte, Links und Aufgaben des Projektwegs, `projektweg.js` zeichnet daraus
   Uebersicht und Phasen. `projektweg.html#phase3` oeffnet Phase 3.
@@ -39,7 +40,13 @@ Die Hauptseite besteht aus sechs kleinen Seiten, die sich Kopf, Navigation, Stil
 - `content/glossar.json` enthaelt alle Glossarbegriffe, `glossar.js` baut daraus den Glossar-Bereich und die Tooltips.
 - `reise-eines-messwerts.html` ist eine eigenstaendige Vertiefungsseite (SPS-Impuls und Akustikmessung Schritt fuer Schritt). Die Inhalte stehen als Liste `REISEN` im Skript der Seite. Bereiche mit `data-glossar-bereich` bekommen ebenfalls Glossar-Tooltips.
 - `Lernsimulationen/` enthaelt fertige Lernsituationen, die ohne Internet laufen. Verlinkt sind sie im
-  Projektweg (`content/projektweg.json`) und in den Kapiteln B, F und G, Naeheres steht in [Lernsimulationen/README.md](Lernsimulationen/README.md).
+  Projektweg (`content/projektweg.json`) und in den Kapiteln E und F, Naeheres steht in [Lernsimulationen/README.md](Lernsimulationen/README.md).
+- `uebersicht.jpg` ist das grosse Bild der Startseite, `krake_klein.png` die Krake im Hintergrund. Beide sind Kopien aus
+  `Images/` (die Krake verkleinert). GitHub Pages veroeffentlicht nur diesen Ordner, deshalb liegen sie hier.
+- Weitere Figuren im Hintergrund: `arduino_q.png` (Kapitel C), `datenbank_plc.png` (Kapitel D) und
+  `datenbank_akustik.png` (Kapitel E), dazu passende Phasen im Projektweg, die Reise eines Messwerts und die
+  Datenuebersichten. Es sind verkleinerte Kopien aus `Images/`. Welche Figur wo steht, legen `FIGUREN` in `kapitel.js`
+  und `projektweg.js` fest.
 - Neue Seiten muessen auch im `Dockerfile` per `COPY` eingetragen werden.
 
 ## Projektweg anpassen
@@ -47,7 +54,7 @@ Die Hauptseite besteht aus sechs kleinen Seiten, die sich Kopf, Navigation, Stil
 Alles steht in `content/projektweg.json`. Jede der sechs Phasen hat Leitfrage (`frage`), Hinweis zum
 Zurueckspringen (`zurueck`) und je Datenart (`ton`, `video`, `prozess`) einen Block:
 
-- `lesen`: Kapitel (`kapitel` A bis H) oder andere Seite (`link`), jeweils mit `text`.
+- `lesen`: Kapitel (`kapitel` A bis G, mit `anker` an eine Stelle darin) oder andere Seite (`link`), jeweils mit `text`.
 - `simulation` (optional): `titel`, `text`, `bild`, `link`.
 - `aufgaben`: Arbeitsauftraege zum Abhaken. `ergebnis`: was am Ende der Phase vorliegen soll.
   Ist `aufgaben` leer (zurzeit bei `prozess`), zeigt die Seite „Aufgaben folgen“.
@@ -55,30 +62,13 @@ Zurueckspringen (`zurueck`) und je Datenart (`ton`, `video`, `prozess`) einen Bl
 Projekt und Haken liegen nur im `localStorage` des Browsers (Schluessel `datenkrake-projektweg-v1`). Die Haken haengen
 an der Position der Aufgabe: Wird die Reihenfolge geaendert, passen alte Haken nicht mehr.
 
-## Lernpfade anpassen
+## Farbschema (hell und dunkel)
 
-Die Lernpfade („Erster Überblick“, „Automatisierer“, „Datenanalyst“,
-„KI-Agenten-Bauer“) stehen in `content/lernpfade.json`, die Logik in
-`lernpfade.js`. Ein Schritt sieht so aus:
-
-```json
-{
-  "kapitel": "E",
-  "titel": "OPC-UA: die Adresse eines Werts",
-  "aufgabe": "Was die Schueler in diesem Schritt tun sollen.",
-  "aktion": { "text": "Signaldokumentation oeffnen", "klick": "uaxOverlayBtn" }
-}
-```
-
-- `kapitel` (A–H) verlinkt das Kapitel, zeigt dort einen Hinweis „Schritt x von y“
-  und im Pfad den Quiz-Stand dieses Kapitels.
-- Ohne `kapitel` braucht der Schritt einen `link` (mit `linkText`), z. B. auf
-  `reise-eines-messwerts.html#sps-3`.
-- `anker` springt statt zum Kapitelanfang zu einer id oder Klasse im Kapitel.
-- `aktion` ist ein Zusatzknopf: `klick` wechselt ins Kapitel und drueckt dort einen Button
-  (Overlay oeffnen), `link` oeffnet eine Seite in neuem Tab.
-- Der Fortschritt liegt nur im `localStorage` des jeweiligen Browsers
-  (Schluessel `datenkrake-lernpfade-v1`).
+`farbschema.js` steht im `<head>` jeder Seite und schaltet die Klasse `dunkelmodus`. Die Wahl liegt im
+`localStorage` unter `jps-lernsituationen-farbschema` und gilt damit auch in den Lernsimulationen. Ohne eigene
+Wahl zaehlt die Einstellung des Geraets. Die Farben stehen als Variablen in `index.css`: hell ganz oben in
+`:root`, dunkel ganz unten in `html.dunkelmodus`. Neue Bausteine sollten nur diese Variablen verwenden.
+Mit `--krake` stellt man ein, wie kraeftig die Krake im Hintergrund erscheint.
 
 ## Glossar erweitern
 
@@ -102,7 +92,7 @@ nicht angefasst werden:
 - `treffer` sind die Schreibweisen, die in den Kapiteln automatisch unterstrichen
   werden. Gross-/Kleinschreibung zaehlt, Mehrzahl und Beugungen extra eintragen.
   Markiert wird pro Kapitel nur das erste Vorkommen.
-- `kapitel` sind die Kapitelbuchstaben A–H, `siehe` die `id` anderer Begriffe.
+- `kapitel` sind die Kapitelbuchstaben A–G, `siehe` die `id` anderer Begriffe.
 - Nicht markiert werden Ueberschriften, Links, Buttons, Code, Diagramme und das
   Quiz (damit Tooltips keine Antworten verraten). Soll ein Bereich sonst frei
   bleiben, bekommt er das Attribut `data-kein-glossar`.
@@ -111,6 +101,7 @@ nicht angefasst werden:
 Bei kuenftigen Aenderungen sollte nur die jeweils zustaendige Datei geoeffnet
 werden. Das spart Kontext und Token. Bilder werden als eigene Dateien aus dem
 Webroot geladen und nicht als Base64 in HTML eingebettet.
+
 ## Digitaler Zwilling 2D und 3D
 
 - `anlage-zwilling.html` ist der bisherige 2D-Zwilling (SVG, Replay aus den PLC-Daten).

@@ -1,4 +1,4 @@
-<img align="right" src="../../Images/krake_klein.jpg" alt="Datenkrake Logo" width="120">
+<img align="right" src="../../Images/krake_klein.png" alt="Datenkrake Logo" width="120">
 
 # Forgejo: Agiles Arbeiten mit Scrum light und Kanban
 

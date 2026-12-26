@@ -1,6 +1,6 @@
 # Architektur-Komponenten & Kommunikationsprotokolle
 
-Übersicht aller Bausteine aus dem Architekturdiagramm (`index.html`), gegliedert nach den drei Zonen **Datenerhebung**, **Verarbeiten + Bereitstellen** (Datenkrake, Raspberry Pi 5) und **Analyse**.
+Übersicht aller Bausteine aus dem [Architekturdiagramm](Images/architektur.svg) (Webseite: Infomaterial, Kapitel C), gegliedert nach den drei Zonen **Datenerhebung**, **Verarbeiten + Bereitstellen** (Datenkrake, Raspberry Pi 5) und **Analyse**.
 
 ---
 
@@ -8,8 +8,8 @@
 
 | Komponente | Beschreibung | Kommuniziert mit | Protokoll | Richtung |
 |---|---|---|---|---|
-| **Akustik-KI** (Arduino UNO Q) | Edge-Gerät, live | Mosquitto | MQTT | Akustik-KI → Mosquitto |
-| **YOLO-System** (Arduino UNO Q) | Edge-Gerät, *geplant* | Mosquitto | MQTT (geplant) | YOLO-System → Mosquitto |
+| **Akustik-KI** (Arduino UNO Q) | Edge-Gerät, erkennt Anomalien auf dem Board; die [App](ArduinoUnoQ/README.md) sendet noch nicht per MQTT | Mosquitto | MQTT (vorgesehen) | Akustik-KI → Mosquitto |
+| **Objekterkennung** (zweiter Arduino UNO Q) | Paletten im Kamerabild, Durchlaufzeiten, *geplant* | Mosquitto | MQTT (geplant) | Objekterkennung → Mosquitto |
 | **Modellanlage** | Physische Anlage, SPS-Prozesswerte, ausschließlich lesender Zugriff (keine Steuerung) | Node-RED | OPC-UA | Modellanlage → Node-RED |
 
 ---
@@ -18,15 +18,19 @@
 
 | Komponente | Beschreibung | Kommuniziert mit | Protokoll | Richtung |
 |---|---|---|---|---|
-| **Mosquitto** | MQTT-Broker | Akustik-KI, YOLO-System | MQTT | eingehend |
+| **Mosquitto** | MQTT-Broker | Akustik-KI, Objekterkennung | MQTT | eingehend |
 | | | Node-RED | MQTT | eingehend (Bridge publiziert Werte) |
-| | | MariaDB | Subscriber (schreibt via SQL) | Mosquitto → MariaDB |
+| | | Subscriber, Historian-Bridge | MQTT | ausgehend |
+| **Subscriber** | Schreibt MQTT-Nachrichten in die Datenbank (`audio/spectrum`, `plc/#`, `team/#`) | MariaDB | SQL | Subscriber → MariaDB |
+| **Historian-Bridge** | Schreibt skalare Messwerte zusätzlich in den Historian (`audio/spectrum`, `plc/#`) | InfluxDB | HTTP | Historian-Bridge → InfluxDB |
 | **Node-RED** | Bridge zwischen SPS-Welt (OPC-UA) und IoT-Welt (MQTT) | Modellanlage | OPC-UA | eingehend (liest SPS-Tags) |
 | | | Mosquitto | MQTT | ausgehend (publiziert gelesene Tags) |
-| | | InfluxDB | Historian-Bridge (internes Schreiben) | Node-RED → InfluxDB |
-| **InfluxDB** | Operational Historian, nur skalare Werte (kein FFT-Array) | Node-RED | Historian-Bridge | eingehend |
+| | | Forgejo | Git | ausgehend (jeder Deploy als Commit) |
+| **OPC-UA-Demo-Server** | Bildet die zehn SPSen mit echten Aufzeichnungen nach | Node-RED | OPC-UA | ausgehend, nach dem Umschalten auf Demo-Betrieb |
+| **InfluxDB** | Operational Historian, nur skalare Werte (kein FFT-Array) | Historian-Bridge | HTTP | eingehend |
+| | | Grafana | Flux-Query (HTTP API) | ausgehend |
 | | | Anomalie-Poller | Flux-Query (HTTP API) | ausgehend (liefert Zeitreihenanalysen) |
-| **MariaDB** | Zentrale Datenquelle, vollständige Telemetrie + Trainingsdaten | Mosquitto | SQL (Subscriber-Insert) | eingehend |
+| **MariaDB** | Zentrale Datenquelle, vollständige Telemetrie + Trainingsdaten | Subscriber | SQL | eingehend |
 | | | Anomalie-Poller | SQL | bidirektional |
 | | | DB-Agent, Orchestrator-Agent, Wartungs-Agent | SQL | bidirektional |
 | | | ML-Training (n8n) | SQL | bidirektional (Trainingsdaten lesen, Modelle in `ml_modelle` speichern) |
@@ -45,7 +49,10 @@
 | **Report-Agent** (n8n-Workflow 3) | A2A-Server, formuliert Meldungen | LM Studio | HTTP | optional |
 | | | Browser (Analyse-Zone) | A2A | eingehend (Agenten-Konsole, Agent Cards) |
 | **Zusatzgerät (Diagnose)** | Physisches Diagnosegerät, kein Produktionssystem | Wartungs-Agent | LAP | eingehend, nur nach expliziter Sicherheitsbestätigung |
-| **Webserver** | Liefert `index.html` (dieses Dashboard) aus | Browser (Analyse-Zone) | HTTP | eingehend |
+| **Grafana** | Live-Dashboards (Port 3000) | Browser (Analyse-Zone) | HTTP | eingehend |
+| **Forgejo** | Backlog, Kanban-Board, Deploy-Verlauf (Port 3001) | Browser (Analyse-Zone) | HTTP | eingehend |
+| **Webserver** | Liefert die Webseite und die Datenübersichten aus | Browser (Analyse-Zone) | HTTP | eingehend |
+| | | MariaDB | SQL | eingehend (Zwilling, Audio- und PLC-Übersicht) |
 
 ---
 
@@ -72,7 +79,7 @@
 | **A2A** | Agent-zu-Agent-Kommunikation (horizontale Kante) | Orchestrator-Agent → Report-Agent |
 | **MCP** | Sprachmodell-zu-Werkzeug-Kommunikation (vertikale Kante) | MCP-Server → Claude Desktop |
 | **LAP** | Agent-zu-physischem-Gerät (nach Sicherheitsbestätigung) | Wartungs-Agent → Zusatzgerät |
-| **HTTP** | Web-Zugriff auf das Dashboard | Browser → Webserver |
+| **HTTP** | Web-Zugriff auf Webseite und Dienste | Browser → Webserver |
 | **Flux-Query (HTTP API)** | Zeitreihen-Abfrage gegen InfluxDB | Anomalie-Poller → InfluxDB |
 | **Batch Import** | Periodische Massenübertragung in den Data-Lake | MariaDB → Data-Lake-Server |
 

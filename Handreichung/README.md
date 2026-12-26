@@ -1,11 +1,11 @@
-<img align="right" src="../Images/krake_klein.jpg" alt="Datenkrake Logo" width="120">
+<img align="right" src="../Images/krake_klein.png" alt="Datenkrake Logo" width="120">
 
 # Handreichung für Lehrkräfte
 
 Diese Handreichung begleitet die Hauptseite der Datenkrake
 ([online](https://flowthetensor.github.io/Datenkrake/) bzw. `http://datenkrake.local`).
-Für jedes der acht Kapitel A–H gibt es eine eigene Seite mit Lernzielen,
-Zeitbedarf, einem Ablaufvorschlag, den Aufgaben aus den Lernpfaden samt
+Für jedes der sieben Kapitel A–G gibt es eine eigene Seite mit Lernzielen,
+Zeitbedarf, einem Ablaufvorschlag, Aufgaben samt
 **Musterlösungen**, typischen Schwierigkeiten und Hinweisen zur Bewertung.
 
 Welche Hardware für welches Kapitel nötig ist, steht in den
@@ -20,13 +20,12 @@ Welche Hardware für welches Kapitel nötig ist, steht in den
 | Kapitel | Thema | Zeit (Richtwert) | Ab Ausbaustufe |
 | --- | --- | --- | --- |
 | [A](kapitel-a-agiles-arbeiten.md) | Agiles Arbeiten: Scrum light, Kanban, Forgejo | 1 DS Einführung, danach begleitend | 1 |
-| [B](kapitel-b-crisp-dm.md) | Theoretischer Unterbau: CRISP-DM | 1 DS | 0 |
+| [B](kapitel-b-crisp-dm.md) | CRISP-DM | 1 DS | 0 |
 | [C](kapitel-c-infrastruktur.md) | Infrastruktur & Hardware | 1–2 DS | 0, praktisch ab 1 |
-| [D](kapitel-d-datenerhebung.md) | Datenerhebung: Akustik, SPS-Signale, digitaler Zwilling | 2 DS | 0, praktisch ab 2/3 |
-| [E](kapitel-e-kommunikation.md) | Kommunikation & Industrie 4.0: OPC-UA, MQTT, Node-RED | 2–3 DS | 1 |
-| [F](kapitel-f-datenhaltung.md) | Datenhaltung und -analyse | 2 DS | 1 |
-| [G](kapitel-g-machine-learning.md) | Machine Learning und Anomalie-Erkennung | 3–4 DS | 1, mit echten Daten ab 2 |
-| [H](kapitel-h-agentensysteme.md) | Agentensysteme: MCP, A2A, LAP | 2–3 DS | 0, praktisch ab 4 |
+| [D](kapitel-d-datenerhebung.md) | Datenerhebung und Kommunikation: Akustik, SPS-Signale, OPC-UA, MQTT, Node-RED, digitaler Zwilling | 4–5 DS | 0, praktisch ab 1 |
+| [E](kapitel-e-datenhaltung.md) | Datenhaltung und -analyse | 2 DS | 1 |
+| [F](kapitel-f-machine-learning.md) | Machine Learning und Anomalie-Erkennung | 3–4 DS | 1, mit echten Daten ab 2 |
+| [G](kapitel-g-agentensysteme.md) | Agentensysteme: MCP, A2A, LAP | 2–3 DS | 0, praktisch ab 4 |
 
 DS = Doppelstunde (90 min). Die Zeiten sind grobe Schätzungen für eine Klasse,
 die das Thema neu kennenlernt, und hängen stark von den Vorkenntnissen ab.
@@ -35,8 +34,8 @@ die das Thema neu kennenlernt, und hängen stark von den Vorkenntnissen ab.
 
 **Als Lernsituation über mehrere Wochen.** Die Klasse durchläuft CRISP-DM
 einmal komplett: von der Frage „Woran erkennen wir, dass mit der Anlage etwas
-nicht stimmt?“ (B) über die Datenerhebung (D, E) und Datenhaltung (F) bis zum
-Modell (G) und zur Reaktion der Agenten (H). Kapitel A liefert dazu den
+nicht stimmt?“ (B) über die Datenerhebung (D) und Datenhaltung (E) bis zum
+Modell (F) und zur Reaktion der Agenten (G). Kapitel A liefert dazu den
 organisatorischen Rahmen mit Sprints und Stationsteams.
 
 **Mit dem Projektweg, selbstständig in Teams.** Die Startseite erklärt
@@ -47,28 +46,13 @@ ausprobieren, im Projekt umsetzen. Am Ende steht ein Ergebnis, das ihr
 gemeinsam ansehen könnt, bevor das Team weitergeht. Die Haken werden nur im
 jeweiligen Browser gespeichert.
 
-**Mit Lernpfaden, differenziert nach Interesse.** Auf der Seite „Projektweg“ können die
-Schülerinnen und Schüler einen von vier Lernpfaden wählen:
-
-| Lernpfad | Kapitel in dieser Reihenfolge | Schwerpunkt |
-| --- | --- | --- |
-| Erster Überblick | B → C → Reise eines Messwerts → D → H | Einstieg für alle |
-| Automatisierer | C → D → E → Reise (Halt 3/4) → E → F → A | SPS, OPC-UA, Node-RED, MQTT |
-| Datenanalyst | B → D → Reise (Akustik) → F → G → G → G | Datenbanken, CRISP-DM, ML |
-| KI-Agenten-Bauer | C → G → H → H → n8n-Werkstatt → H | MCP, A2A, LAP, n8n |
-
-Ein möglicher Ablauf: Alle starten mit „Erster Überblick“, danach wählen Gruppen
-unterschiedliche Pfade und stellen sich ihre Ergebnisse gegenseitig vor. Die
-Aufgaben aller Pfade samt Lösungen findet ihr in den Kapitelseiten. Der
-Fortschritt wird nur im jeweiligen Browser gespeichert, nicht zentral.
-
 **Einzelne Kapitel als Baustein.** Jedes Kapitel funktioniert auch für sich,
-z. B. Kapitel E in einer Unterrichtsreihe zu industrieller Kommunikation oder
-Kapitel H als Einstieg in KI-Agenten.
+z. B. Kapitel D in einer Unterrichtsreihe zu industrieller Kommunikation oder
+Kapitel G als Einstieg in KI-Agenten.
 
 ## Querschnittsmaterial
 
-- **Quiz:** zehn Fragen pro Kapitel mit sofortiger Rückmeldung und Erklärung.
+- **Quiz:** mindestens zehn Fragen pro Kapitel mit sofortiger Rückmeldung und Erklärung.
   Gut als Abschluss einer Stunde oder als Hausaufgabe. Die Antworten werden
   nicht gespeichert, das Quiz ist also keine Leistungserhebung.
 - **Glossar:** alle Fachbegriffe, in den Kapiteln als Tooltip.

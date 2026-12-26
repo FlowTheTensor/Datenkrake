@@ -1,7 +1,7 @@
 # Lernsimulationen
 
 Fertige Lernsituationen, die direkt von der Datenkrake ausgeliefert werden. Sie laufen ohne Internet und ohne
-eigene GitHub-Pages-Seite. Verlinkt sind sie im Projektweg und in den Kapiteln B, F und G.
+eigene GitHub-Pages-Seite. Verlinkt sind sie im Projektweg und in den Kapiteln E und F.
 
 | Ordner | CRISP-DM-Phase | Auf der Datenkrake | Eigenes Repo |
 |---|---|---|---|

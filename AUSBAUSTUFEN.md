@@ -1,4 +1,4 @@
-<img align="right" src="Images/krake_klein.jpg" alt="Datenkrake Logo" width="120">
+<img align="right" src="Images/krake_klein.png" alt="Datenkrake Logo" width="120">
 
 # Ausbaustufen: Was brauche ich mindestens?
 
@@ -9,8 +9,8 @@ nutzbar, man kann also klein anfangen und später erweitern.
 
 | Stufe | Was dazukommt | Einrichtung | Damit möglich |
 | --- | --- | --- | --- |
-| **0 · Nur Browser** | nichts, nur Internetzugang | keine | Kapitel lesen, Quiz, Glossar, Zwilling-Demo, Agentenabläufe als Diagramm, n8n-Werkstatt |
-| **1 · Raspberry Pi** | Raspberry Pi 4/5 mit Docker-Stack | ca. 1 Stunde | eigener Leitstand, MQTT, Node-RED, Datenbanken, Grafana, Forgejo für agiles Arbeiten |
+| **0 · Nur Browser** | nichts, nur Internetzugang | keine | Projektweg, Infomaterial, Lernsimulationen, Quiz, Glossar, Zwilling-Demo, Agentenabläufe als Diagramm, n8n-Werkstatt |
+| **1 · Raspberry Pi** | Raspberry Pi 4/5 mit Docker-Stack | ca. 1 Stunde | eigene Webseite, MQTT, Node-RED, Datenbanken, Grafana, Forgejo für agiles Arbeiten |
 | **2 · Akustik** | Arduino UNO Q, USB-Mikrofon/Webcam, PD-Dockingstation | ca. 1–2 Stunden | echte Messdaten, Machine Learning, Anomalie-Erkennung |
 | **3 · Echte SPS** | eine oder mehrere SPSen mit OPC-UA-Server | je nach Anlage mehrere Jahre | Industrie-4.0-Datenerhebung, Stationsteams, digitaler Zwilling mit eigenen Daten |
 | **4 · Agenten** | nichts Neues: n8n läuft auf dem Pi; optional LM Studio oder Claude Desktop | ca. 30 Minuten | Agenten als n8n-Workflows mit A2A und LAP, MCP |
@@ -25,20 +25,19 @@ Musterlösungen, steht in der [Handreichung](Handreichung/README.md).
 
 ## Welche Kapitel gehen ab welcher Stufe?
 
-Der Leitstand gliedert das Projekt in die Kapitel A–H. „Lesen“ heißt: Erklärungen,
+Das Infomaterial der Webseite gliedert das Projekt in die Kapitel A–G. „Lesen“ heißt: Erklärungen,
 Diagramme und Quiz funktionieren. „Praktisch“ heißt: Die Schülerinnen und Schüler
 arbeiten am laufenden System.
 
 | Kapitel | Lesen ab | Praktisch ab |
 | --- | --- | --- |
 | A Agiles Arbeiten | 0 | 1 (Forgejo, Node-RED), mit Stationsteams ab 3 |
-| B Theoretischer Unterbau (CRISP-DM) | 0 | durchgehend, sobald eigene Daten da sind (2 oder 3) |
+| B CRISP-DM | 0 | durchgehend, sobald eigene Daten da sind (2 oder 3) |
 | C Infrastruktur & Hardware | 0 | 1 |
-| D Datenerhebung | 0 (Zwilling-Demo) | 2 (Akustik) bzw. 3 (SPS) |
-| E Kommunikation & Industrie 4.0 | 0 | 1 (MQTT, Node-RED, OPC-UA-Demo-Server) |
-| F Datenhaltung und -analyse | 0 | 1, mit echten Daten ab 2; Data Lake ab 5 |
-| G Machine Learning | 0 | 1 (LSTM in n8n mit synthetischen Daten), 2 (Akustik, Isolation Forest) |
-| H Agentensysteme | 0 (n8n-Werkstatt) | 4 |
+| D Datenerhebung und Kommunikation | 0 (Zwilling-Demo) | 1 (MQTT, Node-RED, OPC-UA-Demo-Server), 2 (Akustik) bzw. 3 (SPS) |
+| E Datenhaltung und -analyse | 0 | 1, mit echten Daten ab 2; Data Lake ab 5 |
+| F Machine Learning | 0 | 1 (LSTM in n8n mit synthetischen Daten), 2 (Akustik, Isolation Forest) |
+| G Agentensysteme | 0 (n8n-Werkstatt) | 4 |
 
 ---
 
@@ -49,10 +48,14 @@ oder Node.js 24 auf den Schülerrechnern.
 
 **Damit geht:**
 
-- Der komplette **Leitstand** unter
-  [flowthetensor.github.io/Datenkrake](https://flowthetensor.github.io/Datenkrake/)
-  mit allen Kapiteln, Architekturdiagrammen, **Quiz** (zehn Fragen pro Kapitel)
-  und **Glossar**.
+- Die komplette **Webseite** unter
+  [flowthetensor.github.io/Datenkrake](https://flowthetensor.github.io/Datenkrake/):
+  Startseite mit CRISP-DM und Zuordnungsaufgabe, **Projektweg** für Audio und Video,
+  Infomaterial mit allen Kapiteln, **Quiz** (mindestens zehn Fragen pro Kapitel) und **Glossar**.
+- Die **Lernsimulationen** zu Datenvorverarbeitung, Anomalieerkennung und Objekterkennung.
+  Sie laufen im Browser und sind im Projektweg verlinkt.
+- Der **Arduino UNO Q in 3D** ([Simulation](https://flowthetensor.github.io/ArduinoDigZwilling/#unoq)):
+  Board erkunden, Schaltungen stecken und programmieren, ganz ohne Hardware.
 - Der **digitale Zwilling**
   ([anlage-zwilling.html](https://flowthetensor.github.io/Datenkrake/anlage-zwilling.html))
   spielt eine aufgezeichnete Produktion der Modellanlage ab. Daran lässt sich
@@ -91,7 +94,7 @@ erste Sicherung). Schritt für Schritt im [Haupt-README](README.md#schnellstart-
 
 **Damit geht:**
 
-- Leitstand unter `http://datenkrake.local`, jetzt mit Live-Status
+- Webseite unter `http://datenkrake.local`, jetzt mit Links auf die laufenden Dienste
 - **MQTT** (Mosquitto) zum Ausprobieren von Publish/Subscribe und Topics
 - **Node-RED** mit dem mitgelieferten **OPC-UA-Demo-Server**. Er bildet die zehn
   SPSen der Modellanlage mit ihren echten Node-IDs nach und spielt echte
@@ -103,7 +106,7 @@ erste Sicherung). Schritt für Schritt im [Haupt-README](README.md#schnellstart-
 - **Forgejo** mit Backlog, Kanban-Board und Schülerkonten. Damit funktioniert
   Kapitel A „Agiles Arbeiten“ vollständig: Jeder Deploy in Node-RED wird
   automatisch als Commit gesichert.
-- Das **LSTM-Training** (Kapitel G, n8n-Workflow 8) erzeugt bei fehlenden
+- Das **LSTM-Training** (Kapitel F, n8n-Workflow 8) erzeugt bei fehlenden
   Anlagendaten selbst einen gekennzeichneten synthetischen Datensatz
   ([`Raspberry/n8n/README.md`](Raspberry/n8n/README.md)).
 
@@ -130,20 +133,24 @@ sich die Dockingstation nicht korrekt als USB-Hub.
 
 **Damit geht:**
 
-- Der Arduino berechnet aus dem Mikrofonsignal ein **Spektrum (FFT)** und schickt
-  es per MQTT an den Pi. Dort landet es in der Tabelle `audio_spectrum`.
-- Messungen lassen sich als **gut/schlecht** labeln. Das ist die Grundlage für
-  Kapitel G: ML-Verfahren vergleichen, einen **Isolation Forest** trainieren
-  (n8n-Workflow 7), den Anomalie-Detektor bewerten.
-- Der **Anomalie-Poller** prüft die Akustikdaten laufend und meldet Auffälligkeiten.
-  Das ist später der Auslöser für die Agenten (Stufe 4).
+- Die App im Ordner `ArduinoUnoQ/AudioAnomalie` nimmt **Geräusche** auf und speichert sie
+  beschriftet als WAV-Dateien.
+- Sie trainiert **direkt auf dem Board** Anomalieerkenner. Fünf Vorverarbeitungen und sieben
+  Verfahren lassen sich kombinieren und vergleichen. Das ist die Grundlage für Kapitel F und
+  den Projektweg Audio.
+- Das ausgewählte Modell hört **live** mit und zeigt auf der LED-Matrix einen Haken oder ein Kreuz.
 - Ein **echter CRISP-DM-Durchlauf** von der Frage bis zum Modell mit eigenen Daten.
+
+**Noch nicht verbunden:** Die App schickt ihre Ergebnisse zurzeit nicht per MQTT an den Pi. Für
+die Tabelle `audio_spectrum`, den **Anomalie-Poller** und den **Isolation Forest** in n8n
+(Workflow 7) liefert der n8n-Workflow 6 simulierte Messungen
+([`Raspberry/n8n/README.md`](Raspberry/n8n/README.md)).
 
 **Ohne Modellanlage:** Das Mikrofon braucht keine SPS-Anlage. Denkbar ist jede
 Geräuschquelle mit „normalem“ und „auffälligem“ Zustand, etwa ein Lüfter, eine
 Ständerbohrmaschine oder ein Förderband aus der Werkstatt.
 
-Code und Einrichtung: [`ArduinoUnoQ/`](ArduinoUnoQ).
+Code und Einrichtung: [`ArduinoUnoQ/README.md`](ArduinoUnoQ/README.md).
 
 ---
 
@@ -215,8 +222,8 @@ ausführen. Das legt das Lehrkraft-Konto, die Zugänge und alle Workflows an
 - **LAP:** Der Wartungs-Agent steuert ein Diagnosegerät, aber erst nach
   ausdrücklicher Sicherheitsbestätigung und nie die Produktionssteuerung.
   Auf Wunsch entscheidet ein Mensch per Formular.
-- Die **Agenten-Konsole** im Leitstand spricht die Agenten live an.
-- **Modelle trainieren** (Kapitel G): Isolation Forest und LSTM als Workflows.
+- Die **Agenten-Konsole** auf der Seite „Werkzeuge“ spricht die Agenten live an.
+- **Modelle trainieren** (Kapitel F): Isolation Forest und LSTM als Workflows.
 
 **Sinnvoll erst mit Stufe 2 oder 3**, weil die Agenten auf echte Anomalien
 reagieren sollen.
@@ -241,8 +248,9 @@ Jupyter-Notebooks mit Spark auswerten.
 ## Vor dem Start in der eigenen Schule klären
 
 - **Datenschutz:** Ein Mikrofon im Raum (Stufe 2) sollte mit der Schulleitung
-  bzw. dem Datenschutzbeauftragten abgesprochen werden. In der Datenbank landen
-  Spektren und Kennwerte wie Frequenz und Pegel, keine Tonaufnahmen.
+  bzw. dem Datenschutzbeauftragten abgesprochen werden. Die App auf dem
+  Arduino speichert echte Tonaufnahmen (WAV) auf dem Board. In der Datenbank auf dem Pi sind nur
+  Spektren und Kennwerte vorgesehen.
 - **Cloud-Sprachmodelle:** Wer Claude Desktop nutzt (Stufe 4), schickt Anfragen
   und Datenbankauszüge an einen externen Anbieter. Mit LM Studio bleibt alles
   im Schulnetz.

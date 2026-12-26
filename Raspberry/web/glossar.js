@@ -7,13 +7,12 @@
 
   var KAPITEL = {
     A:['thema-projekt','Agiles Arbeiten'],
-    B:['thema-crispdm','Theoretischer Unterbau'],
+    B:['thema-crispdm','CRISP-DM'],
     C:['thema-e','Infrastruktur'],
-    D:['thema-b','Datenerhebung'],
-    E:['thema-d','Kommunikation'],
-    F:['thema-c','Datenhaltung und -analyse'],
-    G:['thema-ml','Machine Learning'],
-    H:['thema-a','Agentensysteme']
+    D:['thema-b','Datenerhebung und Kommunikation'],
+    E:['thema-c','Datenhaltung und -analyse'],
+    F:['thema-ml','Machine Learning'],
+    G:['thema-a','Agentensysteme']
   };
 
   /* Hier wird nicht markiert: Links, Bedienelemente, Code, Überschriften, Diagramme,

@@ -1,4 +1,4 @@
-<img align="right" src="../../Images/krake_klein.jpg" alt="Datenkrake Logo" width="120">
+<img align="right" src="../../Images/krake_klein.png" alt="Datenkrake Logo" width="120">
 
 # n8n: Die Agenten als sichtbare Abläufe
 
@@ -165,7 +165,7 @@ Sprachmodell.
 6. **4 DB-Agent** öffnen, unten *Open chat* und z. B. „Gibt es offene
    Anomalien?“ oder „Wie ist der Stationsstatus?“ fragen. Der grüne Pfad
    zeigt, welchen Weg die Frage genommen hat.
-7. **Machine Learning (Kapitel G):** **7 ML: Isolation Forest** ausführen.
+7. **Machine Learning (Kapitel F):** **7 ML: Isolation Forest** ausführen.
    Der letzte Knoten zeigt, wie viele `schlecht`-Messungen das Modell erkennt.
    Dann im Poller `methode: isolation_forest` einstellen und Schritt 3
    wiederholen. **8 ML: LSTM** mit `modus: trainieren` ausführen und den

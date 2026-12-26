@@ -115,61 +115,61 @@
 
   /* ---------------- Quiz ---------------- */
   var QUIZ = [
-    {cat:'H', color:'#C81E3A', q:'Was verbindet MCP typischerweise?',
+    {cat:'G', color:'#C81E3A', q:'Was verbindet MCP typischerweise?',
      options:['Zwei Agenten miteinander','Ein Sprachmodell mit Werkzeugen/Daten','Zwei Datenbanken miteinander','Einen Menschen mit einem anderen Menschen'],
      correct:1, exp:'MCP ist die "vertikale" Kante: ein Modell greift auf Tools/Resources/Prompts eines Servers zu — z.B. Claude Desktop auf mcpserver.py.'},
-    {cat:'H', color:'#C81E3A', q:'Wodurch entdeckt ein A2A-Agent die Fähigkeiten eines anderen Agenten?',
+    {cat:'G', color:'#C81E3A', q:'Wodurch entdeckt ein A2A-Agent die Fähigkeiten eines anderen Agenten?',
      options:['Über eine feste IP-Adressliste','Über ein MQTT-Topic','Über eine Agent Card unter /.well-known/agent-card.json','Über eine SQL-Abfrage'],
      correct:2, exp:'Die Agent Card ist das öffentliche "Türschild" eines A2A-Agenten mit seinen Skills.'},
-    {cat:'H', color:'#C81E3A', q:'Wozu dient der Safety-Fence-Mechanismus in LAP?',
+    {cat:'G', color:'#C81E3A', q:'Wozu dient der Safety-Fence-Mechanismus in LAP?',
      options:['Er verschlüsselt die Verbindung','Er holt vor gefährlichen/irreversiblen Aktionen eine Bestätigung ein','Er reserviert Speicherplatz','Er startet den Container neu'],
      correct:1, exp:'Bevor eine als gefährlich markierte Aktion ausgeführt wird, muss sie explizit bestätigt werden — siehe Wartungs-Agent.'},
-    {cat:'H', color:'#C81E3A', q:'Wie sind die Agenten der Datenkrake gebaut?',
+    {cat:'G', color:'#C81E3A', q:'Wie sind die Agenten der Datenkrake gebaut?',
      options:['Als Python-Programme, die nur die Lehrkraft lesen kann','Als Workflows in n8n: jeder Schritt ein Knoten, jede Entscheidung eine sichtbare Verzweigung','Direkt in der SPS-Steuerung','Als Grafana-Dashboards'],
      correct:1, exp:'Alle Agenten laufen als n8n-Workflows auf dem Raspberry. Jede Ausführung lässt sich Knoten für Knoten nachvollziehen.'},
-    {cat:'G', color:'#C81E3A', q:'Wie erkennt ein Isolation Forest eine Anomalie?',
+    {cat:'F', color:'#C81E3A', q:'Wie erkennt ein Isolation Forest eine Anomalie?',
      options:['Er vergleicht jeden Wert mit einem festen Grenzwert','Ausreißer lassen sich mit wenigen zufälligen Schnitten von den übrigen Punkten trennen','Er fragt ein Sprachmodell','Er zählt, wie oft ein Label vorkommt'],
      correct:1, exp:'Viele Zufallsbäume schneiden die Daten. Ein Punkt, der schon nach wenigen Schnitten allein ist, liegt abseits der normalen Daten. Workflow 7 in n8n trainiert so ein Modell.'},
-    {cat:'H', color:'#C81E3A', q:'Was macht der "Harness" eines Agenten konkret?',
+    {cat:'G', color:'#C81E3A', q:'Was macht der "Harness" eines Agenten konkret?',
      options:['Er trainiert das neuronale Netz','Er speichert Messwerte in der Datenbank','Er verschickt MQTT-Nachrichten','Er wechselt zwischen LLM-Aufruf und Tool-Ausführung ab, bis das Modell fertig ist'],
      correct:3, exp:'Genau diese Schleife macht aus einem rohen Sprachmodell etwas, das selbstständig Werkzeuge nutzen kann.'},
 
-    {cat:'G', color:'#C81E3A', q:'Womit trainiert der Arduino UNO Q sein Klassifikationsmodell?',
+    {cat:'F', color:'#C81E3A', q:'Womit trainiert der Arduino UNO Q sein Klassifikationsmodell?',
      options:['Nur mit dem Label','Mit Label und vollständigem FFT-Spektrum aus der MariaDB','Mit Daten aus InfluxDB','Mit zufällig erzeugten Daten'],
      correct:1, exp:'Der Historian speichert das Spektrum bewusst nicht — nur die MariaDB hat die vollständigen Trainingsdaten.'},
-    {cat:'G', color:'#C81E3A', q:'Was macht Nessie im Data-Lake-Stack besonders?',
+    {cat:'F', color:'#C81E3A', q:'Was macht Nessie im Data-Lake-Stack besonders?',
      options:['Es ist ein Objektspeicher','Es ersetzt MariaDB','Es bietet Git-artige Versionierung (Branches, Commits) für Tabellen','Es ist ein Backup-Programm'],
      correct:2, exp:'Tabellen lassen sich branchen, committen und zusammenführen — "Git für Daten".'},
-    {cat:'G', color:'#C81E3A', q:'Ist die YOLO-Anbindung im aktuellen Projektstand schon vollständig umgesetzt?',
+    {cat:'F', color:'#C81E3A', q:'Ist die YOLO-Anbindung im aktuellen Projektstand schon vollständig umgesetzt?',
      options:['Ja, vollständig','Nein, sie ist bewusst als "geplant" markiert','Nur auf dem Data-Lake-Rechner','Nur in der Simulation'],
      correct:1, exp:'Ehrlich im Dashboard gekennzeichnet, um nichts vorzugaukeln, was noch nicht existiert.'},
-    {cat:'G', color:'#C81E3A', q:'Warum läuft der Data-Lake-Stack NICHT auf dem Raspberry Pi?',
+    {cat:'F', color:'#C81E3A', q:'Warum läuft der Data-Lake-Stack NICHT auf dem Raspberry Pi?',
      options:['Kein Netzwerkzugang','Spark/Jupyter sind zu ressourcenhungrig für den Pi','MinIO läuft nur auf x86','Der Pi unterstützt kein Docker'],
      correct:1, exp:'Deshalb läuft der Stack als eigener Compose-Stack auf einem separaten, stärkeren Rechner.'},
 
-    {cat:'F', color:'#2F6B4F', q:'Was speichert der Operational Historian (InfluxDB) bewusst NICHT?',
+    {cat:'E', color:'#2F6B4F', q:'Was speichert der Operational Historian (InfluxDB) bewusst NICHT?',
      options:['Den Zeitstempel','Das vollständige FFT-Spektrum-Array','Den peak_db-Wert','Das Label'],
      correct:1, exp:'Zeitreihen-Datenbanken sind für skalare Werte optimiert, nicht für große verschachtelte Strukturen.'},
-    {cat:'F', color:'#2F6B4F', q:'Wie nennt man das Prinzip, bewusst mehrere Datenbanktypen parallel einzusetzen?',
+    {cat:'E', color:'#2F6B4F', q:'Wie nennt man das Prinzip, bewusst mehrere Datenbanktypen parallel einzusetzen?',
      options:['Sharding','Normalisierung','Replikation','Polyglot Persistence'],
      correct:3, exp:'Ein etabliertes Architekturprinzip, kein Sonderfall dieses Projekts.'},
-    {cat:'F', color:'#2F6B4F', q:'Welche Datenbank bleibt die einzige VOLLSTÄNDIGE Quelle für Trainingsdaten?',
+    {cat:'E', color:'#2F6B4F', q:'Welche Datenbank bleibt die einzige VOLLSTÄNDIGE Quelle für Trainingsdaten?',
      options:['InfluxDB','MinIO','MariaDB','Nessie'],
      correct:2, exp:'Nur dort liegen Label UND vollständiges Spektrum zusammen.'},
-    {cat:'F', color:'#2F6B4F', q:'Ab wann lohnt sich ein Operational Historian laut Projekt-Einschätzung wirklich?',
+    {cat:'E', color:'#2F6B4F', q:'Ab wann lohnt sich ein Operational Historian laut Projekt-Einschätzung wirklich?',
      options:['Sofort, unabhängig von der Anlagengröße','Erst bei mehreren Sensoren/Stationen, hoher Frequenz oder Bedarf an Datenalterung','Nie, er ist überflüssig','Nur ohne SQL-Datenbank'],
      correct:1, exp:'Für einen einzelnen Sensor ist er aktuell eher Lerninhalt als operative Notwendigkeit.'},
 
-    {cat:'E', color:'#2A5F8A', q:'Welches Kommunikationsmuster nutzt MQTT?',
+    {cat:'D', color:'#B87A1C', q:'Welches Kommunikationsmuster nutzt MQTT?',
      options:['Publish/Subscribe','Request/Response','Peer-to-Peer-Streaming','Broadcast ohne Empfänger'],
      correct:0, exp:'Der Sender weiß nicht, wer (oder ob überhaupt jemand) mithört.'},
-    {cat:'E', color:'#2A5F8A', q:'Was macht Node-RED in diesem Projekt?',
+    {cat:'D', color:'#B87A1C', q:'Was macht Node-RED in diesem Projekt?',
      options:['Es trainiert neuronale Netze','Es liest OPC-UA-Tags und veröffentlicht sie per MQTT','Es ist die Hauptdatenbank','Es ersetzt Mosquitto'],
      correct:1, exp:'Eine Low-Code-Brücke zwischen SPS-Welt (OPC-UA) und IoT-Welt (MQTT).'},
-    {cat:'E', color:'#2A5F8A', q:'Welches Protokoll ist der klassische Industriestandard für Maschinenkommunikation?',
+    {cat:'D', color:'#B87A1C', q:'Welches Protokoll ist der klassische Industriestandard für Maschinenkommunikation?',
      options:['MQTT','HTTP','OPC-UA','FTP'],
      correct:2, exp:'S7-1500/ET200SP & Co. sprechen typischerweise OPC-UA.'},
-    {cat:'E', color:'#2A5F8A', q:'Auf welchem MQTT-Topic-Namensraum landen die aus OPC-UA gelesenen SPS-Werte?',
+    {cat:'D', color:'#B87A1C', q:'Auf welchem MQTT-Topic-Namensraum landen die aus OPC-UA gelesenen SPS-Werte?',
      options:['audio/spectrum','sensor/data','opcua/raw','plc/<station>/<tag>'],
      correct:3, exp:'Bewusst getrennt vom bestehenden audio/spectrum-Topic.'},
 
@@ -183,16 +183,16 @@
      options:['Nur ein Backup-Gerät','Der zentrale Edge-Server (Broker, DB, Historian, Webserver)','Er trainiert das neuronale Netz','Er ersetzt Claude Desktop'],
      correct:1, exp:'Die "Datenkrake" bündelt hier alle zentralen Dienste an einer Stelle.'},
 
-    {cat:'H', color:'#C81E3A', q:'Was ist die Aufgabe des Orchestrator-Agenten?',
+    {cat:'G', color:'#C81E3A', q:'Was ist die Aufgabe des Orchestrator-Agenten?',
      options:['Er misst die Temperatur','Er verteilt Aufgaben an passende Fachagenten','Er ersetzt die Datenbank','Er rendert das Dashboard'],
      correct:1, exp:'Der Orchestrator nimmt eine Anfrage entgegen und delegiert sie an den zuständigen Agenten.'},
-    {cat:'G', color:'#C81E3A', q:'Was ist ein Label bei überwachtem Lernen?',
+    {cat:'F', color:'#C81E3A', q:'Was ist ein Label bei überwachtem Lernen?',
      options:['Die erwartete Klasse oder Zielausgabe eines Trainingsbeispiels','Der Name des MQTT-Brokers','Ein Datenbankpasswort','Die IP-Adresse des Sensors'],
      correct:0, exp:'Das Label beschreibt, was das Modell für die Eingabedaten lernen soll.'},
-    {cat:'F', color:'#2F6B4F', q:'Warum werden Messdaten in unterschiedlichen Datenbanken gespeichert?',
+    {cat:'E', color:'#2F6B4F', q:'Warum werden Messdaten in unterschiedlichen Datenbanken gespeichert?',
      options:['Weil jede Datenbank zufällig ausgewählt wird','Weil verschiedene Zugriffsmuster unterschiedliche Speicherlösungen verlangen','Damit Daten doppelt verloren gehen können','Weil SQL keine Messwerte speichern kann'],
      correct:1, exp:'Die Architektur nutzt je nach Aufgabe die passende Stärke von MariaDB, InfluxDB und dem Data Lake.'},
-    {cat:'E', color:'#2A5F8A', q:'Was ist der Vorteil von OPC UA gegenüber einer einfachen Rohdatenverbindung?',
+    {cat:'D', color:'#B87A1C', q:'Was ist der Vorteil von OPC UA gegenüber einer einfachen Rohdatenverbindung?',
      options:['Es liefert nur Binärwerte','Es bringt ein standardisiertes, beschreibbares Informationsmodell mit','Es benötigt keinen Server','Es funktioniert nur ohne Netzwerk'],
      correct:1, exp:'OPC UA beschreibt neben Werten auch Typen, Metadaten und die Struktur der Anlage.'},
     {cat:'C', color:'#5B5852', q:'Warum werden Container für die einzelnen Dienste getrennt?',
@@ -202,67 +202,67 @@
      options:['Historische Messwerte zeitbezogen zu speichern und abfragbar zu machen','Agenten zu trainieren, ohne Daten zu speichern','OPC-UA-Geräte zu programmieren','Container-Images zu bauen'],
       correct:0, exp:'Ein Historian bewahrt Zeitreihen auf, damit Verläufe, Zustände und Trends später analysiert werden können.'},
 
-     {cat:'H', color:'#C81E3A', q:'Was ist ein Tool bei einem MCP-Server?',
+     {cat:'G', color:'#C81E3A', q:'Was ist ein Tool bei einem MCP-Server?',
       options:['Eine vom Modell aufrufbare Funktion','Ein passives Bildformat','Ein MQTT-Broker','Ein Datenbankindex'],
       correct:0, exp:'Tools stellen ausführbare Funktionen bereit, zum Beispiel Abfragen oder Aktionen.'},
-     {cat:'H', color:'#C81E3A', q:'Welche Information enthält eine Agent Card?',
+     {cat:'G', color:'#C81E3A', q:'Welche Information enthält eine Agent Card?',
       options:['Nur das Passwort des Agenten','Fähigkeiten, Endpunkte und Metadaten des Agenten','Die vollständige Datenbank','Das Docker-Image'],
       correct:1, exp:'Die Agent Card beschreibt, was ein Agent kann und wie andere Agenten ihn erreichen.'},
-     {cat:'H', color:'#C81E3A', q:'Warum braucht der Harness eines Agenten einen Werkzeugaufruf-Zyklus?',
+     {cat:'G', color:'#C81E3A', q:'Warum braucht der Harness eines Agenten einen Werkzeugaufruf-Zyklus?',
       options:['Damit das Modell Ergebnisse von Tools verarbeiten und weitere Schritte planen kann','Damit die CPU langsamer läuft','Damit Antworten verschlüsselt werden','Damit MQTT Topics anlegt'],
       correct:0, exp:'Der Zyklus verbindet Modellentscheidung, Werkzeugausführung und die nächste Modellantwort.'},
-     {cat:'H', color:'#C81E3A', q:'Was bedeutet Human-in-the-loop bei einem Wartungs-Agenten?',
+     {cat:'G', color:'#C81E3A', q:'Was bedeutet Human-in-the-loop bei einem Wartungs-Agenten?',
       options:['Ein Mensch bestätigt kritische Aktionen','Ein Mensch ersetzt alle Sensoren','Ein Agent arbeitet ohne Rückmeldung','Ein Modell wird manuell trainiert'],
       correct:0, exp:'Kritische oder irreversible Aktionen werden erst nach menschlicher Freigabe ausgeführt.'},
-     {cat:'H', color:'#C81E3A', q:'Was ist eine Ressource im MCP-Kontext?',
+     {cat:'G', color:'#C81E3A', q:'Was ist eine Ressource im MCP-Kontext?',
       options:['Abrufbare Information oder Datenquelle','Ein Linux-Benutzerkonto','Ein Hardwarebauteil','Eine CSS-Klasse'],
       correct:0, exp:'Resources stellen Kontext oder Daten bereit, die ein Modell lesen kann.'},
 
-     {cat:'G', color:'#C81E3A', q:'Was beschreibt eine Trainingsinstanz?',
+     {cat:'F', color:'#C81E3A', q:'Was beschreibt eine Trainingsinstanz?',
       options:['Ein Eingabebeispiel mit zugehörigem Zielwert','Nur der Name eines Modells','Eine Netzwerkverbindung','Ein Container-Volume'],
       correct:0, exp:'Eine Trainingsinstanz besteht typischerweise aus Merkmalen und dem erwarteten Label.'},
-     {cat:'G', color:'#C81E3A', q:'Warum wird ein FFT-Spektrum für die Klassifikation genutzt?',
+     {cat:'F', color:'#C81E3A', q:'Warum wird ein FFT-Spektrum für die Klassifikation genutzt?',
       options:['Es macht Frequenzanteile eines Signals sichtbar','Es ersetzt jedes Label','Es verschlüsselt Messwerte','Es startet den Historian'],
       correct:0, exp:'Frequenzmerkmale können charakteristische Muster von Zuständen oder Fehlern sichtbar machen.'},
-     {cat:'G', color:'#C81E3A', q:'Was ist Inferenz?',
+     {cat:'F', color:'#C81E3A', q:'Was ist Inferenz?',
       options:['Die Anwendung eines trainierten Modells auf neue Daten','Das Löschen aller Trainingsdaten','Das Erstellen eines MQTT-Brokers','Das Committen einer Tabelle'],
       correct:0, exp:'Bei der Inferenz erzeugt das Modell eine Vorhersage für bisher ungesehene Eingaben.'},
-     {cat:'G', color:'#C81E3A', q:'Wozu dient ein Testdatensatz?',
+     {cat:'F', color:'#C81E3A', q:'Wozu dient ein Testdatensatz?',
       options:['Zur Bewertung des Modells mit Daten, die nicht zum Training verwendet wurden','Zum Speichern von Passwörtern','Zum Starten von Docker','Zur OPC-UA-Adressierung'],
       correct:0, exp:'Testdaten zeigen, wie gut das Modell auf unbekannte Beispiele generalisiert.'},
-     {cat:'G', color:'#C81E3A', q:'Was bedeutet Edge AI?',
+     {cat:'F', color:'#C81E3A', q:'Was bedeutet Edge AI?',
       options:['KI-Auswertung nahe an der Datenquelle','Training ausschließlich in der Cloud','Ein Netzwerk ohne Sensoren','Eine Datenbank ohne Tabellen'],
       correct:0, exp:'Bei Edge AI werden Daten direkt am Gerät oder in dessen Nähe verarbeitet.'},
 
-     {cat:'F', color:'#2F6B4F', q:'Wofür eignet sich MariaDB in diesem Projekt besonders?',
+     {cat:'E', color:'#2F6B4F', q:'Wofür eignet sich MariaDB in diesem Projekt besonders?',
       options:['Für strukturierte relationale Daten und vollständige Trainingsdatensätze','Nur für Videostreams','Nur für MQTT-Nachrichten','Als Betriebssystem'],
       correct:0, exp:'MariaDB hält strukturierte Datensätze mit Beziehungen, Labels und vollständigen Spektren.'},
-     {cat:'F', color:'#2F6B4F', q:'Welche Stärke hat InfluxDB?',
+     {cat:'E', color:'#2F6B4F', q:'Welche Stärke hat InfluxDB?',
       options:['Zeitreihen effizient zu speichern und abzufragen','Agent Cards zu veröffentlichen','Container zu bauen','Bilder zu klassifizieren'],
       correct:0, exp:'InfluxDB ist auf zeitbezogene Messwerte und schnelle Zeitreihenabfragen optimiert.'},
-     {cat:'F', color:'#2F6B4F', q:'Was ist MinIO im Data-Lake-Stack?',
+     {cat:'E', color:'#2F6B4F', q:'Was ist MinIO im Data-Lake-Stack?',
       options:['Ein S3-kompatibler Objektspeicher','Ein OPC-UA-Client','Ein LLM','Ein SPS-Programm'],
       correct:0, exp:'MinIO speichert Objekte und bildet die Speicherbasis für den Data-Lake-Stack.'},
-     {cat:'F', color:'#2F6B4F', q:'Was ermöglicht ein Tabellen-Branch in Nessie?',
+     {cat:'E', color:'#2F6B4F', q:'Was ermöglicht ein Tabellen-Branch in Nessie?',
       options:['Eine isolierte Version einer Tabellenhistorie','Eine neue IP-Adresse','Einen zusätzlichen Sensor','Einen schnelleren MQTT-Broker'],
       correct:0, exp:'Branches erlauben es, Änderungen an Tabellen getrennt vorzubereiten und später zusammenzuführen.'},
-     {cat:'F', color:'#2F6B4F', q:'Warum werden FFT-Arrays nicht vollständig in InfluxDB geschrieben?',
+     {cat:'E', color:'#2F6B4F', q:'Warum werden FFT-Arrays nicht vollständig in InfluxDB geschrieben?',
       options:['Weil InfluxDB für skalare Zeitreihenwerte gedacht ist','Weil Arrays keine Daten sind','Weil MariaDB keine Arrays speichern kann','Weil MQTT das verbietet'],
       correct:0, exp:'Der Historian speichert kompakte Kennwerte; das vollständige Array bleibt in der Trainingsdatenquelle.'},
 
-     {cat:'E', color:'#2A5F8A', q:'Welche Rolle hat Mosquitto?',
+     {cat:'D', color:'#B87A1C', q:'Welche Rolle hat Mosquitto?',
       options:['MQTT-Broker für die Weiterleitung von Nachrichten','SQL-Datenbank für Trainingsdaten','OPC-UA-SPS','Webbrowser'],
       correct:0, exp:'Mosquitto empfängt MQTT-Nachrichten und verteilt sie an abonnierte Clients.'},
-     {cat:'E', color:'#2A5F8A', q:'Was ist ein MQTT-Topic?',
+     {cat:'D', color:'#B87A1C', q:'Was ist ein MQTT-Topic?',
       options:['Hierarchischer Namensraum für Nachrichten','Ein Datenbankpasswort','Ein Docker-Container','Ein neuronales Netz'],
       correct:0, exp:'Topics strukturieren Nachrichten und bestimmen, worauf Clients abonnieren können.'},
-     {cat:'E', color:'#2A5F8A', q:'Was macht ein MQTT-Subscriber?',
+     {cat:'D', color:'#B87A1C', q:'Was macht ein MQTT-Subscriber?',
       options:['Er abonniert Topics und empfängt passende Nachrichten','Er trainiert ein Modell','Er erzeugt OPC-UA-Nodes','Er erstellt Tabellenbranches'],
       correct:0, exp:'Subscriber melden sich für Topics an und verarbeiten die dort veröffentlichten Werte.'},
-     {cat:'E', color:'#2A5F8A', q:'Was ist die Aufgabe eines OPC-UA-Clients?',
+     {cat:'D', color:'#B87A1C', q:'Was ist die Aufgabe eines OPC-UA-Clients?',
       options:['Er liest oder schreibt Werte auf einem OPC-UA-Server','Er speichert Docker-Images','Er erstellt Agent Cards','Er ersetzt den MQTT-Broker'],
       correct:0, exp:'Der Client baut die Verbindung zum Server auf. Er kann Werte lesen, abonnieren und auch schreiben, wenn der Server es erlaubt. In der Datenkrake liest Node-RED nur.'},
-     {cat:'E', color:'#2A5F8A', q:'Warum trennt ein Topic-Namensraum Audio- und SPS-Daten?',
+     {cat:'D', color:'#B87A1C', q:'Warum trennt ein Topic-Namensraum Audio- und SPS-Daten?',
       options:['Damit Datenquellen klar unterscheidbar und gezielt abonnierbar bleiben','Damit Nachrichten verschlüsselt werden','Damit OPC UA entfällt','Damit alle Daten doppelt gesendet werden'],
       correct:0, exp:'Klare Namensräume verhindern Verwechslungen und vereinfachen Filter sowie Weiterverarbeitung.'},
 
@@ -380,17 +380,16 @@
     A:'Agiles Arbeiten (Scrum light & Kanban)',
     B:'CRISP-DM',
     C:'Infrastruktur & Hardware',
-    D:'Datenerhebung',
-    E:'Kommunikation & Industrie 4.0',
-    F:'Datenhaltung und -analyse',
-    G:'Machine Learning',
-    H:'Agentensysteme & KI-Integration'
+    D:'Datenerhebung und Kommunikation',
+    E:'Datenhaltung und -analyse',
+    F:'Machine Learning',
+    G:'Agentensysteme & KI-Integration'
   };
 
   function renderQuiz(){
     var container = document.getElementById('quizList');
     container.innerHTML = '';
-    var topicOrder = ['A','B','C','D','E','F','G','H'];
+    var topicOrder = ['A','B','C','D','E','F','G'];
     topicOrder.forEach(function(cat){
       var topic = document.createElement('details');
       topic.className = 'quiz-topic';
@@ -473,7 +472,7 @@
     var scoreEl = document.getElementById('quizScore');
     if (scoreEl) scoreEl.textContent = correct+' von '+answered+' richtig ('+total+' Fragen insgesamt)';
 
-    // Stand pro Kapitel, auch für die Lernpfade (lernpfade.js)
+    // Stand pro Kapitel, auch für die Seitenleiste (kapitel.js)
     var stand = {};
     Object.keys(QUIZ_TOPICS).forEach(function(cat){
       var topicQuestions = QUIZ.filter(function(item){ return item.cat === cat; });
@@ -541,7 +540,7 @@
   if (quizList){
     renderQuiz();
     // quiz.html#D öffnet direkt das Kapitel D
-    var quizZiel = /^#([A-H])$/.exec(location.hash);
+    var quizZiel = /^#([A-G])$/.exec(location.hash);
     if (quizZiel){
       var quizTopic = document.getElementById('quizTopic'+quizZiel[1]);
       if (quizTopic){ quizTopic.open = true; quizTopic.scrollIntoView({block:'start'}); }

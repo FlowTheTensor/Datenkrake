@@ -10,7 +10,8 @@ if (!isset($GLOBALS['__DASHBOARD_RENDERED__'])) {
     <script src="vendor/chart.umd.min.js"></script>
     <style>
         body { font-family: Arial, sans-serif; margin: 20px; background: #f8f8f8; }
-        .audio-hero-image { display: block; width: 100%; max-width: 1100px; height: 180px; object-fit: contain; object-position: center; margin: 0 auto 14px; }
+        /* Figur im Hintergrund, wie auf der Webseite */
+        body::before { content: ""; position: fixed; z-index: -1; right: 10px; bottom: 0; width: min(560px, 80vw); aspect-ratio: 1; pointer-events: none; background: url("datenbank_akustik.png") right bottom/contain no-repeat; opacity: .14; }
         h1 { display: flex; align-items: center; gap: 10px; color: #8b1a1a; }
         .live-indicator { width: 12px; height: 12px; background: #28a745; border-radius: 50%; animation: pulse 1s infinite; }
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
@@ -53,7 +54,6 @@ if (!isset($GLOBALS['__DASHBOARD_RENDERED__'])) {
 <?php } // End prevent duplicate HTML ?>
 </head>
 <body>
-    <img class="audio-hero-image" src="DatenbankAkustik.jpg" alt="Datenbank für Akustikdaten">
     <div class="header">
         <h1 style="margin: 0;">Audio-Spektrum Dashboard <span class="live-indicator" title="Live-Aktualisierung aktiv"></span></h1>
         <div class="logo">

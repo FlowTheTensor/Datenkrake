@@ -7,9 +7,15 @@
 
   const KAPITEL_FARBE = {
     A: 'bg-teal', B: 'bg-plum', C: 'bg-ink-soft', D: 'bg-accent-2',
-    E: 'bg-blue', F: 'bg-green', G: 'bg-accent', H: 'bg-accent'
+    E: 'bg-green', F: 'bg-accent', G: 'bg-accent'
   };
   const SPEICHER = 'datenkrake-projektweg-v1';
+  // Figur im Hintergrund je Spur und Phase, sonst die Krake (Bilder in index.css)
+  const FIGUREN = {
+    ton: { 2: 'arduino', 3: 'akustik', 6: 'arduino' },
+    video: { 2: 'arduino', 6: 'arduino' },
+    prozess: { 2: 'plc', 3: 'plc' },
+  };
 
   const SPUREN = {};
   let PHASEN = [];
@@ -42,10 +48,10 @@
     const naechste = PHASEN.find((p) => !fertig(p)) || PHASEN[0];
     const begonnen = PHASEN.some((p) => stand(p) > 0);
     return `<section class="pw-start">
-      <div class="pw-held"><div>
+      <div class="pw-held">
         <h1>Euer Weg durch das Projekt</h1>
         <p class="hero-lead">Die sechs Phasen von <a href="index.html">CRISP-DM</a> führen euch von der ersten Frage bis zum laufenden System. In jeder Phase lest ihr etwas nach, probiert es aus und setzt es dann im Projekt um.</p>
-      </div><img src="krake_klein.png" alt="Datenkrake Logo" width="120" height="120"></div>
+      </div>
       <h2 class="pw-zwischen">Welches Projekt macht ihr?</h2>
       ${spurWahl()}
       <h2 class="pw-zwischen">${SPUREN[spur].icon} ${SPUREN[spur].frage}</h2>
@@ -70,7 +76,7 @@
 
       <div class="pw-schritt"><h2><span>${++nr}</span>Nachlesen</h2>
         <ul class="pw-lesen">${d.lesen.map((l) => l.kapitel
-          ? `<li><a href="kapitel.html#${l.kapitel}"><span class="pw-kap ${KAPITEL_FARBE[l.kapitel]}">${l.kapitel}</span>${l.text}</a></li>`
+          ? `<li><a href="kapitel.html#${l.anker || l.kapitel}"><span class="pw-kap ${KAPITEL_FARBE[l.kapitel]}">${l.kapitel}</span>${l.text}</a></li>`
           : `<li><a ${aussen(l.link)}><span class="pw-kap pw-kap-extra">↗</span>${l.text}</a></li>`).join('')}</ul></div>
 
       ${d.simulation ? `<div class="pw-schritt"><h2><span>${++nr}</span>Ausprobieren</h2>
@@ -100,8 +106,10 @@
       PHASEN.map((q) => `<a href="#phase${q.nr}" title="${q.nr} · ${q.name}" style="--farbe:${q.farbe}" ${p === q ? 'aria-current="page"' : ''}><span class="pw-nav-nr">${fertig(q) ? '✓' : q.nr}</span><span>${q.name}</span></a>`).join('') +
       (p ? spurWahl() : '');
     document.getElementById('pwInhalt').innerHTML = p ? phase(p) : start();
-    // Kapitelkacheln und Lernpfade stehen nur auf der Übersicht
-    document.querySelectorAll('.pw-nur-start, #lernpfade').forEach((e) => { e.hidden = Boolean(p); });
+    // Die Kapitelkacheln stehen nur auf der Übersicht
+    document.querySelectorAll('.pw-nur-start').forEach((e) => { e.hidden = Boolean(p); });
+    const figur = p && FIGUREN[spur] && FIGUREN[spur][p.nr];
+    if (figur) { document.body.dataset.figur = figur; } else { delete document.body.dataset.figur; }
     document.title = p ? `Phase ${p.nr} · ${p.name} – Datenkrake` : 'Datenkrake – Projektweg';
   }
 

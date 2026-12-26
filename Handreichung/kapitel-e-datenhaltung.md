@@ -1,4 +1,4 @@
-# Kapitel F · Datenhaltung und -analyse
+# Kapitel E · Datenhaltung und -analyse
 
 [← Übersicht](README.md)
 
@@ -31,15 +31,15 @@ den Data Lake ab Stufe 5.
 
 | Phase | Dauer | Inhalt |
 | --- | --- | --- |
-| Einstieg | 15 min | Kapitel F: Warum zwei Datenbanken? |
+| Einstieg | 15 min | Kapitel E: Warum zwei Datenbanken? |
 | MariaDB | 45 min | PLC- und Audio-Übersicht ansehen, Spalten erklären, erste SQL-Abfragen |
 | InfluxDB/Grafana | 30 min | Verlauf eines Signals in Grafana, Vergleich mit derselben Abfrage in SQL |
 | Vertiefung | 30 min | „Reise eines Messwerts“, Halt 6 (Datenbanken) |
-| Sicherung | 15 min | Quiz Kapitel F |
+| Sicherung | 15 min | Quiz Kapitel E |
 
 ## Aufgaben und Musterlösungen
 
-### Lernpfad „Datenanalyst“, Schritt 4: Zwei Datenbanken für dieselben Werte
+### Zwei Datenbanken für dieselben Werte
 
 > Warum speichert die Datenkrake in MariaDB und InfluxDB? Nennt für jede eine Aufgabe, für die sie besser geeignet ist.
 
@@ -55,7 +55,7 @@ den Data Lake ab Stufe 5.
 müssen gefüllt werden (Subscriber und Historian-Bridge). Fällt eine der beiden
 Brücken aus, laufen die Datenbanken auseinander.
 
-### Lernpfad „Automatisierer“, Schritt 6: Der Wert ist angekommen
+### Der Wert ist angekommen
 
 > Sucht in der PLC-Übersicht die letzten Werte eurer Station. Passen sie zu dem, was ihr im Zwilling gesehen habt?
 
@@ -112,4 +112,4 @@ Woran man Verständnis erkennt:
 - [`Raspberry/historian/README.md`](../Raspberry/historian/README.md): InfluxDB
 - [`DataLake/`](../DataLake): Lakehouse mit Notebook
 - „Reise eines Messwerts“, Halt 6 (Datenbanken)
-- Quiz Kapitel F auf der Hauptseite
+- Quiz Kapitel E auf der Hauptseite

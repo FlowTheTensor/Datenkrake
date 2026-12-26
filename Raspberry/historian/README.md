@@ -1,4 +1,4 @@
-<img align="right" src="../../Images/krake_klein.jpg" alt="Datenkrake Logo" width="120">
+<img align="right" src="../../Images/krake_klein.png" alt="Datenkrake Logo" width="120">
 
 # Operational Historian
 
@@ -49,8 +49,8 @@ Bedingungen zutrifft – und genau das ist laut Ausbauplan für dieses
 Projekt absehbar, sobald weitere Sensoren dazukommen:
 
 - **mehrere Sensoren/Stationen** schreiben gleichzeitig (z. B. mehrere
-  Arduino UNO Q, oder die für später vorgesehene OPC-UA-Anbindung an
-  S7-1500/ET200SP über Node-RED, siehe `../nodered/README.md`)
+  Arduino UNO Q, oder alle zehn SPSen über Node-RED,
+  siehe [`../nodered/README.md`](../nodered/README.md))
 - **sehr hohe Schreibfrequenz** (viele Messwerte pro Sekunde statt alle
   paar Sekunden)
 - der Wunsch nach **automatischer Datenalterung** ("nach 90 Tagen auf

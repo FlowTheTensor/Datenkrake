@@ -1,4 +1,4 @@
-# Kapitel H · Agentensysteme & KI-Integration
+# Kapitel G · Agentensysteme & KI-Integration
 
 [← Übersicht](README.md)
 
@@ -50,11 +50,11 @@ Arduino erzeugt Workflow 6 Testsignale.
 | Werkstatt | 60–90 min | n8n-Werkstatt: Freigabe-Ablauf verändern, Wege der Szenarien erklären, Mensch entscheiden lassen |
 | Live | 30 min | Stufe 4: Kette am Beamer in n8n vorführen (Testsignal → Poller → Orchestrator), Agenten-Konsole befragen |
 | Diskussion | 20 min | Sicherheit und Verantwortung bei KI mit Zugriff auf Geräte |
-| Sicherung | 15 min | Quiz Kapitel H |
+| Sicherung | 15 min | Quiz Kapitel G |
 
 ## Aufgaben und Musterlösungen
 
-### Lernpfad „Erster Überblick“, Schritt 5: Wo kommt die KI ins Spiel?
+### Wo kommt die KI ins Spiel?
 
 > Was ist der Unterschied zwischen MCP, A2A und LAP? Je ein Satz.
 
@@ -64,7 +64,7 @@ Arduino erzeugt Workflow 6 Testsignale.
 - **A2A:** Zwei eigenständige Agenten sprechen miteinander und geben sich Aufgaben weiter.
 - **LAP:** Ein Agent steuert ein echtes Gerät, aber nur nach Reservierung und Sicherheitsbestätigung.
 
-### Lernpfad „KI-Agenten-Bauer“, Schritt 2: Der Auslöser
+### Der Auslöser
 
 > Was muss passieren, damit die Agenten überhaupt aktiv werden?
 
@@ -80,7 +80,7 @@ Arduino erzeugt Workflow 6 Testsignale.
 einen **Datenbankeintrag**. Der Poller ist eine Übergangslösung und könnte
 später durch Ereignisse ersetzt werden, die der Arduino direkt per MQTT sendet.
 
-### Lernpfad „KI-Agenten-Bauer“, Schritt 3: MCP, Werkzeuge für ein Sprachmodell
+### MCP, Werkzeuge für ein Sprachmodell
 
 > Welche Frage könnte ein Sprachmodell mit welchem Werkzeug beantworten? Drei Beispiele.
 
@@ -100,7 +100,7 @@ sowie den **Prompt** `anomalie_analysieren()`. **Stufe 4:** Das Modell
 entscheidet selbst, welches Werkzeug es aufruft. Die Werkzeugbeschreibung ist
 deshalb genauso wichtig wie das Werkzeug.
 
-### Lernpfad „KI-Agenten-Bauer“, Schritt 4: Sicherheit zuerst
+### Sicherheit zuerst
 
 > Warum verlangt der Wartungs-Agent vor jeder Aktion eine Bestätigung, und warum darf er nie an die Produktionssteuerung?
 
@@ -123,7 +123,7 @@ Diese Sicherheitsentscheidung ist **bewusst regelbasiert** und nicht dem LLM
 sogar an ein Formular für die Aufsicht übergeben. Der Wartungs-Agent kann sein
 Messergebnis per LLM kommentieren lassen, aber erst **nach** der Aktion.
 
-### Lernpfad „KI-Agenten-Bauer“, Schritt 5: Selbst einen Ablauf bauen
+### Selbst einen Ablauf bauen
 
 > Startet n8n auf eurem Laptop, ladet die n8n-Werkstatt und verändert den Freigabe-Ablauf. Erklärt eurem Nachbarteam, welchen Weg jedes Szenario nimmt.
 
@@ -142,7 +142,7 @@ Musterlösung zur zweiten Freigabe: hinter **Freigabe erteilt?** (Ausgang
 zweiter IF-Knoten auf `freigabe2 = freigeben`, dessen `false`-Ausgang zum
 Abbruch führt. Bei `false` geht es direkt zur Diagnose.
 
-### Lernpfad „KI-Agenten-Bauer“, Schritt 6: Die echten Agenten fragen
+### Die echten Agenten fragen
 
 > Fragt in der Agenten-Konsole den DB-Agent und den Orchestrator. Schaut euch die A2A-Nachricht an und vergleicht den Ablauf des Orchestrators mit eurem aus der Werkstatt.
 
@@ -193,4 +193,4 @@ Woran man Verständnis erkennt:
 - Seite *Werkzeuge*: Agenten-Konsole (A2A) und jeder Workflow als Diagramm
 - [`MCPLokalClaudeDesktop/`](../MCPLokalClaudeDesktop): MCP-Server für Claude Desktop
 - „Reise einer Akustikmessung“, Halte 5 und 6
-- Quiz Kapitel H auf der Hauptseite
+- Quiz Kapitel G auf der Hauptseite

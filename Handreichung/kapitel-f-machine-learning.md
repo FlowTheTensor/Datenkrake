@@ -1,4 +1,4 @@
-# Kapitel G · Machine Learning
+# Kapitel F · Machine Learning
 
 [← Übersicht](README.md)
 
@@ -9,7 +9,7 @@ vergleichen klassische ML-Verfahren an den eigenen Daten und lernen, wie der
 **Anomalie-Poller** heute entscheidet: mit einer einfachen statistischen Regel
 oder mit einem selbst trainierten Isolation Forest. Poller und Training laufen
 als Workflows in n8n auf dem Raspberry. Der Poller ist die Brücke zu den Agenten
-in Kapitel H.
+in Kapitel G.
 
 ## Lernziele
 
@@ -41,11 +41,11 @@ auf den CSV-Daten Python mit pandas und scikit-learn oder Jupyter.
 | Präsentation | 30 min | Gruppen stellen vor: Wann taugt unser Verfahren, wann nicht? |
 | Poller | 30 min | Entscheidungsregel des Pollers, Aufgabe „Taugt die Regel?“ |
 | Modell | 30 min | Isolation Forest in n8n trainieren und im Poller einschalten (Vorführung, Stufe 2 + 4), Aufgabe „Die Maschine lernt“ |
-| Sicherung | 15 min | Quiz Kapitel G |
+| Sicherung | 15 min | Quiz Kapitel F |
 
 ## Aufgaben und Musterlösungen
 
-### Lernpfad „Datenanalyst“, Schritt 3: Vom Schall zur Zahl
+### Vom Schall zur Zahl
 
 > Wie viele Zahlen pro Sekunde kommen am Mikrofon an, und wie viele bleiben am Ende übrig?
 
@@ -62,7 +62,7 @@ Am Ende entscheidet also eine einzige Zahl. **Stufe 4:** Das ist schnell und
 einfach, wirft aber fast alle Information weg. Eine Veränderung, die sich nur in
 anderen Frequenzen zeigt, bemerkt der Poller nicht.
 
-### Lernpfad „Datenanalyst“, Schritt 5: Verfahren vergleichen
+### Verfahren vergleichen
 
 > Bearbeitet den Arbeitsauftrag zum Vergleich der ML-Verfahren.
 
@@ -92,7 +92,7 @@ Verfahren, wann es für unsere Datenlage sinnvoll ist und wann nicht.*
 - **Weniger Merkmale.** Statt 641 Einzelwerten kann man Frequenzbänder
   zusammenfassen. Das hilft gegen Overfitting.
 
-### Lernpfad „Datenanalyst“, Schritt 6: Taugt die Regel?
+### Taugt die Regel?
 
 > Denkt euch zwei Situationen aus, in denen der Poller falschen Alarm gibt, und eine, die er übersieht.
 
@@ -119,7 +119,7 @@ Standardabweichung vom Mittelwert ab, gilt die Messung als auffällig.
 
 Die Aufgabe passt zur **Evaluation-Phase** von CRISP-DM (Kapitel B).
 
-### Lernpfad „Datenanalyst“, Schritt 7: Die Maschine lernt
+### Die Maschine lernt
 
 > Seht zu, wie in n8n ein Isolation Forest auf den gut-Messungen trainiert wird (Workflow 7), und schaltet ihn im Poller ein. Wie viele schlecht-Messungen erkennt das Modell? Meldet es mehr oder weniger als die Faustregel?
 
@@ -165,6 +165,6 @@ Woran man Verständnis erkennt:
 
 - [`Raspberry/n8n/`](../Raspberry/n8n): Workflow 7 Isolation Forest (Akustik), Workflow 8 LSTM (Zykluszeit), Workflow 1 Anomalie-Poller. Die Verfahren stehen vollständig in den Code-Knoten.
 - [`DataLake/notebooks/`](../DataLake/notebooks): Notebook für Auswertungen
-- CSV-Download der Audio- und PLC-Daten in Kapitel G der Hauptseite
+- CSV-Download der Audio- und PLC-Daten in Kapitel F der Hauptseite
 - „Reise einer Akustikmessung“
-- Quiz Kapitel G auf der Hauptseite
+- Quiz Kapitel F auf der Hauptseite

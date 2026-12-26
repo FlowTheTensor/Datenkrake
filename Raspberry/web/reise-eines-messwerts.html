@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Reise eines Messwerts</title>
+<script src="farbschema.js"></script>
 <link rel="stylesheet" href="vendor/fonts.css">
 <link rel="stylesheet" href="index.css">
 <style>
@@ -14,7 +15,7 @@
   .reise-tabs{display:flex; gap:6px; flex-wrap:wrap;}
   .reise-tab{border:1px solid var(--line); background:var(--surface); color:var(--ink-soft); border-radius:999px; padding:7px 14px; font:inherit; font-size:13px; cursor:pointer;}
   .reise-tab:hover{border-color:var(--ink-faint); color:var(--ink);}
-  .reise-tab[aria-selected="true"]{background:var(--ink); border-color:var(--ink); color:#fff;}
+  .reise-tab[aria-selected="true"]{background:var(--ink); border-color:var(--ink); color:var(--auf-ink);}
   .reise[hidden]{display:none;}
   .reise{display:flex; flex-direction:column; gap:22px;}
 
@@ -49,7 +50,7 @@
   .gepaeck{border:1px solid var(--line); border-radius:8px; overflow:hidden;}
   .gepaeck .kopf{background:var(--surface-2); padding:6px 12px; font-family:"JetBrains Mono",monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); border-bottom:1px solid var(--line);}
   pre{margin:0; padding:10px 12px; font-family:"JetBrains Mono",monospace; font-size:12px; line-height:1.55; color:var(--ink); white-space:pre-wrap; word-break:break-word; background:var(--surface);}
-  .stolper{background:#FFF6E8; border:1px solid #F0DDBB; border-left:4px solid var(--accent-2); border-radius:8px; padding:10px 14px; font-size:13px; line-height:1.6; color:var(--ink-soft);}
+  .stolper{background:var(--warn-bg); border:1px solid var(--warn-linie); border-left:4px solid var(--accent-2); border-radius:8px; padding:10px 14px; font-size:13px; line-height:1.6; color:var(--ink-soft);}
   .stolper b{color:var(--ink);}
   .schritt-fuss{display:flex; flex-wrap:wrap; gap:6px 14px; font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-faint); align-items:center;}
   .schritt-fuss a{color:var(--ink-soft);}
@@ -66,17 +67,17 @@
   @media (prefers-reduced-motion: reduce){ .halt .nr{transition:none;} li.aktiv .halt .nr{transform:none;} }
 </style>
 </head>
-<body>
+<body data-figur="plc">
 
 <header>
   <div class="brand">
-    <img src="krake_klein.png" alt="">
     <div class="titles">
       <h1>Die Reise eines <i>Messwerts</i></h1>
       <div class="eyebrow">Vertiefung · vom Sensor bis zum Agenten</div>
     </div>
   </div>
-  <a class="status-pill" href="index.html" style="text-decoration:none">← zurück zur Hauptseite</a>
+  <div class="kopf-rechts"><a class="status-pill" href="index.html" style="text-decoration:none">← zurück zur Hauptseite</a>
+  <button class="farbschema-knopf" type="button" aria-label="Farbschema wechseln"></button></div>
 </header>
 
 <main class="reise-main">
@@ -106,10 +107,10 @@
   "use strict";
 
   var KAPITEL = {
-    A:['thema-projekt','Agiles Arbeiten','bg-teal'], B:['thema-crispdm','Theoretischer Unterbau','bg-plum'],
-    C:['thema-e','Infrastruktur','bg-ink-soft'], D:['thema-b','Datenerhebung','bg-accent-2'],
-    E:['thema-d','Kommunikation','bg-blue'], F:['thema-c','Datenhaltung und -analyse','bg-green'],
-    G:['thema-ml','Machine Learning','bg-accent'], H:['thema-a','Agentensysteme','bg-accent']
+    A:['thema-projekt','Agiles Arbeiten','bg-teal'], B:['thema-crispdm','CRISP-DM','bg-plum'],
+    C:['thema-e','Infrastruktur','bg-ink-soft'], D:['thema-b','Datenerhebung und Kommunikation','bg-accent-2'],
+    E:['thema-c','Datenhaltung und -analyse','bg-green'],
+    F:['thema-ml','Machine Learning','bg-accent'], G:['thema-a','Agentensysteme','bg-accent']
   };
   var REPO = 'https://github.com/FlowTheTensor/Datenkrake/tree/main/';
 
@@ -130,34 +131,34 @@
           text:'Die SPS liest ihre Eingänge in jedem Zyklus und legt den Zustand in einer Variable ab. Ihr eingebauter <b>OPC-UA-Server</b> bietet diese Variable als <b>Knoten</b> an. Jeder Knoten hat eine eindeutige Adresse, die NodeId. Mit UAExpert kann man sich alle Knoten einer Station ansehen.',
           gepaeckKopf:'Knoten auf dem OPC-UA-Server', gepaeck:'Endpoint:  opc.tcp://192.168.36.4:4840\nNodeId:    ns=3;s="+AL-BG2_Bandsensor_Rechts"\nDatentyp:  Boolean\nWert:      true',
           stolper:'<b>Die Uhr der SPS stimmt nicht.</b> OPC-UA liefert zu jedem Wert einen Zeitstempel mit, bei einigen Stationen aber mit falschem Jahr. Deshalb verwendet die Datenkrake diesen Zeitstempel bewusst nicht (siehe Halt 4).',
-          kapitel:['D','E'], repo:'UAExpertExport/' },
+          kapitel:['D'], repo:'UAExpertExport/' },
         { kurz:'Node-RED fragt', titel:'Node-RED fragt die SPS ab', ort:'Node-RED · Tab „OPC-UA NodesAuswahl → MQTT“',
           text:'Node-RED weiß aus einer Liste, welche Knoten es abfragen soll. Jede Zeile nennt Station, Endpoint, NodeId und Datentyp. <b>Jede Sekunde</b> erzeugt Node-RED für jeden Knoten eine Leseanfrage. Eine Drossel begrenzt das auf 20 Anfragen pro Sekunde. Ein Verteiler schickt jede Anfrage an den OPC-UA-Client der richtigen Station, der den aktuellen Wert liest.',
           gepaeckKopf:'Zeile in NodesAuswahl.txt', gepaeck:'# Abfüllen\n192.168.36.4:4840 ns=3;s="+AL-BG2_Bandsensor_Rechts" Boolean',
           stolper:'<b>Hier gehen Impulse verloren.</b> Node-RED schaut nur einmal pro Sekunde nach, bei vielen Knoten wegen der Drossel sogar seltener. Ist der Impuls kürzer als der Abstand zwischen zwei Abfragen, sieht Node-RED ihn nie. In der Aufzeichnung liegen zwischen „aus“ (13:25:38) und „an“ (13:25:40) zwei Sekunden. Abhilfe wäre ein <b>Zähler in der SPS</b>, der bei jeder steigenden Flanke hochzählt. Den Zählerstand kann man auch langsam abfragen, ohne dass ein Impuls fehlt.',
-          kapitel:['E'], repo:'Raspberry/nodered/', live:['Node-RED-Editor öffnen','http://datenkrake.local:1880'] },
+          kapitel:['D'], repo:'Raspberry/nodered/', live:['Node-RED-Editor öffnen','http://datenkrake.local:1880'] },
         { kurz:'Node-RED verpackt', titel:'Node-RED filtert und verpackt den Wert', ort:'Node-RED · drei Funktionsbausteine',
           text:'Zuerst bekommt der Wert eine <b>MQTT-Adresse</b> (Topic) aus Station und Tag. Aus „Abfüllen“ wird dabei <code>abf_llen</code>, weil Umlaute ersetzt werden. Dann prüft ein <b>Änderungsfilter</b>: Ist der Wert genauso wie beim letzten Mal, wird er verworfen. Bei Zahlen muss er sich um mindestens 35 ändern (Deadband). Nur Änderungen gehen weiter. Zuletzt wird alles als <b>JSON</b> verpackt, mit einem Zeitstempel von Node-RED selbst.',
           gepaeckKopf:'Nachricht · Topic plc/abf_llen/AL_BG2_Bandsensor_Rechts', gepaeck:'{\n  "station": "abf_llen",\n  "endpoint": "192.168.36.4:4840",\n  "nodeId": "ns=3;s=\\"+AL-BG2_Bandsensor_Rechts\\"",\n  "tag": "AL_BG2_Bandsensor_Rechts",\n  "datatype": "Boolean",\n  "wert": true,\n  "zeitstempel": "2026-09-07T13:25:40.429Z"\n}',
           stolper:'<b>Funkstille heißt „nichts geändert“, nicht „kaputt“.</b> Wegen des Änderungsfilters kommt für einen Sensor oft minutenlang keine Nachricht. Wer in der Datenbank nach dem Zustand zu einem bestimmten Zeitpunkt sucht, muss die letzte Änderung davor nehmen.',
-          kapitel:['E'], repo:'Raspberry/nodered/' },
+          kapitel:['D'], repo:'Raspberry/nodered/' },
         { kurz:'MQTT-Broker', titel:'Der MQTT-Broker verteilt die Nachricht', ort:'Mosquitto · Raspberry · Port 1883',
           text:'Node-RED <b>veröffentlicht</b> die Nachricht unter ihrem Topic beim Broker. Es weiß nicht, wer sie bekommt. Zwei Dienste haben <code>plc/#</code> abonniert, also alles unterhalb von <code>plc/</code>: der <b>Subscriber</b> für die MariaDB und die <b>Historian-Bridge</b> für InfluxDB. Der Broker schickt jedem eine Kopie.',
           gepaeckKopf:'beim Broker', gepaeck:'Topic:   plc/abf_llen/AL_BG2_Bandsensor_Rechts\nQoS:     0   (höchstens einmal zustellen)\nRetain:  nein\n→ subscriber          (abonniert plc/#, team/#, audio/spectrum)\n→ historian_bridge    (abonniert plc/#, audio/spectrum)',
           stolper:'<b>QoS 0 bedeutet: keine zweite Chance.</b> Läuft der Subscriber gerade nicht, etwa beim Neustart des Containers, ist die Nachricht für ihn verloren. Der Broker speichert sie nicht.',
-          kapitel:['E'], repo:'Raspberry/mosquitto/' },
+          kapitel:['D'], repo:'Raspberry/mosquitto/' },
         { kurz:'Datenbanken', titel:'Die Nachricht landet in zwei Datenbanken', ort:'subscriber → MariaDB · historian_bridge → InfluxDB',
           text:'Beide Abonnenten schreiben den Wert in „ihre“ Datenbank. Der <b>Subscriber</b> packt das JSON aus und legt eine Zeile in der <b>MariaDB</b> an. Am Typ des Werts entscheidet er die Spalte: Wahrheitswerte kommen nach <code>wert_bool</code>, Zahlen nach <code>wert_num</code>, Text nach <code>wert_text</code>. Am Topic erkennt er die Herkunft: <code>plc/…</code> ist Produktion, <code>team/…</code> stammt von einem Stationsteam. Gleichzeitig schreibt die <b>Historian-Bridge</b> denselben Wert als Messpunkt in <b>InfluxDB</b>, den Operational Historian. Der ist auf Zeitreihen spezialisiert, und <b>Grafana</b> zeichnet daraus Verläufe. Zwei Datenbanken für dieselben Werte, jede für das, was sie gut kann.',
           pakete:[['MariaDB · neue Zeile in plc_telemetry','ts          2026-09-07 13:25:40\nstation     abf_llen\ntag         AL_BG2_Bandsensor_Rechts\ndatatype    Boolean\nwert_num    NULL\nwert_bool   1\nmqtt_topic  plc/abf_llen/AL_BG2_Bandsensor_Rechts\nquelle      produktion\n\n-- selbst nachsehen:\nSELECT ts, wert_bool FROM plc_telemetry\nWHERE station = \'abf_llen\' AND tag LIKE \'%Bandsensor%\'\nORDER BY ts DESC LIMIT 10;'],
             ['InfluxDB · Messpunkt', 'measurement  plc_telemetry\ntags         station=abf_llen, tag=AL_BG2_Bandsensor_Rechts,\n             datatype=Boolean, mqtt_topic=plc/abf_llen/…\nfield        wert = true\ntime         2026-09-07T13:25:40.429Z']],
           stolper:'<b>Die Millisekunden gehen verloren</b>, allerdings nur in der MariaDB. Die Spalte <code>ts</code> speichert nur ganze Sekunden. Passieren zwei Ereignisse in derselben Sekunde, lässt sich ihre Reihenfolge nur noch über die laufende <code>id</code> erkennen oder über den Zeitstempel im gespeicherten JSON.',
-          kapitel:['F'], repo:['Raspberry/subscriber/','Raspberry/historian_bridge/'],
+          kapitel:['E'], repo:['Raspberry/subscriber/','Raspberry/historian_bridge/'],
           live:[['PLC-Übersicht öffnen','http://datenkrake.local/plcdaten.php'],['Grafana öffnen','http://datenkrake.local:3000']] },
         { kurz:'Am Ziel', titel:'Am Ziel: Zwilling, Webseiten und KI', ort:'Webserver · api/plc.php · MCP-Server',
           text:'Ab jetzt kann jeder den Wert lesen. Der <b>digitale Zwilling</b> holt sich alle Motor- und Sensorwerte über <code>api/plc.php?action=twin</code> und lässt den Bandsensor auf dem Anlagenschema zum richtigen Zeitpunkt aufleuchten. Die PLC-Übersicht zeigt die Rohdaten. Über den <b>MCP-Server</b> darf auch ein Sprachmodell die Tabelle lesen, mit einem eigenen Benutzer, der nur lesen darf.',
           gepaeckKopf:'im digitalen Zwilling', gepaeck:'13:25:38  Abfüllen  Bandsensor rechts  aus\n13:25:40  Abfüllen  Bandsensor rechts  an   ● leuchtet',
           stolper:'<b>Ein Zwilling ist nur so gut wie seine Daten.</b> Jede Stolperstelle unterwegs zeigt sich hier: Ein verlorener Impuls aus Halt 3 fehlt auch im Zwilling. Darum vergleicht man im Sprint Review die Teamdaten mit der Produktion.',
-          kapitel:['D','H'], repo:'Raspberry/web/', live:['Digitalen Zwilling öffnen','anlage-zwilling.html'] }
+          kapitel:['D','G'], repo:'Raspberry/web/', live:['Digitalen Zwilling öffnen','anlage-zwilling.html'] }
       ],
       fazit:'Vom Magnet bis zum Zwilling ist der Wert durch die SPS, Node-RED, den Broker, den Subscriber, die Datenbank und den Webserver gewandert. Dabei hat er dreimal seine Form gewechselt: vom elektrischen Signal zum OPC-UA-Knoten, zur JSON-Nachricht und schließlich zur Tabellenzeile. An jeder Übergabe kann etwas verloren gehen. Genau dort lohnt sich die Fehlersuche.'
     },
@@ -175,25 +176,25 @@
           text:'Eine <b>FFT</b> rechnet aus, wie laut jede Frequenz im Block ist. Vorher werden die Werte normiert und mit einem Fenster weich ausgeblendet, damit die Ränder des Blocks nicht stören. Behalten werden die Frequenzen bis 5000 Hz in Schritten von knapp 8 Hz, das ergibt 641 Werte, das <b>Spektrum</b>. Dazu sucht der Arduino die lauteste Frequenz (<code>peak_freq</code>) und ihre Lautstärke (<code>peak_db</code>).',
           gepaeckKopf:'Ergebnis eines Blocks (Beispiel)', gepaeck:'peak_freq  1210.9 Hz\npeak_db    -23.4 dB\nspectrum   [ -61.2, -58.7, -55.0, … ]   641 Werte',
           stolper:'<b>Das Label setzt ein Mensch.</b> Ob eine Messung „gut“ oder „schlecht“ ist, stellt ihr in der Web-Oberfläche des Arduino ein. Ein falsch gesetztes Label landet genauso in der Datenbank und bringt später einem Modell das Falsche bei.',
-          kapitel:['D','G'], repo:'ArduinoUnoQ/Python/' },
+          kapitel:['D','F'], repo:'ArduinoUnoQ/Python/' },
         { kurz:'MQTT', titel:'Einmal pro Sekunde geht eine Nachricht raus', ort:'MQTT · Topic audio/spectrum',
           text:'Läuft die Aufnahme, schickt der Arduino <b>einmal pro Sekunde</b> eine Nachricht an den Broker auf dem Raspberry, nicht für jeden Block. Das schont Netz und Datenbank.',
           gepaeckKopf:'Nachricht · Topic audio/spectrum', gepaeck:'{\n  "timestamp": "2026-10-25T10:14:03.512",\n  "label": "gut",\n  "peak_freq": 1210.9,\n  "peak_db": -23.4,\n  "spectrum": [ -61.2, -58.7, … ],\n  "sample_rate": 16000\n}',
-          kapitel:['E'], repo:'ArduinoUnoQ/Python/' },
+          kapitel:['D'], repo:'ArduinoUnoQ/Python/' },
         { kurz:'Datenbanken', titel:'MariaDB bekommt alles, InfluxDB nur die Kennwerte', ort:'subscriber → audio_spectrum · historian_bridge → InfluxDB',
           text:'Der Subscriber speichert die <b>komplette Messung</b> mit Spektrum in der Tabelle <code>audio_spectrum</code>. Das wird fürs Trainieren gebraucht. Die Historian-Bridge schreibt nach InfluxDB nur <b>Label, Frequenz und Pegel</b>, keine 641 Werte. Für Verläufe in Grafana reicht das, und InfluxDB bleibt schnell.',
           gepaeckKopf:'neue Zeile in audio_spectrum', gepaeck:'ts           2026-10-25 10:14:03\nlabel        gut\npeak_freq    1210.9\npeak_db      -23.4\nspectrum     [641 Werte]\nsample_rate  16000',
-          kapitel:['F'], repo:'Raspberry/subscriber/', live:['Audio-Übersicht öffnen','http://datenkrake.local/audiodaten.php'] },
+          kapitel:['E'], repo:'Raspberry/subscriber/', live:['Audio-Übersicht öffnen','http://datenkrake.local/audiodaten.php'] },
         { kurz:'Anomalie?', titel:'Der Anomalie-Poller vergleicht mit den letzten Messungen', ort:'n8n · Workflow 1 Anomalie-Poller · alle 15 s',
           text:'Alle 15 Sekunden nimmt der Poller die <b>letzten 20 Messungen</b>. Aus den 19 älteren berechnet er Mittelwert und Standardabweichung von <code>peak_db</code>. Weicht die neueste Messung um mehr als das <b>2,5-Fache der Standardabweichung</b> vom Mittelwert ab, gilt sie als auffällig. Dann schreibt er einen Eintrag in <code>audio_anomalien</code>. Statt dieser einfachen Statistik kann er auch ein selbst trainiertes Modell nutzen (Isolation Forest, trainiert in Workflow 7).',
           gepaeckKopf:'Prüfung (Beispiel)', gepaeck:'Mittelwert der letzten 19:  -23.1 dB\nStandardabweichung:         0.6 dB\nGrenze:                     ± 1.5 dB\nneueste Messung:            -18.2 dB   → 4.9 dB daneben\nErgebnis:                   AUFFÄLLIG → neuer Eintrag in audio_anomalien',
           stolper:'<b>Auffällig ist nicht gleich defekt.</b> Eine zuschlagende Tür oder ein lautes Gespräch neben dem Mikrofon reichen für einen Treffer. Ob die Regel taugt, muss man an echten Daten prüfen. Das ist die Evaluation-Phase von CRISP-DM.',
-          kapitel:['G','B'], repo:'Raspberry/n8n/vorlagen/', live:['n8n öffnen','http://datenkrake.local:5678'] },
+          kapitel:['F','B'], repo:'Raspberry/n8n/vorlagen/', live:['n8n öffnen','http://datenkrake.local:5678'] },
         { kurz:'Agenten', titel:'Die Agenten reagieren', ort:'n8n · Orchestrator · Wartungs-Agent · Report-Agent',
           text:'Der <b>Orchestrator</b> schaut alle 20 Sekunden nach offenen Anomalien. Für jede fordert er beim <b>Wartungs-Agenten</b> über <b>LAP</b> einen Schmierzyklus an. Der Wartungs-Agent führt ihn erst nach einer ausdrücklichen Bestätigung aus. Danach markiert der Orchestrator die Anomalie als erledigt und schickt einen Bericht per <b>A2A</b> an den <b>Report-Agenten</b>.',
           gepaeckKopf:'Bericht (Beispiel)', gepaeck:'Anomalie #17 bearbeitet\npeak_db -18.2 dB statt ca. -23.1 dB\nWartungs-Agent: Schmierzyklus nach Bestätigung ausgeführt\nErgebnis: …',
           stolper:'<b>Die KI fasst die Anlage nicht an.</b> Der Wartungs-Agent darf nur sein eigenes Diagnosegerät bedienen, nie die Produktionssteuerung, und auch das nur nach Bestätigung.',
-          kapitel:['H'], repo:'Raspberry/n8n/', live:['Abläufe als Diagramm','werkzeuge.html#chatConsolePanel'] }
+          kapitel:['G'], repo:'Raspberry/n8n/', live:['Abläufe als Diagramm','werkzeuge.html#chatConsolePanel'] }
       ],
       fazit:'Aus 16 000 Zahlen pro Sekunde werden 641 Frequenzwerte, daraus eine einzige Zahl, die gegen eine Grenze geprüft wird, und daraus eine Entscheidung. Jede Verdichtung wirft Information weg. Die Frage ist immer, ob es die richtige war.'
     }
@@ -377,6 +378,7 @@
       var an = s.getAttribute('data-reise') === key;
       if(!an && s.stoppen) s.stoppen();
       s.hidden = !an;
+      if(an) document.body.dataset.figur = s.dataset.reise === 'sps' ? 'plc' : 'akustik';  // Figur im Hintergrund
     });
     if(hashSetzen && history.replaceState) history.replaceState(null, '', '#'+key);
   }

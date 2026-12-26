@@ -20,7 +20,7 @@ Quelle der Daten:
 | Palettenlager 1 | Palettenlager1.txt | 192.168.36.2:4840 | 200 |
 | Rohlager Dosen | Rohlager Dosen.txt | 192.168.36.3:4840 | 198 |
 | Abfuellen | Abfüllen.txt | 192.168.36.4:4840 | 191 |
-| Qualitaet Kamera | Qualitaet Kamera.txt | 192.168.36.5:4840 | 210 |
+| Qualitaet Kamera | Qualität Kamera.txt | 192.168.36.5:4840 | 210 |
 | Handling Saugarm | Handling Saugarm.txt | 192.168.36.6:4840 | 194 |
 | Presse (Montage/Demontage) | Presse.txt | 192.168.36.7:4840 | 186 |
 | Palettenlager 2 | Palettenlager2.txt | 192.168.36.8:4840 | 200 |
@@ -343,13 +343,13 @@ Empfehlung fuer Unterricht + stabile Datenrate:
 
 ## Dateireferenzen
 
-- [UAExpertExport/Leitstand.txt](UAExpertExport/Leitstand.txt)
-- [UAExpertExport/Palettenlager1.txt](UAExpertExport/Palettenlager1.txt)
-- [UAExpertExport/Rohlager Dosen.txt](UAExpertExport/Rohlager%20Dosen.txt)
-- [UAExpertExport/Abfüllen.txt](UAExpertExport/Abf%C3%BCllen.txt)
-- [UAExpertExport/Qualitaet Kamera.txt](UAExpertExport/Qualitaet%20Kamera.txt)
-- [UAExpertExport/Handling Saugarm.txt](UAExpertExport/Handling%20Saugarm.txt)
-- [UAExpertExport/Presse.txt](UAExpertExport/Presse.txt)
-- [UAExpertExport/Palettenlager2.txt](UAExpertExport/Palettenlager2.txt)
-- [UAExpertExport/Transfersystem Roboter.txt](UAExpertExport/Transfersystem%20Roboter.txt)
-- [UAExpertExport/Transfersystem Hochregallager.txt](UAExpertExport/Transfersystem%20Hochregallager.txt)
+- [UAExpertExport/Leitstand.txt](Leitstand.txt)
+- [UAExpertExport/Palettenlager1.txt](Palettenlager1.txt)
+- [UAExpertExport/Rohlager Dosen.txt](Rohlager%20Dosen.txt)
+- [UAExpertExport/Abfüllen.txt](Abf%C3%BCllen.txt)
+- [UAExpertExport/Qualität Kamera.txt](Qualit%C3%A4t%20Kamera.txt)
+- [UAExpertExport/Handling Saugarm.txt](Handling%20Saugarm.txt)
+- [UAExpertExport/Presse.txt](Presse.txt)
+- [UAExpertExport/Palettenlager2.txt](Palettenlager2.txt)
+- [UAExpertExport/Transfersystem Roboter.txt](Transfersystem%20Roboter.txt)
+- [UAExpertExport/Transfersystem Hochregallager.txt](Transfersystem%20Hochregallager.txt)

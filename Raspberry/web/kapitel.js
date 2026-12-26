@@ -7,14 +7,15 @@
 
   var KAPITEL = [
     ['A','thema-projekt','Agiles Arbeiten'],
-    ['B','thema-crispdm','Theoretischer Unterbau'],
+    ['B','thema-crispdm','CRISP-DM'],
     ['C','thema-e','Infrastruktur & Hardware'],
-    ['D','thema-b','Datenerhebung'],
-    ['E','thema-d','Kommunikation'],
-    ['F','thema-c','Datenhaltung & -analyse'],
-    ['G','thema-ml','Machine Learning'],
-    ['H','thema-a','Agentensysteme']
+    ['D','thema-b','Daten & Kommunikation'],
+    ['E','thema-c','Datenhaltung & -analyse'],
+    ['F','thema-ml','Machine Learning'],
+    ['G','thema-a','Agentensysteme']
   ];
+  // Figur im Hintergrund, sonst die Krake (Bilder in index.css)
+  var FIGUREN = { C:'arduino', D:'plc', E:'akustik' };
   var nav = document.getElementById('kapitelNav');
   var links = {};
 
@@ -44,7 +45,7 @@
     links[k[0]] = a;
   });
   nav.appendChild(el('hr'));
-  [['projektweg.html#lernpfade','🧭 Lernpfade'],['quiz.html','✎ Quiz gesamt'],['glossar.html','📖 Glossar']].forEach(function(l){
+  [['quiz.html','✎ Quiz gesamt'],['glossar.html','📖 Glossar']].forEach(function(l){
     var a = el('a', 'kap-link kap-extra', l[1]);
     a.href = l[0];
     nav.appendChild(a);
@@ -75,7 +76,7 @@
     var ziel = decodeURIComponent((hash || '').replace(/^#/, ''));
     var k = KAPITEL.filter(function(k){ return k[0] === ziel || k[1] === ziel; })[0];
     if(k) return { kapitel: k, stelle: null };
-    // Anker kann eine id oder eine Klasse sein (Lernpfade: "anker": "twin-panel")
+    // Anker kann eine id oder eine Klasse sein (z. B. twin-panel)
     var stelle = ziel && (document.getElementById(ziel) || document.querySelector('.'+CSS.escape(ziel)));
     var sek = stelle && stelle.closest('.kap-sektion');
     if(sek) return { kapitel: KAPITEL.filter(function(k){ return k[0] === sek.dataset.kapitel; })[0], stelle: stelle };
@@ -92,6 +93,8 @@
       if(b === k[0]) links[b].setAttribute('aria-current', 'page');
       else links[b].removeAttribute('aria-current');
     });
+    if(FIGUREN[k[0]]) document.body.dataset.figur = FIGUREN[k[0]];
+    else delete document.body.dataset.figur;
     document.title = 'Kapitel '+k[0]+' · '+k[2]+' – Datenkrake';
     if(ziel.stelle) ziel.stelle.scrollIntoView({block:'start'});
     else window.scrollTo(0, 0);

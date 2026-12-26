@@ -19,21 +19,23 @@ COPY Raspberry/web/plc_daten.csv /var/www/html/
 COPY Raspberry/web/index.css /var/www/html/index.css
 COPY Raspberry/web/index.js /var/www/html/index.js
 COPY Raspberry/web/content-loader.js /var/www/html/content-loader.js
+COPY Raspberry/web/farbschema.js /var/www/html/farbschema.js
 COPY Raspberry/web/glossar.js /var/www/html/glossar.js
 COPY Raspberry/web/crispdm-start.js /var/www/html/crispdm-start.js
 COPY Raspberry/web/projektweg.js /var/www/html/projektweg.js
-COPY Raspberry/web/lernpfade.js /var/www/html/lernpfade.js
 COPY Raspberry/web/kapitel.js /var/www/html/kapitel.js
 COPY Raspberry/web/content /var/www/html/content
 COPY Raspberry/web/vendor /var/www/html/vendor
 COPY Raspberry/web/Lernsimulationen /var/www/html/Lernsimulationen
 # n8n-Vorlagen der Agenten, für den Reiter "Agenten-Graphen" auf der Werkzeuge-Seite
 COPY Raspberry/n8n/vorlagen /var/www/html/n8n-vorlagen
-COPY Images/DatenbankAkustik.jpg /var/www/html/DatenbankAkustik.jpg
-COPY Images/DatenbankPLC.jpg /var/www/html/DatenbankPLC.jpg
-COPY Images/krake_klein.jpg /var/www/html/krake_klein.jpg
-COPY Images/krake_klein.png /var/www/html/krake_klein.png
-COPY Images/crisp-dm.svg /var/www/html/crisp-dm.svg
+# OPC-UA-Exporte zum Herunterladen, verlinkt in der Signaldokumentation (Kapitel D)
+COPY UAExpertExport/*.txt UAExpertExport/*.md UAExpertExport/*.sql /var/www/html/UAExpertExport/
+COPY Raspberry/web/arduino_q.png /var/www/html/arduino_q.png
+COPY Raspberry/web/datenbank_akustik.png /var/www/html/datenbank_akustik.png
+COPY Raspberry/web/datenbank_plc.png /var/www/html/datenbank_plc.png
+COPY Raspberry/web/krake_klein.png /var/www/html/krake_klein.png
+COPY Raspberry/web/uebersicht.jpg /var/www/html/uebersicht.jpg
 COPY Raspberry/web/api /var/www/html/api
 COPY Raspberry/web/includes /var/www/html/includes
 

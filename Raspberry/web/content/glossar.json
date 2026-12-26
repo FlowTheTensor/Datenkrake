@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Glossar der Datenkrake. Neuer Begriff: Eintrag in 'begriffe' ergänzen. 'treffer' sind die Schreibweisen, die in den Kapiteln automatisch markiert werden (Groß-/Kleinschreibung zählt, Mehrzahl extra eintragen). 'kapitel' sind die Kapitelbuchstaben A–H. 'siehe' verweist auf die id anderer Einträge.",
+  "_hinweis": "Glossar der Datenkrake. Neuer Begriff: Eintrag in 'begriffe' ergänzen. 'treffer' sind die Schreibweisen, die in den Kapiteln automatisch markiert werden (Groß-/Kleinschreibung zählt, Mehrzahl extra eintragen). 'kapitel' sind die Kapitelbuchstaben A–G. 'siehe' verweist auf die id anderer Einträge.",
   "kategorien": [
     "Agiles Arbeiten",
     "Vorgehen",
@@ -148,7 +148,7 @@
       "kurz": "Eine Änderung „scharf schalten“, also vom Entwurf in den laufenden Betrieb übernehmen.",
       "datenkrake": "In Node-RED ist das der rote Deploy-Knopf. Danach laufen eure Flows sofort mit echten Anlagendaten.",
       "treffer": ["Deploy", "Deploys", "deployt"],
-      "kapitel": ["A", "E"],
+      "kapitel": ["A", "D"],
       "siehe": ["node-red", "commit"]
     },
     {
@@ -238,7 +238,7 @@
       "kurz": "Herstellerunabhängiger Industriestandard, mit dem Maschinen ihre Daten strukturiert (als Baum von Knoten) anbieten.",
       "datenkrake": "Node-RED liest die SPS-Knoten per OPC-UA (Port 4840) einmal pro Sekunde und schickt sie weiter per MQTT.",
       "treffer": ["OPC-UA", "OPC UA"],
-      "kapitel": ["D", "E"],
+      "kapitel": ["D"],
       "siehe": ["sps", "uaexpert", "node-red"]
     },
     {
@@ -298,7 +298,7 @@
       "kurz": "Die Fast Fourier Transform zerlegt ein Geräusch in seine Frequenzanteile. Das Ergebnis heißt Spektrum.",
       "datenkrake": "Der Arduino berechnet aus dem Mikrofonsignal FFT-Bänder. An ihnen sieht man, ob die Anlage „anders klingt“ als sonst.",
       "treffer": ["FFT", "Spektrum", "Spektren", "Audio-Spektren"],
-      "kapitel": ["D", "G"],
+      "kapitel": ["D", "F"],
       "siehe": ["arduino-uno-q", "anomalie"]
     },
     {
@@ -328,7 +328,7 @@
       "kurz": "Schlankes Nachrichtenprotokoll nach dem Publish/Subscribe-Prinzip: Absender veröffentlichen unter einem Topic, Empfänger abonnieren es.",
       "datenkrake": "Arduino und Node-RED schicken ihre Werte an den Mosquitto-Broker, z. B. unter plc/<station>/<tag> oder team/<station>/<tag>.",
       "treffer": ["MQTT"],
-      "kapitel": ["E"],
+      "kapitel": ["D"],
       "siehe": ["broker", "topic", "publish-subscribe"]
     },
     {
@@ -338,7 +338,7 @@
       "kurz": "Kommunikationsmuster, bei dem Sender und Empfänger sich nicht kennen: Der Sender „ruft hinaus“, wer Interesse hat, hört zu.",
       "datenkrake": "Der Subscriber-Dienst abonniert plc/# und team/# und schreibt alles in die MariaDB.",
       "treffer": ["Publish/Subscribe", "Subscriber", "Subscribe"],
-      "kapitel": ["E"],
+      "kapitel": ["D"],
       "siehe": ["mqtt", "broker"]
     },
     {
@@ -348,7 +348,7 @@
       "kurz": "Vermittler bei MQTT: Er nimmt alle Nachrichten an und verteilt sie an die passenden Abonnenten.",
       "datenkrake": "Bei uns ist das Mosquitto, als Container auf dem Raspberry.",
       "treffer": ["MQTT-Broker", "Mosquitto-Broker", "Broker"],
-      "kapitel": ["E"],
+      "kapitel": ["D"],
       "siehe": ["mosquitto", "mqtt"]
     },
     {
@@ -358,7 +358,7 @@
       "kurz": "Weit verbreiteter, freier MQTT-Broker.",
       "datenkrake": "Läuft als Container auf dem Raspberry (Ordner Raspberry/mosquitto/).",
       "treffer": ["Mosquitto"],
-      "kapitel": ["E"],
+      "kapitel": ["D"],
       "siehe": ["broker"]
     },
     {
@@ -368,7 +368,7 @@
       "kurz": "„Adresse“ einer MQTT-Nachricht, aufgebaut wie ein Pfad mit Schrägstrichen. # abonniert alles darunter.",
       "datenkrake": "plc/<station>/<tag> für die Produktion, team/<station>/<tag> für die Stationsteams.",
       "treffer": ["Topic", "Topics", "Topic-Namensraum"],
-      "kapitel": ["E"],
+      "kapitel": ["D"],
       "siehe": ["mqtt"]
     },
     {
@@ -378,7 +378,7 @@
       "kurz": "MQTT-Option: Der Broker merkt sich die letzte Nachricht eines Topics und gibt sie neuen Abonnenten sofort.",
       "datenkrake": "Nur für den Heartbeat sinnvoll, nicht für schnell wechselnde Prozesswerte.",
       "treffer": ["Retain"],
-      "kapitel": ["E"],
+      "kapitel": ["D"],
       "siehe": ["mqtt", "broker"]
     },
     {
@@ -388,7 +388,7 @@
       "kurz": "Werkzeug, mit dem man Datenflüsse im Browser aus Bausteinen (Nodes) zusammenklickt, statt sie zu programmieren.",
       "datenkrake": "Übersetzt zwischen OPC-UA und MQTT. Jedes Stationsteam arbeitet in seinem eigenen Tab (Port 1880).",
       "treffer": ["Node-RED"],
-      "kapitel": ["E", "A"],
+      "kapitel": ["D", "A"],
       "siehe": ["opc-ua", "mqtt", "deploy"]
     },
     {
@@ -398,7 +398,7 @@
       "kurz": "Einfaches Textformat für strukturierte Daten, z. B. {\"temp\": 21.5}.",
       "datenkrake": "Die meisten Nachrichten zwischen Diensten und Agenten sind JSON.",
       "treffer": ["JSON"],
-      "kapitel": ["E", "H"],
+      "kapitel": ["D", "G"],
       "siehe": ["json-rpc"]
     },
     {
@@ -408,7 +408,7 @@
       "kurz": "Leichtgewichtiges Protokoll, um über JSON-Nachrichten Funktionen auf einem anderen Rechner aufzurufen.",
       "datenkrake": "Technische Grundlage von MCP und A2A.",
       "treffer": ["JSON-RPC"],
-      "kapitel": ["H"],
+      "kapitel": ["G"],
       "siehe": ["mcp", "a2a"]
     },
     {
@@ -418,7 +418,7 @@
       "kurz": "Freie relationale Datenbank (Abzweigung von MySQL), die Daten in Tabellen speichert.",
       "datenkrake": "Die vollständige Datenquelle: Tabellen wie plc_telemetry und audio_spectrum, inklusive kompletter Spektren fürs Training.",
       "treffer": ["MariaDB"],
-      "kapitel": ["F"],
+      "kapitel": ["E"],
       "siehe": ["sql", "historian"]
     },
     {
@@ -428,7 +428,7 @@
       "kurz": "Abfragesprache für relationale Datenbanken, z. B. SELECT * FROM plc_telemetry.",
       "datenkrake": "Damit fragen Webseiten, Agenten und eure Auswertungen die MariaDB ab.",
       "treffer": ["SQL"],
-      "kapitel": ["F"],
+      "kapitel": ["E"],
       "siehe": ["mariadb"]
     },
     {
@@ -438,7 +438,7 @@
       "kurz": "Datenbank speziell für Prozess- und Sensorwerte über die Zeit, optimiert für viele kleine Messpunkte.",
       "datenkrake": "InfluxDB übernimmt diese Rolle. Die Historian-Bridge schreibt nur skalare Werte hinein, keine kompletten FFT-Arrays.",
       "treffer": ["Operational Historian", "Historian-Bridge", "Historian"],
-      "kapitel": ["F"],
+      "kapitel": ["E"],
       "siehe": ["influxdb", "zeitreihe"]
     },
     {
@@ -448,7 +448,7 @@
       "kurz": "Verbreitete Zeitreihen-Datenbank, abgefragt mit der Sprache Flux.",
       "datenkrake": "Unser Operational Historian. Grafana und der Anomalie-Poller lesen daraus.",
       "treffer": ["InfluxDB"],
-      "kapitel": ["F"],
+      "kapitel": ["E"],
       "siehe": ["historian", "grafana"]
     },
     {
@@ -458,7 +458,7 @@
       "kurz": "Folge von Messwerten mit Zeitstempel, z. B. Lautstärke jede Sekunde.",
       "datenkrake": "Fast alle Anlagendaten sind Zeitreihen. Wichtig ist ein verlässlicher Zeitstempel – darum setzt Node-RED ihn selbst, weil die SPS-Uhren nicht stimmen.",
       "treffer": ["Zeitreihe", "Zeitreihen", "Zeitreihenanalysen", "Zeitreihen-Datenbank"],
-      "kapitel": ["F"],
+      "kapitel": ["E"],
       "siehe": ["historian"]
     },
     {
@@ -468,7 +468,7 @@
       "kurz": "Automatisches Erfassen und Übertragen von Messwerten aus der Ferne.",
       "datenkrake": "Die SPS-Werte landen in der Tabelle plc_telemetry. Die Spalte quelle unterscheidet Produktion und Teams.",
       "treffer": ["Telemetrie", "Telemetriefluss"],
-      "kapitel": ["F"],
+      "kapitel": ["E"],
       "siehe": ["mariadb"]
     },
     {
@@ -478,7 +478,7 @@
       "kurz": "Werkzeug für Dashboards: zeigt Messwerte als Diagramme, live und im Verlauf.",
       "datenkrake": "Läuft auf Port 3000 und liest aus InfluxDB.",
       "treffer": ["Grafana"],
-      "kapitel": ["F"],
+      "kapitel": ["E"],
       "siehe": ["influxdb"]
     },
     {
@@ -488,7 +488,7 @@
       "kurz": "Großer Speicher, in dem Rohdaten aller Art gesammelt werden, um sie später flexibel auszuwerten.",
       "datenkrake": "Läuft bewusst auf einem stärkeren Rechner (nicht dem Pi) mit MinIO, Nessie und Spark/Jupyter und holt seine Daten per Batch-Import aus der MariaDB.",
       "treffer": ["Data-Lake-Stack", "Data Lake", "Data-Lake"],
-      "kapitel": ["F"],
+      "kapitel": ["E"],
       "siehe": ["minio", "nessie", "spark", "jupyter"]
     },
     {
@@ -498,7 +498,7 @@
       "kurz": "Objektspeicher, der wie Amazon S3 funktioniert – ein Ablageort für Dateien jeder Größe.",
       "datenkrake": "Speicherschicht des Data Lakes, z. B. für Rohdaten und Modelldateien.",
       "treffer": ["MinIO"],
-      "kapitel": ["F"],
+      "kapitel": ["E"],
       "siehe": ["data-lake"]
     },
     {
@@ -508,7 +508,7 @@
       "kurz": "Versionsverwaltung für Datentabellen – wie Git, nur für Daten.",
       "datenkrake": "Merkt sich im Data Lake, welcher Tabellenstand wann galt.",
       "treffer": ["Nessie"],
-      "kapitel": ["F"],
+      "kapitel": ["E"],
       "siehe": ["data-lake"]
     },
     {
@@ -518,7 +518,7 @@
       "kurz": "Framework, das große Datenmengen auf viele Rechenkerne oder Rechner verteilt verarbeitet.",
       "datenkrake": "Rechenmotor des Data Lakes, gesteuert aus Jupyter.",
       "treffer": ["Spark"],
-      "kapitel": ["F"],
+      "kapitel": ["E"],
       "siehe": ["jupyter", "data-lake"]
     },
     {
@@ -528,7 +528,7 @@
       "kurz": "Notebook im Browser, in dem Code, Ergebnisse, Diagramme und Erklärtext zusammen stehen.",
       "datenkrake": "Hier wertet ihr die exportierten Daten aus und vergleicht ML-Verfahren.",
       "treffer": ["Jupyter"],
-      "kapitel": ["F", "G"],
+      "kapitel": ["E", "F"],
       "siehe": ["spark"]
     },
     {
@@ -538,7 +538,7 @@
       "kurz": "Verteiltes Streaming-System für sehr große Datenmengen in Echtzeit.",
       "datenkrake": "Wird nicht eingesetzt – MQTT reicht für die Datenmengen der Modellanlage. Gut als Vergleich: Wann bräuchte man so etwas?",
       "treffer": ["Kafka"],
-      "kapitel": ["F"],
+      "kapitel": ["E"],
       "siehe": ["mqtt"]
     },
     {
@@ -548,7 +548,7 @@
       "kurz": "Automatisches Erkennen von Messwerten, die deutlich vom Normalverhalten abweichen.",
       "datenkrake": "Ziel des ganzen Projekts: Klingt die Anlage ungewöhnlich, wird eine Anomalie gemeldet und die Agentenkette reagiert.",
       "treffer": ["Anomalieerkennung", "Anomalie-Erkennung", "Anomalie-Detektor", "Anomalien", "Anomalie"],
-      "kapitel": ["G"],
+      "kapitel": ["F"],
       "siehe": ["anomalie-poller", "fft"]
     },
     {
@@ -558,7 +558,7 @@
       "kurz": "Eingangsgröße für ein ML-Modell, also eine messbare Eigenschaft, z. B. die Lautstärke in einem Frequenzband.",
       "datenkrake": "Bei der Akustik z. B. FFT-Bänder und peak_db.",
       "treffer": ["Feature", "Features", "Feature-Store"],
-      "kapitel": ["G"],
+      "kapitel": ["F"],
       "siehe": ["label"]
     },
     {
@@ -568,7 +568,7 @@
       "kurz": "Die „richtige Antwort“ zu einem Trainingsbeispiel, z. B. gut oder schlecht.",
       "datenkrake": "Akustikmessungen werden mit gut/schlecht gelabelt, damit ein Modell daraus lernen kann.",
       "treffer": ["Label", "Labels"],
-      "kapitel": ["G"],
+      "kapitel": ["F"],
       "siehe": ["feature", "trainingsdaten"]
     },
     {
@@ -578,7 +578,7 @@
       "kurz": "Beispieldaten, aus denen ein Modell lernt. Getestet wird mit anderen Daten, die es noch nicht kennt.",
       "datenkrake": "Kommen aus der MariaDB (CSV-Export) und werden lokal oder in Jupyter verarbeitet.",
       "treffer": ["Trainingsdaten", "Training"],
-      "kapitel": ["G"],
+      "kapitel": ["F"],
       "siehe": ["overfitting"]
     },
     {
@@ -588,7 +588,7 @@
       "kurz": "Ein Modell lernt die Trainingsdaten auswendig, statt das Muster dahinter – und versagt bei neuen Daten.",
       "datenkrake": "Typisches Risiko bei Entscheidungsbäumen und wenigen Messdaten.",
       "treffer": ["Overfitting", "overfitting"],
-      "kapitel": ["G"],
+      "kapitel": ["F"],
       "siehe": ["trainingsdaten", "entscheidungsbaum"]
     },
     {
@@ -598,7 +598,7 @@
       "kurz": "ML-Aufgabe, bei der jedes Beispiel einer Klasse zugeordnet wird, z. B. „gut“ oder „schlecht“.",
       "datenkrake": "Die Akustikbewertung gut/schlecht ist eine Klassifikation.",
       "treffer": ["Klassifikation"],
-      "kapitel": ["G"],
+      "kapitel": ["F"],
       "siehe": ["regression", "label"]
     },
     {
@@ -608,7 +608,7 @@
       "kurz": "Lineare Regression sagt eine Zahl vorher. Logistische Regression berechnet trotz des Namens eine Wahrscheinlichkeit für eine Klasse.",
       "datenkrake": "Beide stehen im Vergleich der ML-Verfahren als gut erklärbare Einstiegsmodelle.",
       "treffer": ["Lineare Regression", "Logistische Regression", "Regression"],
-      "kapitel": ["G"],
+      "kapitel": ["F"],
       "siehe": ["klassifikation"]
     },
     {
@@ -616,9 +616,9 @@
       "begriff": "Entscheidungsbaum",
       "kategorie": "Machine Learning",
       "kurz": "Modell aus vielen Wenn-dann-Fragen, die wie ein Baum verzweigen. Gut nachvollziehbar.",
-      "datenkrake": "Teil des Verfahrensvergleichs in Kapitel G.",
+      "datenkrake": "Teil des Verfahrensvergleichs in Kapitel F.",
       "treffer": ["Entscheidungsbaum", "Entscheidungsbäume"],
-      "kapitel": ["G"],
+      "kapitel": ["F"],
       "siehe": ["overfitting"]
     },
     {
@@ -628,7 +628,7 @@
       "kurz": "k-nächste-Nachbarn: Ein neuer Wert bekommt die Klasse, die die meisten seiner k ähnlichsten Beispiele haben.",
       "datenkrake": "Teil des Verfahrensvergleichs. Vorsicht: Merkmale müssen vorher skaliert werden.",
       "treffer": ["kNN"],
-      "kapitel": ["G"],
+      "kapitel": ["F"],
       "siehe": ["klassifikation"]
     },
     {
@@ -636,9 +636,9 @@
       "begriff": "Naiver Bayes",
       "kategorie": "Machine Learning",
       "kurz": "Schnelles Wahrscheinlichkeitsmodell, das „naiv“ annimmt, alle Merkmale seien voneinander unabhängig.",
-      "datenkrake": "Teil des Verfahrensvergleichs in Kapitel G.",
+      "datenkrake": "Teil des Verfahrensvergleichs in Kapitel F.",
       "treffer": ["Naiver Bayes", "Naive Bayes"],
-      "kapitel": ["G"],
+      "kapitel": ["F"],
       "siehe": ["klassifikation"]
     },
     {
@@ -648,7 +648,7 @@
       "kurz": "Verfahren zur Anomalie-Erkennung: Viele Zufallsbäume schneiden die Daten zufällig auf. Ausreißer sind nach wenigen Schnitten allein, normale Punkte erst nach vielen.",
       "datenkrake": "Workflow 7 in n8n trainiert ihn auf den gut-Messungen, der Anomalie-Poller kann ihn statt der Faustregel nutzen.",
       "treffer": ["Isolation Forest"],
-      "kapitel": ["G"],
+      "kapitel": ["F"],
       "siehe": ["anomalie-poller", "entscheidungsbaum"]
     },
     {
@@ -658,7 +658,7 @@
       "kurz": "Long Short-Term Memory: neuronales Netz mit Gedächtnis für Folgen. Es merkt sich, was in den letzten Schritten passiert ist.",
       "datenkrake": "Workflow 8 sagt aus den letzten 10 Zykluszeiten die nächste voraus. Große Abweichungen deuten auf Verschleiß.",
       "treffer": ["LSTM"],
-      "kapitel": ["G"],
+      "kapitel": ["F"],
       "siehe": ["neuronales-netz"]
     },
     {
@@ -668,7 +668,7 @@
       "kurz": "Modell aus vielen verknüpften Rechenknoten, das komplexe Muster aus Beispielen lernt.",
       "datenkrake": "Grundlage von YOLO und der Akustik-KI auf dem Arduino.",
       "treffer": ["Neuronale Netze", "neuronale Netze", "Neuronales Netz", "neuronales Netz"],
-      "kapitel": ["G"],
+      "kapitel": ["F"],
       "siehe": ["yolo", "inferenz"]
     },
     {
@@ -678,7 +678,7 @@
       "kurz": "Das Anwenden eines fertig trainierten Modells auf neue Daten, also das eigentliche „Vorhersagen“.",
       "datenkrake": "Der Arduino UNO Q kann Inferenz direkt am Mikrofon rechnen. Später sollen seine Ergebnisse den Anomalie-Poller ersetzen.",
       "treffer": ["KI-Inferenz", "Inferenz", "Inferenz-Events"],
-      "kapitel": ["G"],
+      "kapitel": ["F"],
       "siehe": ["edge"]
     },
     {
@@ -688,7 +688,7 @@
       "kurz": "Programm, das mit einem Sprachmodell selbstständig entscheidet, welche Werkzeuge es nutzt, um ein Ziel zu erreichen.",
       "datenkrake": "Es gibt Orchestrator-, DB-, Report- und Wartungs-Agent, gebaut als n8n-Workflows. Sie arbeiten über A2A und LAP zusammen, Claude Desktop kommt per MCP an die Daten.",
       "treffer": ["KI-Agenten", "KI-Agent", "Agentensystem", "Agentenkette"],
-      "kapitel": ["H"],
+      "kapitel": ["G"],
       "siehe": ["harness", "orchestrator", "llm"]
     },
     {
@@ -698,7 +698,7 @@
       "kurz": "Large Language Model: KI, die mit riesigen Textmengen trainiert wurde und Text versteht und erzeugt.",
       "datenkrake": "Wahlweise Claude (Cloud) oder ein lokales Modell über LM Studio.",
       "treffer": ["LLMs", "LLM", "Sprachmodelle", "Sprachmodell", "Sprachmodells"],
-      "kapitel": ["H"],
+      "kapitel": ["G"],
       "siehe": ["lm-studio", "ki-agent"]
     },
     {
@@ -708,7 +708,7 @@
       "kurz": "Programm, mit dem man Sprachmodelle auf dem eigenen Rechner laufen lässt – ohne Cloud.",
       "datenkrake": "Stellt den Agenten ein lokales LLM bereit (Standard: Port 1234). Keine Daten verlassen das Schulnetz.",
       "treffer": ["LM Studio"],
-      "kapitel": ["H"],
+      "kapitel": ["G"],
       "siehe": ["llm"]
     },
     {
@@ -718,7 +718,7 @@
       "kurz": "Die Schleife um ein Sprachmodell: LLM aufrufen, gewünschtes Werkzeug ausführen, Ergebnis zurückgeben, merken – und wieder von vorn.",
       "datenkrake": "In n8n sieht man den Harness: Auslöser, Werkzeug-Knoten, Verzweigungen und optional ein KI-Agent-Knoten mit Sprachmodell.",
       "treffer": ["Harness"],
-      "kapitel": ["H"],
+      "kapitel": ["G"],
       "siehe": ["ki-agent", "tool"]
     },
     {
@@ -728,7 +728,7 @@
       "kurz": "Funktion, die ein Sprachmodell aufrufen darf, z. B. „Datenbank abfragen“. Das Modell entscheidet, wann.",
       "datenkrake": "Der MCP-Server bietet z. B. get_stats() an: Kennzahlen je Label.",
       "treffer": ["MCP-Werkzeuge", "Tools", "Tool"],
-      "kapitel": ["H"],
+      "kapitel": ["G"],
       "siehe": ["mcp", "harness"]
     },
     {
@@ -738,7 +738,7 @@
       "kurz": "Die Eingabe bzw. Anweisung an ein Sprachmodell.",
       "datenkrake": "In der Agenten-Konsole schreibt ihr Prompts an den DB-Agent. Im Workflow steht dessen Systemprompt im KI-Agent-Knoten.",
       "treffer": ["Prompts", "Prompt"],
-      "kapitel": ["H"],
+      "kapitel": ["G"],
       "siehe": ["llm"]
     },
     {
@@ -748,7 +748,7 @@
       "kurz": "Protokoll, das ein Sprachmodell mit Werkzeugen, Daten und Prompt-Vorlagen verbindet – die „vertikale“ Kante.",
       "datenkrake": "Claude Desktop greift über einen lokalen MCP-Server auf die MariaDB zu.",
       "treffer": ["MCP-Server", "MCP"],
-      "kapitel": ["H"],
+      "kapitel": ["G"],
       "siehe": ["tool", "a2a", "lap"]
     },
     {
@@ -758,7 +758,7 @@
       "kurz": "Protokoll, über das eigenständige Agenten miteinander sprechen und sich Aufgaben übergeben – die „horizontale“ Kante.",
       "datenkrake": "Der Orchestrator meldet Ergebnisse per A2A (JSON-RPC message/send) an den Report-Agent. Die Agenten-Konsole spricht ebenfalls A2A.",
       "treffer": ["A2A"],
-      "kapitel": ["H"],
+      "kapitel": ["G"],
       "siehe": ["agent-card", "orchestrator", "mcp"]
     },
     {
@@ -768,7 +768,7 @@
       "kurz": "Protokoll, das einen Agenten mit einem physischen Gerät verbindet – mit Reservierung und Sicherheitsabfrage vor jeder Aktion.",
       "datenkrake": "Der Wartungs-Agent ist ein LAP-Instrument. Vor jeder Aktion verlangt er eine ausdrückliche Bestätigung (Safety-Fence).",
       "treffer": ["LAP"],
-      "kapitel": ["H"],
+      "kapitel": ["G"],
       "siehe": ["a2a", "mcp"]
     },
     {
@@ -778,7 +778,7 @@
       "kurz": "„Visitenkarte“ eines A2A-Agenten im JSON-Format: Name, Adresse und welche Skills er kann.",
       "datenkrake": "Jeder A2A-Agent zeigt seine Card unter …/webhook/dk/<agent>/agent-card. Die Werkzeuge-Seite liest sie direkt ab – gut zum Testen mit curl.",
       "treffer": ["Agent Cards", "Agent Card"],
-      "kapitel": ["H"],
+      "kapitel": ["G"],
       "siehe": ["a2a"]
     },
     {
@@ -788,7 +788,7 @@
       "kurz": "Agent, der eine Aufgabe zerlegt und die Teile an spezialisierte Agenten verteilt – wie ein Dirigent.",
       "datenkrake": "Workflow 5 in n8n: arbeitet neue Anomalien ab, steuert das Wartungsgerät per LAP und meldet per A2A an den Report-Agent.",
       "treffer": ["Orchestrator-Agent", "Orchestrator"],
-      "kapitel": ["H"],
+      "kapitel": ["G"],
       "siehe": ["a2a", "ki-agent"]
     },
     {
@@ -798,7 +798,7 @@
       "kurz": "Werkzeug, in dem man Abläufe aus Knoten und Pfeilen zusammenklickt. Ein Ablauf heißt Workflow, jeder Knoten ist ein Schritt, z. B. Datenbank lesen, entscheiden oder ein Sprachmodell fragen.",
       "datenkrake": "Alle Agenten laufen als Workflows in n8n auf dem Raspberry (Port 5678). In der n8n-Werkstatt baut ihr auf dem eigenen Laptop eigene Abläufe.",
       "treffer": ["n8n-Workflows", "n8n-Workflow", "n8n-Werkstatt", "n8n"],
-      "kapitel": ["H", "G"],
+      "kapitel": ["G", "F"],
       "siehe": ["ki-agent", "harness"]
     },
     {
@@ -808,7 +808,7 @@
       "kurz": "Dienst, der in festen Abständen nachsieht, ob es Neues gibt („pollen“), statt auf eine Meldung zu warten.",
       "datenkrake": "Workflow 1 in n8n: prüft alle 15 Sekunden die Akustikdaten (Faustregel oder Isolation Forest) und schreibt Treffer in audio_anomalien – das löst die Agentenkette aus.",
       "treffer": ["Anomalie-Poller", "anomalie_poller", "Poller"],
-      "kapitel": ["G", "H"],
+      "kapitel": ["F", "G"],
       "siehe": ["anomalie", "orchestrator"]
     },
     {
@@ -818,7 +818,7 @@
       "kurz": "Geheimer Schlüssel, mit dem sich ein Programm bei einer Schnittstelle ausweist. Gehört nie in öffentlichen Code.",
       "datenkrake": "Nötig für Cloud-LLMs. Lokale Modelle über LM Studio brauchen meist keinen.",
       "treffer": ["API-Key", "API-Keys"],
-      "kapitel": ["H"],
+      "kapitel": ["G"],
       "siehe": ["llm"]
     }
   ]

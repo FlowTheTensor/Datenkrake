@@ -1,8 +1,8 @@
-<img align="right" src="../Images/krake_klein.jpg" alt="Datenkrake Logo" width="120">
+<img align="right" src="../Images/krake_klein.png" alt="Datenkrake Logo" width="120">
 
 # Datenkrake-IoT-Stack fuer Raspberry Pi
 
-Dieser Ordner enthaelt den zentralen IoT-Stack der Datenkrake. Auf dem Raspberry Pi werden MQTT, MariaDB, InfluxDB, Node-RED, Grafana, die Weboberflaeche, der Historian und der OPC-UA-Demoserver als Docker-Container betrieben.
+Dieser Ordner enthaelt den zentralen IoT-Stack der Datenkrake. Auf dem Raspberry Pi werden MQTT, MariaDB, InfluxDB (Historian), Node-RED, Grafana, Forgejo, n8n, die Weboberflaeche und der OPC-UA-Demoserver als Docker-Container betrieben.
 
 ## Voraussetzungen
 
@@ -82,7 +82,7 @@ Alle Container sind im Docker-Netzwerk `iot-net` verbunden.
 | `mqtt` | `mqtt-broker` | `1883`, `9001` | Mosquitto MQTT-Broker und MQTT-WebSockets |
 | `db` | `mqtt-sql` | `3306` | MariaDB fuer Audio-, PLC- und Agentensystemdaten |
 | `subscriber` | `mqtt-subscriber` | keine | Speichert MQTT-Nachrichten in MariaDB |
-| `web` | `web-server` | `80` | Apache/PHP-Weboberflaeche und Leitstand |
+| `web` | `web-server` | `80` | Apache/PHP: Webseite fuer den Unterricht, digitaler Zwilling, Datenuebersichten |
 | `historian` | `historian` | `8086` | InfluxDB fuer Zeitreihen |
 | `historian_bridge` | `historian-bridge` | keine | Schreibt MQTT-Messwerte nach InfluxDB |
 | `grafana` | `grafana` | `3000` | Dashboards fuer InfluxDB-Daten |

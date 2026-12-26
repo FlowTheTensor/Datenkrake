@@ -1,4 +1,4 @@
-# Kapitel B · Theoretischer Unterbau: CRISP-DM
+# Kapitel B · CRISP-DM
 
 [← Übersicht](README.md)
 
@@ -24,18 +24,18 @@ Ausbaustufe 0, nur der Browser.
 
 ## Zeitbedarf und Ablauf
 
-1 DS, gut als Einstieg vor den Kapiteln C–H und als Rückblick am Ende.
+1 DS, gut als Einstieg vor den Kapiteln C–G und als Rückblick am Ende.
 
 | Phase | Dauer | Inhalt |
 | --- | --- | --- |
 | Einstieg | 10 min | Frage an die Klasse: „Woran merkt ein Instandhalter, dass mit einer Maschine etwas nicht stimmt?“ |
-| Erarbeitung | 35 min | Kapitel B lesen, Phasen der Datenkrake zuordnen (Aufgabe unten) |
+| Erarbeitung | 35 min | Startseite oder Kapitel B lesen, Zuordnungsaufgabe auf der Startseite lösen |
 | Sicherung | 25 min | Kreislauf an der Tafel, Rückwege einzeichnen |
 | Transfer | 20 min | eigenes Datenprojekt skizzieren (z. B. Energieverbrauch der Werkstatt) |
 
 ## Aufgaben und Musterlösungen
 
-### Lernpfad „Erster Überblick“, Schritt 1: Warum gibt es die Datenkrake?
+### Warum gibt es die Datenkrake?
 
 > Formuliert in einem Satz, welches Problem die Datenkrake lösen soll.
 
@@ -46,7 +46,7 @@ erkennen**, damit gewartet werden kann, bevor etwas ausfällt.
 Gute Antworten nennen das *Ziel* (früh erkennen, Ausfall vermeiden) und nicht
 nur die *Technik* („Daten sammeln“).
 
-### Lernpfad „Datenanalyst“, Schritt 1: Erst die Frage, dann die Daten
+### Erst die Frage, dann die Daten
 
 > Ordnet jeder CRISP-DM-Phase einen konkreten Schritt der Datenkrake zu. In welcher Phase steckt ihr gerade?
 
@@ -63,7 +63,7 @@ nur die *Technik* („Daten sammeln“).
 begründete Einordnung. Bei der Arbeit an Node-RED-Flows ist das meist Data
 Understanding oder Data Preparation.
 
-### Kapitel B: Arbeitsauftrag unter dem Ablauf
+### Zusatzaufgabe zu den Lernsimulationen (steht nicht auf der Seite)
 
 > Die Lernsimulationen zu Geräuschen verwenden dieselben Schritte wie der Audio-Anomalieerkenner auf dem Arduino UNO Q. Sucht je ein Beispiel dafür, dass man aus einer späteren Phase in eine frühere zurückspringen muss.
 

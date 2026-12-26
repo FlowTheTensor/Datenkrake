@@ -1,4 +1,4 @@
-<img align="right" src="../Images/krake_klein.jpg" alt="Datenkrake Logo" width="120">
+<img align="right" src="../Images/krake_klein.png" alt="Datenkrake Logo" width="120">
 
 # OPC-UA-Dokumentation der Modellanlage
 
@@ -20,7 +20,7 @@ Stand der Exporte: `2026-08-05`
 | Palettenlager 1 | `Palettenlager1.txt` | `192.168.36.2:4840` | 200 |
 | Rohlager Dosen | `Rohlager Dosen.txt` | `192.168.36.3:4840` | 198 |
 | Abfüllen | `Abfüllen.txt` | `192.168.36.4:4840` | 191 |
-| Qualität Kamera | `Qualitaet Kamera.txt` | `192.168.36.5:4840` | 210 |
+| Qualität Kamera | `Qualität Kamera.txt` | `192.168.36.5:4840` | 210 |
 | Handling Saugarm | `Handling Saugarm.txt` | `192.168.36.6:4840` | 194 |
 | Presse | `Presse.txt` | `192.168.36.7:4840` | 186 |
 | Palettenlager 2 | `Palettenlager2.txt` | `192.168.36.8:4840` | 200 |

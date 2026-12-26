@@ -43,7 +43,7 @@ Ein Sprint umfasst 3–4 Unterrichtsblöcke.
 
 ## Aufgaben und Musterlösungen
 
-### Lernpfad „Automatisierer“, Schritt 7: Selbst verbessern
+### Selbst verbessern
 
 > Stellt im Backlog ein Issue ein: Was würdet ihr am Abgriff eurer Station verbessern? Formuliert Akzeptanzkriterien.
 

@@ -1,102 +1,12 @@
 <section class="theme-section" id="thema-crispdm" aria-labelledby="thema-crispdm-heading">
   <div class="theme-head">
     <div class="theme-letter bg-plum">B</div>
-    <div><h2 id="thema-crispdm-heading">Theoretischer Unterbau: CRISP-DM</h2>
+    <div><h2 id="thema-crispdm-heading">CRISP-DM</h2>
     <div class="eyebrow">Vorgehensmodell dieses Projekts</div></div>
   </div>
-  <div class="info-box crispdm">
-    Der gesamten Datenkrake liegt <b>CRISP-DM</b> (Cross-Industry Standard Process for Data Mining)
-    zugrunde: ein Kreislauf aus sechs Phasen, der hier direkt an echten Akustik- und SPS-Daten
-    durchlaufen wird — nicht nur als Theorie, sondern als laufendes System.
-  </div>
+  <p class="hero-lead">In der Datenkrake arbeitet ihr nach <b>CRISP-DM</b>, kurz für <i>Cross-Industry Standard Process for
+  Data Mining</i>. Es teilt jedes Datenprojekt in sechs Phasen, egal ob es um Geräusche, Bilder oder Messwerte einer
+  Anlage geht.</p>
+  <div data-einfuegen="content/crispdm-phasen.html"></div>
   <a class="vertiefung-link" href="projektweg.html">→ Zum Projektweg: die sechs Phasen im eigenen Projekt durchlaufen</a>
-  <img class="crisp-dm-figure" src="crisp-dm.svg" alt="CRISP-DM-Zyklus der Datenkrake: sechs Phasen von Business Understanding bis Deployment im Kreis um die zentralen Datenquellen audio_spectrum und plc_telemetry">
-  <div class="panel">
-    <div class="panel-head"><h2>Die sechs Phasen Schritt für Schritt</h2></div>
-    <!-- Ablauf: links die Phasen, daneben je Datenart eine Spur.
-         .cd-ton ist die Spur Geräusche, .cd-video die Spur Video. Die Zeile kommt aus cd-p1 bis cd-p6. -->
-    <div class="cd-rahmen"><div class="cd-ablauf">
-      <div class="cd-kopf cd-kopf-phase">Phase</div>
-      <div class="cd-kopf cd-kopf-ton">🔊 Geräusche</div>
-      <div class="cd-kopf cd-kopf-video">🎥 Video</div>
-      <div class="cd-phase cd-p1">
-        <span class="cd-nr" aria-hidden="true">1</span>
-        <div><h3>Business Understanding</h3><p>Warum überwachen wir Akustik- und SPS-Daten überhaupt?</p></div>
-      </div>
-      <div class="cd-feld cd-ton cd-p1"><p>Läuft der Motor gesund, oder bahnt sich ein Schaden an?</p></div>
-      <div class="cd-feld cd-video cd-p1"><p>Wie lange braucht eine Palette auf dem Band?</p></div>
-
-      <div class="cd-phase cd-p2">
-        <span class="cd-nr" aria-hidden="true">2</span>
-        <div><h3>Data Understanding</h3><p>Audio-Spektren und PLC-Tags über MQTT/OPC-UA sichten.</p></div>
-      </div>
-      <div class="cd-feld cd-ton cd-p2"><p>Motorgeräusche aufnehmen und anhören. Wie klingt der Normalbetrieb?</p></div>
-      <div class="cd-feld cd-video cd-p2"><p>Paletten auf dem Band filmen und in den Bildern mit Rahmen markieren.</p></div>
-
-      <div class="cd-phase cd-p3">
-        <span class="cd-nr" aria-hidden="true">3</span>
-        <div><h3>Data Preparation</h3><p>Werte bereinigen, normalisieren, in MariaDB/Historian ablegen.</p></div>
-      </div>
-      <div class="cd-feld cd-ton cd-sim cd-p3">
-        <img src="Lernsimulationen/vorschau/datenvorverarbeitung.jpg" alt="Ausschnitt der Lernsimulation: Motorgeräusch mit verschiebbarem Fenster und Klangbild" loading="lazy" width="960" height="540">
-        <div class="cd-marke">Phase 3 · Lernsimulation</div>
-        <h4>Datenvorverarbeitung: Geräusche</h4>
-        <p>Aus dem Geräusch werden Zahlen: abtasten, in Fenster schneiden, mit der FFT Töne finden, Mel-Bänder und MFCC bilden, alles auf eine Skala bringen.</p>
-        <a class="cd-knopf" href="Lernsimulationen/datenvorverarbeitung/index.html#audio" target="_blank" rel="noopener">Datenvorverarbeitung öffnen ↗</a>
-      </div>
-      <div class="cd-feld cd-video cd-sim cd-p3">
-        <img src="Lernsimulationen/vorschau/datenvorverarbeitung-video.jpg" alt="Ausschnitt der Lernsimulation: ein Kernel wandert über das Bild der Datenkrake und findet Kanten" loading="lazy" width="960" height="540">
-        <div class="cd-marke">Phase 3 · Lernsimulation</div>
-        <h4>Datenvorverarbeitung: Bilder</h4>
-        <p>Aus dem Kamerabild werden Zahlen: Pixel, Helligkeit, Kernel, Bildgröße. Am Ende steht genau das, was in das neuronale Netz hineingeht.</p>
-        <a class="cd-knopf" href="Lernsimulationen/datenvorverarbeitung/index.html#video" target="_blank" rel="noopener">Bild-Vorverarbeitung öffnen ↗</a>
-      </div>
-
-      <div class="cd-phase cd-p4">
-        <span class="cd-nr" aria-hidden="true">4</span>
-        <div><h3>Modeling</h3><p>ML-Verfahren vergleichen (Arduino UNO Q, Data-Lake-Stack).</p></div>
-      </div>
-      <div class="cd-feld cd-ton cd-sim cd-oben cd-p4">
-        <img src="Lernsimulationen/vorschau/anomalieerkennung.jpg" alt="Ausschnitt der Lernsimulation: sieben Verfahren beurteilen dasselbe Motorgeräusch" loading="lazy" width="960" height="540">
-        <div class="cd-marke">Phase 4 · Lernsimulation, Thema 1 bis 6</div>
-        <h4>Anomalieerkennung: Verfahren</h4>
-        <p>Sieben Verfahren lernen, wie der Normalbetrieb klingt, und beurteilen dasselbe Geräusch.</p>
-      </div>
-      <div class="cd-feld cd-video cd-sim cd-oben cd-p4">
-        <img src="Lernsimulationen/vorschau/objekterkennung.jpg" alt="Ausschnitt der Lernsimulation: YOLO rahmt Krake, Palette und Dose auf dem Band ein" loading="lazy" width="960" height="540">
-        <div class="cd-marke">Phase 4 · Lernsimulation, Thema 1 bis 10</div>
-        <h4>Objekterkennung: CNN, FOMO und YOLO</h4>
-        <p>Ein kleines neuronales Netz findet Krake, Palette und Dose im Bild. Man sieht jeder Schicht bei der Arbeit zu.</p>
-      </div>
-
-      <div class="cd-phase cd-p5">
-        <span class="cd-nr" aria-hidden="true">5</span>
-        <div><h3>Evaluation</h3><p>Den Anomalie-Detektor gegen reale Messwerte prüfen.</p></div>
-      </div>
-      <div class="cd-feld cd-ton cd-sim cd-unten cd-p5">
-        <div class="cd-marke">Phase 5 · dieselbe Lernsimulation, Thema 7</div>
-        <h4>Anomalieerkennung: Score und Schwelle</h4>
-        <p>Fehlalarm oder zu spät? Schwelle und Glättung einstellen und das Ergebnis bewerten.</p>
-        <a class="cd-knopf" href="Lernsimulationen/anomalieerkennung/index.html" target="_blank" rel="noopener">Anomalieerkennung öffnen ↗</a>
-      </div>
-      <div class="cd-feld cd-video cd-sim cd-unten cd-p5">
-        <div class="cd-marke">Phase 5 · dieselbe Lernsimulation, Thema 11</div>
-        <h4>Objekterkennung: Wie gut ist das Modell?</h4>
-        <p>Sitzt der Rahmen? Fehlalarm oder übersehen? Und ist der Arduino schnell genug für das Band?</p>
-        <a class="cd-knopf" href="Lernsimulationen/objekterkennung/index.html" target="_blank" rel="noopener">Objekterkennung öffnen ↗</a>
-      </div>
-
-      <div class="cd-phase cd-p6">
-        <span class="cd-nr" aria-hidden="true">6</span>
-        <div><h3>Deployment</h3><p>Orchestrator-Agent delegiert per LAP an den Wartungs-Agent.</p></div>
-      </div>
-      <div class="cd-feld cd-ton cd-p6"><p>Der Audio-Anomalieerkenner hört auf dem Arduino UNO Q dauerhaft mit.</p></div>
-      <div class="cd-feld cd-video cd-p6"><p>Der Palettendetektor misst Durchlaufzeiten auf einem zweiten Arduino UNO Q. Er wird noch ausgebaut.</p></div>
-
-      <!-- Pfeil von Phase 6 zurück zu Phase 1 -->
-      <div class="cd-schleife" role="img" aria-label="Pfeil von Phase 6 zurück zu Phase 1"><span aria-hidden="true">und wieder von vorne</span></div>
-    </div></div>
-    <p class="cd-kreislauf">↻ Danach geht es von vorne los: Was Evaluation und Deployment zeigen, führt zurück zu Phase 1 oder 2.</p>
-    <div class="chart-note"><b>Arbeitsauftrag:</b> Die Lernsimulationen zu Geräuschen verwenden dieselben Schritte wie der Audio-Anomalieerkenner auf dem Arduino UNO Q. Sucht je ein Beispiel dafür, dass man aus einer späteren Phase in eine frühere zurückspringen muss.</div>
-  </div>
 </section>

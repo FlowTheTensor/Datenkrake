@@ -8,17 +8,16 @@
     'content/thema-crispdm.html',  // B
     'content/thema-e.html',        // C
     'content/thema-b.html',        // D
-    'content/thema-d.html',        // E
-    'content/thema-c.html',        // F
-    'content/thema-ml.html',       // G
-    'content/thema-a.html'         // H
+    'content/thema-c.html',        // E
+    'content/thema-ml.html',       // F
+    'content/thema-a.html'         // G
   ];
   const SEITEN = {
     start:     { inhalt: [['mainContent', 'content/crispdm-start.html']], skripte: ['crispdm-start.js'] },
-    projektweg: { inhalt: [['mainContent', 'content/projektweg.html'], ['mainContent', 'content/hero.html'], ['mainContent', 'content/lernpfade.html']],
-                 skripte: ['projektweg.js', 'lernpfade.js'] },
+    projektweg: { inhalt: [['mainContent', 'content/projektweg.html'], ['mainContent', 'content/hero.html']],
+                 skripte: ['projektweg.js'] },
     kapitel:   { inhalt: KAPITEL.map((pfad) => ['mainContent', pfad]),
-                 skripte: ['lernpfade.js', 'kapitel.js'] },
+                 skripte: ['kapitel.js'] },
     quiz:      { inhalt: [['mainContent', 'content/quiz.html']], skripte: [] },
     glossar:   { inhalt: [['mainContent', 'content/glossar.html']], skripte: [] },
     werkzeuge: { inhalt: [['mainContent', 'content/werkzeuge.html']], skripte: [] }
@@ -39,6 +38,17 @@
     fragments.forEach(([targetId], i) => {
       document.getElementById(targetId).insertAdjacentHTML('beforeend', texte[i]);
     });
+
+    // Bausteine, die auf mehreren Seiten stehen: <div data-einfuegen="content/….html"></div>
+    await Promise.all([...document.querySelectorAll('[data-einfuegen]')].map(async (platz) => {
+      const response = await fetch(platz.dataset.einfuegen, { cache: 'no-cache' });
+      if (!response.ok) {
+        throw new Error(`${platz.dataset.einfuegen}: ${response.status}`);
+      }
+      platz.innerHTML = await response.text();
+    }));
+
+    window.zeichneFarbschemaKnoepfe();
 
     document.querySelectorAll('.topnav a[data-seite]').forEach((a) => {
       if (a.dataset.seite === seite) a.setAttribute('aria-current', 'page');

@@ -1,41 +1,44 @@
-<img align="right" src="Images/krake_klein.jpg" alt="Datenkrake Logo" width="120">
+<img align="right" src="Images/krake_klein.png" alt="Datenkrake Logo" width="120">
 
-# Übersichtsseite für den Unterricht, mit der die Schüler arbeiten können, findet man unter [https://flowthetensor.github.io/Datenkrake/](https://flowthetensor.github.io/Datenkrake/)
+# Datenkrake: Industrie 4.0 mit KI-Agenten
 
-Diese wird auch angezeigt, wenn man datenkrake.local im Browser aufruft, sobald alles auf dem Raspberry läuft.
+Die Datenkrake sammelt Geräusche, Bilder und Messwerte einer Modellanlage. Modelle erkennen darin
+Auffälligkeiten, und KI-Agenten helfen beim Auswerten. Das Projekt ist für den Unterricht an der
+Jakob-Preh-Schule Bad Neustadt entstanden und lässt sich auch ohne eigene Anlage nutzen.
 
-# Digitaler Zwilling mit Live-Mitschnitt-Demo [https://flowthetensor.github.io/Datenkrake/anlage-zwilling.html](https://flowthetensor.github.io/Datenkrake/anlage-zwilling.html)
+![Übersicht der Datenkrake: Modellanlage mit zehn SPS, zwei Arduino UNO Q für Geräusche und Kamerabilder, Raspberry Pi 5 mit den Diensten und ein Laptop mit KI-Assistent](Images/uebersicht.jpg)
 
-**Neu: 3D-Zwilling** [https://flowthetensor.github.io/Datenkrake/anlage-zwilling-3d.html](https://flowthetensor.github.io/Datenkrake/anlage-zwilling-3d.html) – alle 10 Module der ETS-Modellanlage als Ring in 3D mit simuliertem Durchlauf, Zeitachse, RFID-Protokoll und Third-Person-Kamera. Auf beiden Seiten schaltet oben rechts **2D | 3D** zwischen den Ansichten um.
+## Direkt ausprobieren
 
-Auf GitHub Pages läuft der Zwilling als Demo mit einer aufgezeichneten Produktion. Auf dem Raspberry (`http://datenkrake.local/anlage-zwilling.html`) spielt er die echten Daten aus der Datenbank ab, wahlweise die der Produktion oder die der Stationsteams.
+| Seite | Inhalt |
+| --- | --- |
+| [**Startseite für den Unterricht**](https://flowthetensor.github.io/Datenkrake/) | CRISP-DM im Überblick, Auswahl Audio, Video oder Prozessdaten, Zuordnungsaufgabe |
+| [Projektweg](https://flowthetensor.github.io/Datenkrake/projektweg.html) | führt Teams selbstständig in sechs Phasen durch das Projekt |
+| [Infomaterial](https://flowthetensor.github.io/Datenkrake/kapitel.html) | sieben Kapitel A–G zum Nachschlagen, dazu [Quiz](https://flowthetensor.github.io/Datenkrake/quiz.html) und [Glossar](https://flowthetensor.github.io/Datenkrake/glossar.html) |
+| [Arduino UNO Q in 3D](https://flowthetensor.github.io/ArduinoDigZwilling/#unoq) | Simulation des Boards mit Pins, Bauteilen und einem Labor zum Stecken und Programmieren (eigenes Projekt, braucht Internet) |
+| [Digitaler Zwilling 2D](https://flowthetensor.github.io/Datenkrake/anlage-zwilling.html) | spielt eine aufgezeichnete Produktion ab |
+| [Digitaler Zwilling 3D](https://flowthetensor.github.io/Datenkrake/anlage-zwilling-3d.html) | alle zehn Module als Ring mit simuliertem Durchlauf, Zeitachse und RFID-Protokoll |
 
-# Für Lehrkräfte: [Ausbaustufen – was brauche ich mindestens?](AUSBAUSTUFEN.md)
+Dieselben Seiten liefert auch der Raspberry unter `http://datenkrake.local` aus, sobald dort alles läuft.
+Der 2D-Zwilling spielt dann die echten Daten aus der Datenbank ab, wahlweise die der Produktion oder die
+der Stationsteams.
 
-Eine eigene Modellanlage ist nicht nötig. Die Ausbaustufen zeigen, was vom reinen Browser bis zum vollen Agentensystem jeweils gebraucht wird und welche Kapitel damit möglich sind. Die [Handreichung](Handreichung/README.md) enthält zu jedem Kapitel Lernziele, Zeitbedarf, einen Ablaufvorschlag, Musterlösungen und Bewertungshinweise.
+## Für Lehrkräfte
 
-# Datenkrake - Übersicht
+- [**Ausbaustufen**](AUSBAUSTUFEN.md): Was brauche ich mindestens? Vom reinen Browser bis zum vollen
+  Agentensystem, mit den Kapiteln, die jeweils möglich sind.
+- [**Handreichung**](Handreichung/README.md): zu jedem Kapitel Lernziele, Zeitbedarf, Ablaufvorschlag,
+  Aufgaben mit Musterlösungen und Bewertungshinweise.
 
-IoT-Grundstack der Datenkrake sind Audioerfassung, MQTT, MariaDB und
-Web-Dashboard und eine industrielle SPS-Anbindung
-(OPC-UA/Node-RED), einen Operational Historian, einen Data-Lake-Stack
-sowie ein **Agentensystem**, gebaut als Workflows in n8n.
+## Überblick
+
+Zum Grundstack der Datenkrake gehören MQTT, MariaDB, eine Weboberfläche, die industrielle SPS-Anbindung
+(OPC-UA und Node-RED) und ein Operational Historian (InfluxDB mit Grafana). Dazu kommen ein Data-Lake-Stack
+auf einem eigenen Rechner und ein **Agentensystem**, gebaut als Workflows in n8n.
 
 Weiterentwickelt wird die Anlage im Unterricht **agil**: Stationsteams
 arbeiten mit Scrum light und einem Kanban-Board in Forgejo, das ebenfalls
 auf dem Raspberry läuft (siehe [Agiles Arbeiten](#agiles-arbeiten-scrum-light-und-kanban)).
-
-Die interaktive Dokumentation und der Live-Leitstand liegen in
-[`index.html`](Raspberry/web/index.html): Architekturdiagramme, Agenten-Konsole,
-Vergleich der ML-Verfahren, OPC-UA-Signaldokumentation der Modellanlage
-und ein Quiz zum Gelernten — jeweils mit Verweisen auf die zugehörigen
-Ordner im Repo.
-
-![Unterrichtsthemen der Datenkrake: Agentenprotokolle & KI-Integration, Machine Learning & Datenanalyse, Datenhaltung, Kommunikation & Industrie 4.0, Infrastruktur & Hardware](Images/unterrichtsthemen.svg)
-
-*Themen auf einen Blick — hier in fünf Blöcken gebündelt; der Leitstand
-(siehe unten) gliedert sie feiner in acht Kapitel A–H, zusätzlich mit
-„Agiles Arbeiten“, „CRISP-DM“ und „Datenerhebung“ als eigenen Kapiteln.*
 
 ## Zugrunde liegendes Vorgehensmodell: CRISP-DM
 
@@ -66,14 +69,14 @@ Business bzw. Data Understanding zurückfließen.*
 
 | Komponente | Mindestanforderung | Wofür |
 | --- | --- | --- |
-| **Raspberry Pi** | Modell 4/5, 4 GB RAM oder mehr, Raspberry Pi OS **64-Bit** | zentraler Edge-Server: Docker-Stack mit MQTT, MariaDB, InfluxDB, Node-RED, Forgejo, Web-Dashboard |
+| **Raspberry Pi** | Modell 4/5, 4 GB RAM oder mehr, Raspberry Pi OS **64-Bit** | zentraler Edge-Server: Docker-Stack mit MQTT, MariaDB, InfluxDB, Node-RED, Forgejo, n8n, Webseite |
 | **SD-Karte** | mind. 16 GB (mehr für längeres Logging) | Systemlaufwerk des Pi |
 | **SSD (M.2, passend zum Pi)** | empfohlen, z. B. per M.2-HAT/USB3 | InfluxDB schreibt sehr häufig kleine Datenpunkte; auf einer SD-Karte nutzt das die Flash-Zellen spürbar stärker ab und ist langsamer als auf einer SSD. Für Dauerbetrieb daher ratsam, zumindest für `Raspberry/historian/` und die Docker-Volumes |
 | **USB-Stick** | ab 16 GB, exFAT, Bezeichnung `DATENKRAKE`; am besten zwei im Wechsel | Datensicherung aller Arbeitsstände, siehe [Datensicherung](#datensicherung) |
 | **Internetverbindung** | für den Pi während der Installation | Docker-Installation, Image-Pull |
-| **Arduino UNO Q** | mit USB-Mikrofon/Webcam | Audio-Erfassung, FFT, lokale KI-Inferenz (Edge AI); Anschluss nur über PD-fähige Dockingstation, siehe Reihenfolge unten |
+| **Arduino UNO Q** | mit USB-Mikrofon/Webcam | Geräusche aufnehmen, Anomalieerkenner auf dem Board trainieren und live anwenden (Edge AI); Anschluss nur über PD-fähige Dockingstation, siehe Reihenfolge unten |
 | **SPS-Modellanlage** (optional) | z. B. S7-1500/ET200SP mit OPC-UA-Freigabe, 10 Stationen im Anlagen-Netz `192.168.36.0/24` | reale Prozesswerte via OPC-UA → Node-RED. Ohne echte Anlage bildet der mitgelieferte `opcua_demo_server` alle zehn Stationen nach und spielt echte Aufzeichnungen ab |
-| **Windows-/Linux-PC oder Laptop** | mit Claude Desktop | MCP-Client, Anzeige des Leitstands, Bedienung der Agenten-Konsole |
+| **Windows-/Linux-PC oder Laptop** | mit Claude Desktop | MCP-Client, Anzeige der Webseite, Bedienung der Agenten-Konsole |
 | **Optionaler zweiter Rechner** (Schulserver/Lehrer-PC) | mehrere GB freier RAM | eigenständiger Data-Lake-Stack (MinIO, Nessie, Spark/Jupyter) — bewusst **nicht** auf dem Pi, da deutlich ressourcenhungriger |
 | **LM Studio** (optional) | beliebiger Rechner mit genug RAM/VRAM für ein lokales LLM | lokales Sprachmodell für die Agenten (statt Cloud-API) |
 | **Netzwerk** | Ethernet zum Anlagen-Netz + optional WLAN als Client in ein bestehendes DMZ-Netz | Pi verbindet Anlagen-Netz und DMZ, ist dabei aber **kein eigener Access Point** |
@@ -86,7 +89,7 @@ dann meldet sich die Dockingstation korrekt als USB-Hub/Host an.
 ## Schnellstart: Klonen, Installieren, Updaten
 
 1. **Raspberry Pi OS (64-Bit) aufspielen** — im Raspberry Pi Imager gleich
-   den Rechnernamen **`datenkrake`** eintragen. Leitstand, Forgejo und
+   den Rechnernamen **`datenkrake`** eintragen. Webseite, Forgejo und
    Zwilling verlinken auf `datenkrake.local`.
 
 2. **Repository auf den Raspberry Pi klonen:**
@@ -129,7 +132,7 @@ dann meldet sich die Dockingstation korrekt als USB-Hub/Host an.
 
    | Adresse | Inhalt |
    | --- | --- |
-   | `http://datenkrake.local` | Leitstand (`index.html`, siehe unten) |
+   | `http://datenkrake.local` | Startseite mit CRISP-DM, von dort Projektweg, Infomaterial, Quiz, Glossar und Werkzeuge |
    | `http://datenkrake.local/anlage-zwilling.html` | Digitaler Zwilling (2D) |
    | `http://datenkrake.local/anlage-zwilling-3d.html` | Digitaler Zwilling (3D, simulierter Durchlauf) |
    | `http://datenkrake.local/reise-eines-messwerts.html` | Vertiefung: ein Messwert Schritt für Schritt vom Sensor bis zum Agenten |
@@ -138,6 +141,8 @@ dann meldet sich die Dockingstation korrekt als USB-Hub/Host an.
    | `http://datenkrake.local:1880` | Node-RED-Editor |
    | `http://datenkrake.local:3000` | Grafana |
    | `http://datenkrake.local:3001` | Forgejo (Backlog, Kanban-Board) |
+   | `http://datenkrake.local:5678` | n8n (Agenten als Workflows, Konto der Lehrkraft) |
+   | `http://datenkrake.local:8086` | InfluxDB (Operational Historian) |
 
    Container-Status lässt sich jederzeit mit `docker compose ps` im Ordner
    `Raspberry/compose` prüfen. Alle Container und Ports:
@@ -161,7 +166,7 @@ Entscheidungen oder Passwörter der Lehrkraft gefragt sind:
    Skript darauf hin; umbenennen mit `sudo hostnamectl set-hostname datenkrake`
    (und den alten Namen in `/etc/hosts` ersetzen).
 2. **Prüfen, ob alles läuft:** `docker compose ps` in `Raspberry/compose`
-   zeigt alle Dienste als *running*; der Leitstand ist unter
+   zeigt alle Dienste als *running*; die Webseite ist unter
    `http://datenkrake.local` erreichbar. Grafana braucht beim allerersten
    Start etwa eine Minute länger.
 3. **SPS-Anbindung prüfen:** Im Node-RED-Editor laufen der produktive Tab
@@ -222,7 +227,7 @@ Bewährte Lösungen eines Teams übernimmt der Product Owner in den
 produktiven Node-RED-Tab. Anleitung, Spielregeln, Definition of Done und
 ein Startbacklog stehen in [`Raspberry/forgejo/README.md`](Raspberry/forgejo/README.md);
 Stations-Tabs und Flow-Verlauf in [`Raspberry/nodered/README.md`](Raspberry/nodered/README.md).
-Im Leitstand ist das Kapitel A „Agiles Arbeiten“, mit eigenen Quizfragen.
+Im Infomaterial ist das Kapitel A „Agiles Arbeiten“, mit eigenen Quizfragen.
 
 ## Datensicherung
 
@@ -242,8 +247,8 @@ aufgesetzten Pi. Anleitung: [`Raspberry/backup/README.md`](Raspberry/backup/READ
 
 ![Systemarchitektur: Datenerhebung, Verarbeitung/Bereitstellung auf der Datenkrake (Raspberry Pi 5) und Analyse](Images/architektur.svg)
 
-Links erheben Akustik-KI und (geplant) YOLO-System per MQTT sowie die
-Modellanlage per OPC-UA über Node-RED die Rohdaten. In der Mitte bündelt
+Links entstehen die Rohdaten: Akustik-KI und (geplant) Objekterkennung auf je einem
+Arduino UNO Q sowie die Modellanlage per OPC-UA über Node-RED. In der Mitte bündelt
 die Datenkrake auf dem Raspberry Pi 5 als Docker-Stack Mosquitto,
 Node-RED, InfluxDB, MariaDB und n8n, in dem der Anomalie-Poller und die
 Agenten als Workflows laufen (Orchestrator-, DB-, Wartungs- und
@@ -252,8 +257,8 @@ Wartungs-Agent greift per LAP ausschließlich auf sein eigenes
 Diagnosegerät zu, nie auf die Produktionssteuerung. Rechts liest ein
 separater, stärkerer Rechner per Batch-Import den Data-Lake-Stack aus der
 MariaDB, während ein MCP-Server auf einem PC dieselbe MariaDB abfragt und
-die Daten per MCP an Claude Desktop weiterreicht. Dieselbe Grafik lässt sich interaktiv mit
-Detail-Overlay in `index.html` unter „Architektur" ansehen.
+die Daten per MCP an Claude Desktop weiterreicht. Dieselbe Grafik steht mit allen
+Einzelheiten im Infomaterial, Kapitel C.
 
 Für die Projektarbeit im Unterricht läuft zusätzlich **Forgejo** auf dem
 Pi (Backlog, Kanban-Board, Deploy-Verlauf der Node-RED-Flows); es ist
@@ -264,29 +269,25 @@ nicht Teil der Datenkette.
 Die Startseite (`index.html`) erklärt **CRISP-DM** und übt die sechs Phasen mit
 einer Zuordnungsaufgabe zu Audio, Video oder Prozessdaten. Danach führt der
 **Projektweg** (`projektweg.html`) in diesen Phasen durch das Projekt. Jede
-Phase nennt Kapitel zum Nachlesen, eine Lernsimulation und Aufgaben zum
+Phase nennt Kapitel zum Nachlesen, wo es passt eine
+[Lernsimulation](Raspberry/web/Lernsimulationen/README.md), und Aufgaben zum
 Abhaken ([`content/projektweg.json`](Raspberry/web/content/projektweg.json)).
+Für Prozessdaten folgen die Aufgaben noch.
 
-Zum Nachschlagen gliedert der Leitstand die Technik in acht Kapitel A–H,
+Zum Nachschlagen gliedert das **Infomaterial** (`kapitel.html`) die Technik in sieben Kapitel A–G,
 die jeweils Erklärung und laufendes System verbinden:
 
 | Kapitel | Inhalt | Zugehörige Ordner |
 | --- | --- | --- |
 | **A Agiles Arbeiten** | Scrum light und Kanban im Unterricht, Stationsteams, Forgejo als Backlog und Board, Deploy-Verlauf der Flows | `Raspberry/forgejo/`, `Raspberry/nodered/verlauf/` |
-| **B Theoretischer Unterbau** | CRISP-DM als Vorgehensmodell des Projekts | — |
+| **B CRISP-DM** | Vorgehensmodell des Projekts | — |
 | **C Infrastruktur & Hardware** | Docker-Container, Raspberry Pi als Edge-Server, Arduino UNO Q für Edge-AI, Netzwerktopologie (Anlagen-Netz + WLAN-DMZ) | `Raspberry/compose/`, `ArduinoUnoQ/` |
-| **D Datenerhebung** | Akustikdaten (Arduino UNO Q), SPS-Tags der Modellanlage (OPC-UA), Zusammenführung über MQTT/Node-RED, digitaler Zwilling | `ArduinoUnoQ/`, `Raspberry/nodered/`, `UAExpertExport/` |
-| **E Kommunikation & Industrie 4.0** | MQTT als Publish/Subscribe-Protokoll, OPC-UA als Industriestandard, Node-RED als Übersetzer dazwischen | `Raspberry/mosquitto/`, `Raspberry/nodered/` |
-| **F Datenhaltung und -analyse** | MariaDB als vollständige Quelle, InfluxDB als Operational Historian, Grafana und der Data-Lake-Stack (MinIO/Nessie/Spark) für Auswertung | `Raspberry/mariadb/`, `Raspberry/historian/`, `DataLake/` |
-| **G Machine Learning** | Vergleich von ML-Verfahren, Anomalie-Detektor aus Akustikdaten, Anomalie-Poller als Brücke zur Agentenkette, vorausschauende Instandhaltung (Isolation Forest, LSTM) als n8n-Workflows zum Selbertrainieren | `ArduinoUnoQ/`, `Raspberry/n8n/` |
-| **H Agentensysteme & KI-Integration** | MCP, A2A und LAP im Zusammenspiel, Agenten als n8n-Workflows, live testbar über die Agenten-Konsole im Leitstand, eigene Abläufe in der n8n-Werkstatt | `Raspberry/n8n/`, `n8n-werkstatt/`, `MCPLokalClaudeDesktop/` |
+| **D Datenerhebung und Kommunikation** | Akustikdaten (Arduino UNO Q), SPS-Tags der Modellanlage (OPC-UA), MQTT als Publish/Subscribe-Protokoll, Node-RED als Übersetzer dazwischen, digitaler Zwilling | `ArduinoUnoQ/`, `Raspberry/nodered/`, `Raspberry/mosquitto/`, `UAExpertExport/` |
+| **E Datenhaltung und -analyse** | MariaDB als vollständige Quelle, InfluxDB als Operational Historian, Grafana und der Data-Lake-Stack (MinIO/Nessie/Spark) für Auswertung | `Raspberry/mariadb/`, `Raspberry/historian/`, `DataLake/` |
+| **F Machine Learning** | Vergleich von ML-Verfahren, Anomalie-Detektor aus Akustikdaten, Anomalie-Poller als Brücke zur Agentenkette, vorausschauende Instandhaltung (Isolation Forest, LSTM) als n8n-Workflows zum Selbertrainieren | `ArduinoUnoQ/`, `Raspberry/n8n/` |
+| **G Agentensysteme & KI-Integration** | MCP, A2A und LAP im Zusammenspiel, Agenten als n8n-Workflows, live testbar über die Agenten-Konsole auf der Seite „Werkzeuge“, eigene Abläufe in der n8n-Werkstatt | `Raspberry/n8n/`, `n8n-werkstatt/`, `MCPLokalClaudeDesktop/` |
 
-Zu jedem Kapitel gibt es zehn Quizfragen. Wer nicht von A bis H durcharbeiten
-will, wählt unter dem Projektweg einen von vier **Lernpfaden** (Erster Überblick,
-Automatisierer, Datenanalyst, KI-Agenten-Bauer). Er schlägt eine Reihenfolge
-mit konkreten Aufgaben vor, zeigt den Quiz-Stand und vergibt am Ende ein
-Abzeichen. Anpassen lassen sich die Pfade in
-[`Raspberry/web/content/lernpfade.json`](Raspberry/web/content/lernpfade.json).
+Zu jedem Kapitel gibt es mindestens zehn Quizfragen.
 
 Für die vollständige Architekturübersicht (alle Komponenten,
 Kommunikationsprotokolle und Richtungen) siehe
@@ -297,16 +298,18 @@ Kommunikationsprotokolle und Richtungen) siehe
 ```text
 Raspberry/             IoT-Grundstack (Docker Compose): MQTT, MariaDB, Subscriber,
                        Web-Dashboard, Historian, Grafana, Node-RED, OPC-UA-Demo-Server, Forgejo, n8n
-Raspberry/web/         interaktiver Leitstand, digitaler Zwilling sowie Audio- und PLC-Datenübersichten
+Raspberry/web/         Webseite (Start, Projektweg, Infomaterial, Quiz, Glossar, Werkzeuge), digitaler Zwilling, Audio- und PLC-Datenübersichten
 Raspberry/web/Lernsimulationen/  Lernsituationen zu CRISP-DM (Datenvorverarbeitung, Anomalieerkennung, Objekterkennung), ohne Internet lauffähig
 Raspberry/nodered/     OPC-UA → MQTT, produktiver Flow und Stations-Tabs; verlauf/ = Deploy-Verlauf
 Raspberry/forgejo/     Einrichtung von Forgejo (Konten, Projekt-Repo, Labels, Issue-Vorlagen)
 Raspberry/n8n/         alle Agenten als n8n-Workflows (Poller, Orchestrator, DB, Report, Wartung, ML), Einrichtungsskript
 Raspberry/backup/      Datensicherung auf USB-Stick und Wiederherstellung
-ArduinoUnoQ/           Audio-Erfassung, FFT, Web-UI, ML-Training/Inferenz auf dem Arduino UNO Q
+ArduinoUnoQ/           App für den Arduino UNO Q: Geräusche aufnehmen, Anomalieerkenner trainieren und live anwenden
 UAExpertExport/        OPC-UA-Exporte und Dokumentation der 10 Stationen; stationen/ = Node-Auswahl pro Station
 n8n-werkstatt/         Übungs-Workflows für das eigene n8n auf Schülerlaptops
 MCPLokalClaudeDesktop/  MCP-Server für Claude Desktop (lesender Zugriff auf die MariaDB)
+Handreichung/          für Lehrkräfte: Lernziele, Ablauf, Aufgaben mit Musterlösungen je Kapitel
+Images/                Bilder für READMEs und Webseite
 DataLake/              eigenständiger Data-Lake-Stack (MinIO, Nessie, Spark/Jupyter) für einen separaten Rechner
 ```
 
@@ -322,6 +325,8 @@ DataLake/              eigenständiger Data-Lake-Stack (MinIO, Nessie, Spark/Jup
 - [`Raspberry/nodered/README.md`](Raspberry/nodered/README.md) — OPC-UA → Node-RED → MQTT, Stations-Tabs, Flow-Verlauf
 - [`Raspberry/opcua_demo_server/README.md`](Raspberry/opcua_demo_server/README.md) — Unterricht ohne Anlagenverbindung: nachgebildete SPSen mit echten Aufzeichnungen
 - [`Raspberry/historian/README.md`](Raspberry/historian/README.md) — Operational Historian (InfluxDB)
+- [`Raspberry/web/README.md`](Raspberry/web/README.md) — Webseite anpassen: Projektweg, Glossar, Farben, Zwilling
+- [`ArduinoUnoQ/README.md`](ArduinoUnoQ/README.md) — Audio-Anomalieerkenner auf dem Arduino UNO Q
 - [`UAExpertExport/README.md`](UAExpertExport/README.md) — OPC-UA-Signale der Modellanlage
 - [`DataLake/README.md`](DataLake/README.md) — Lakehouse-Stack (MinIO/Nessie/Spark)
 - [`architektur-komponenten.md`](architektur-komponenten.md) — vollständige Komponenten- und Protokollübersicht
@@ -330,7 +335,7 @@ DataLake/              eigenständiger Data-Lake-Stack (MinIO, Nessie, Spark/Jup
 
 Dieses Projekt wurde **mit Unterstützung von KI-Werkzeugen** umgesetzt, unter
 anderem mit Claude von Anthropic. Mit KI-Hilfe entstanden große Teile des
-Programmcodes, der Webseiten (Leitstand, Glossar, Lernpfade, „Die Reise eines
+Programmcodes, der Webseiten (Projektweg, Infomaterial, Glossar, „Die Reise eines
 Messwerts“), der Dokumentation und der [Handreichung](Handreichung/README.md).
 
 Konzeption, Aufbau der Anlage, didaktische Entscheidungen sowie die fachliche
@@ -342,4 +347,9 @@ einer `Co-Authored-By`-Zeile gekennzeichnet.
 
 Der Hinweis dient der Transparenz im Sinne des EU AI Act (Verordnung (EU)
 2024/1689). Unabhängig davon ist KI hier auch Unterrichtsgegenstand: Das
-Agentensystem in Kapitel H zeigt, wie KI-Agenten arbeiten und wo ihre Grenzen liegen.
+Agentensystem in Kapitel G zeigt, wie KI-Agenten arbeiten und wo ihre Grenzen liegen.
+
+## Lizenz
+
+Die Inhalte stehen unter [CC BY 4.0](LICENSE-CC-BY): verwenden, anpassen und weitergeben erlaubt, mit
+Quellenangabe.

@@ -36,14 +36,14 @@ Ordner `Raspberry/compose`.
 
 ## Aufgaben und Musterlösungen
 
-### Lernpfad „Erster Überblick“, Schritt 2: Was steht wo?
+### Was steht wo?
 
 > Öffnet die Architektur. Zählt, welche Geräte beteiligt sind, und zeigt auf den Rechner, der „die Datenkrake“ ist.
 
 **Musterlösung:** Beteiligt sind
 
 1. die **Modellanlage** mit ihren SPS-Stationen,
-2. der **Arduino UNO Q** als Akustik-KI (ein zweiter für das YOLO-System ist geplant),
+2. der **Arduino UNO Q** als Akustik-KI (ein zweiter für die Objekterkennung ist geplant),
 3. der **Raspberry Pi 5**: Das ist „die Datenkrake“ mit Broker, Datenbanken, Node-RED und Webserver,
 4. ein **Server/PC** für den Data Lake,
 5. ein **PC mit MCP-Server und Claude Desktop**,
@@ -53,7 +53,7 @@ Ordner `Raspberry/compose`.
 Ob das YOLO-System mitgezählt wird, ist Auslegungssache. Wichtig ist, dass der
 Pi als zentraler Knoten erkannt wird, über den alle Daten laufen.
 
-### Lernpfad „Automatisierer“, Schritt 1: Zwei Netze, ein Pi
+### Zwei Netze, ein Pi
 
 > Warum hängt der Raspberry in zwei Netzen, und warum kommt euer Laptop nicht direkt an die SPS?
 
@@ -74,7 +74,7 @@ Pi als zentraler Knoten erkannt wird, über den alle Daten laufen.
 (Netzsegmentierung) oder fragt, was passiert, wenn der Pi selbst kompromittiert
 wird.
 
-### Lernpfad „KI-Agenten-Bauer“, Schritt 1: Wer redet mit wem?
+### Wer redet mit wem?
 
 > Öffnet die Architektur und verfolgt die Pfeile zwischen den Agenten. Welche Verbindung ist MCP, welche A2A, welche LAP?
 

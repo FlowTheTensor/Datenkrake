@@ -5,8 +5,8 @@
 (function () {
   'use strict';
 
-  // Phasen und Lernpfade standen früher auf der Startseite: alte Links weiterleiten
-  if (/^#(phase[1-6]|lernpfade|lp-schritt-\d+)$/.test(location.hash)) {
+  // Die Phasen standen früher auf der Startseite: alte Links weiterleiten
+  if (/^#phase[1-6]$/.test(location.hash)) {
     location.replace(`projektweg.html${location.hash}`);
     return;
   }

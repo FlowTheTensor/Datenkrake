@@ -108,7 +108,12 @@
             "text": "Woher die Akustikwerte kommen"
           },
           {
-            "kapitel": "E",
+            "text": "Arduino UNO Q in 3D kennenlernen",
+            "link": "https://flowthetensor.github.io/ArduinoDigZwilling/#unoq"
+          },
+          {
+            "kapitel": "D",
+            "anker": "kommunikation",
             "text": "Wie Messwerte mit MQTT verschickt werden"
           },
           {
@@ -131,7 +136,12 @@
             "text": "Datenquellen und Zwilling der Anlage"
           },
           {
-            "kapitel": "E",
+            "text": "Arduino UNO Q in 3D kennenlernen",
+            "link": "https://flowthetensor.github.io/ArduinoDigZwilling/#unoq"
+          },
+          {
+            "kapitel": "D",
+            "anker": "kommunikation",
             "text": "Wie Messwerte mit MQTT verschickt werden"
           },
           {
@@ -153,7 +163,8 @@
             "text": "Woher die Signale der Anlage kommen"
           },
           {
-            "kapitel": "E",
+            "kapitel": "D",
+            "anker": "kommunikation",
             "text": "OPC-UA, MQTT und Node-RED"
           },
           {
@@ -179,7 +190,7 @@
       "ton": {
         "lesen": [
           {
-            "kapitel": "F",
+            "kapitel": "E",
             "text": "Wo die Messwerte gespeichert sind"
           }
         ],
@@ -199,7 +210,7 @@
       "video": {
         "lesen": [
           {
-            "kapitel": "F",
+            "kapitel": "E",
             "text": "Wo die Messwerte gespeichert sind"
           }
         ],
@@ -219,7 +230,7 @@
       "prozess": {
         "lesen": [
           {
-            "kapitel": "F",
+            "kapitel": "E",
             "text": "Wo die Messwerte gespeichert sind"
           }
         ],
@@ -237,7 +248,7 @@
       "ton": {
         "lesen": [
           {
-            "kapitel": "G",
+            "kapitel": "F",
             "text": "Verfahren im Vergleich"
           }
         ],
@@ -257,7 +268,7 @@
       "video": {
         "lesen": [
           {
-            "kapitel": "G",
+            "kapitel": "F",
             "text": "Verfahren im Vergleich"
           }
         ],
@@ -277,7 +288,7 @@
       "prozess": {
         "lesen": [
           {
-            "kapitel": "G",
+            "kapitel": "F",
             "text": "Verfahren im Vergleich, LSTM für Durchlaufzeiten"
           }
         ],
@@ -295,7 +306,7 @@
       "ton": {
         "lesen": [
           {
-            "kapitel": "G",
+            "kapitel": "F",
             "text": "Wie der Anomalie-Poller entscheidet"
           }
         ],
@@ -354,11 +365,12 @@
       "ton": {
         "lesen": [
           {
-            "kapitel": "H",
+            "kapitel": "G",
             "text": "Was die Agenten mit einer Meldung machen"
           },
           {
-            "kapitel": "E",
+            "kapitel": "D",
+            "anker": "kommunikation",
             "text": "Meldungen mit MQTT verschicken"
           },
           {
@@ -376,11 +388,12 @@
       "video": {
         "lesen": [
           {
-            "kapitel": "E",
+            "kapitel": "D",
+            "anker": "kommunikation",
             "text": "Meldungen mit MQTT verschicken"
           },
           {
-            "kapitel": "H",
+            "kapitel": "G",
             "text": "Was die Agenten mit einer Meldung machen"
           },
           {
@@ -398,11 +411,12 @@
       "prozess": {
         "lesen": [
           {
-            "kapitel": "H",
+            "kapitel": "G",
             "text": "Was die Agenten mit einer Meldung machen"
           },
           {
-            "kapitel": "E",
+            "kapitel": "D",
+            "anker": "kommunikation",
             "text": "Meldungen mit MQTT verschicken"
           },
           {
