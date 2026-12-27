@@ -70,8 +70,8 @@
     gap:20px; flex-wrap:wrap;
   }
   .brand{display:flex; align-items:center; gap:14px;}
-  .schullogo{height:64px; width:auto; display:block; flex:none;}
-  @media (max-width:640px){ .schullogo{height:46px;} }
+  .schullogo{height:96px; width:auto; display:block; flex:none;}
+  @media (max-width:640px){ .schullogo{height:69px;} }
   .brand img{height:40px; width:auto; display:block;}
   .brand .titles h1{font-size:clamp(20px,2.8vw,27px);}
   .brand .titles h1 i{font-style:normal; color:var(--accent-text);}
