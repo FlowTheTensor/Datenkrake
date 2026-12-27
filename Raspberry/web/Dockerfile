@@ -34,6 +34,7 @@ COPY UAExpertExport/*.txt UAExpertExport/*.md UAExpertExport/*.sql /var/www/html
 COPY Raspberry/web/arduino_q.png /var/www/html/arduino_q.png
 COPY Raspberry/web/datenbank_akustik.png /var/www/html/datenbank_akustik.png
 COPY Raspberry/web/datenbank_plc.png /var/www/html/datenbank_plc.png
+COPY Raspberry/web/schullogo.png /var/www/html/schullogo.png
 COPY Raspberry/web/krake_klein.png /var/www/html/krake_klein.png
 COPY Raspberry/web/uebersicht.jpg /var/www/html/uebersicht.jpg
 COPY Raspberry/web/api /var/www/html/api
