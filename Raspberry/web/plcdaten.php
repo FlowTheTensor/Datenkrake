@@ -116,9 +116,7 @@
 <body>
     <div class="header">
         <h1 style="margin: 0;">PLC-Telemetrie Dashboard <span class="live-indicator" title="Live-Aktualisierung aktiv"></span></h1>
-        <div class="logo">
-            <span class="logo-underline"><span class="red-dot">j</span>akob</span><span class="red-dot">-</span><span class="logo-underline-red">preh</span><span class="red-dot">-</span><span class="logo-underline">schule</span><span class="red-dot">!</span>
-        </div>
+        <img src="schullogo.png" alt="Jakob-Preh-Schule" width="139" height="78" style="height:78px;width:auto;margin-left:20px">
     </div>
     <div class="page-nav">
         <a href="index.html">→ Hauptseite</a>
