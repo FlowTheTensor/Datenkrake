@@ -163,7 +163,7 @@ Woran man Verständnis erkennt:
 
 ## Material im Repo
 
-- [`Raspberry/n8n/`](../Raspberry/n8n): Workflow 7 Isolation Forest (Akustik), Workflow 8 LSTM (Zykluszeit), Workflow 1 Anomalie-Poller. Die Verfahren stehen vollständig in den Code-Knoten.
+- [`Raspberry/n8n/`](../Raspberry/n8n): Workflow 7 Isolation Forest (Akustik), Workflow 8 LSTM (Durchlaufzeit einer Station), Workflow 1 Anomalie-Poller. Die Verfahren stehen vollständig in den Code-Knoten.
 - [`DataLake/notebooks/`](../DataLake/notebooks): Notebook für Auswertungen
 - CSV-Download der Audio- und PLC-Daten in Kapitel F der Hauptseite
 - „Reise einer Akustikmessung“

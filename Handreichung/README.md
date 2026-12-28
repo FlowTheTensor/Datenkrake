@@ -57,10 +57,11 @@ ihr vorbereitet sein:
   (Port 3306, Datenbank `telemetry`). Beispiele stehen in
   [Kapitel E](kapitel-e-datenhaltung.md). Zeitstempel haben ganze Sekunden, sehr
   kurze Laufzeiten lassen sich damit nicht genau messen.
-- **Phase 4, Modell:** Die einfache Regel ist Pflicht als Vergleich. Der
-  n8n-Workflow 8 (LSTM) trainiert zurzeit nur mit Demo-Daten, weil er seine Werte in
-  einer Tabelle `raw_signals` sucht, die es noch nicht gibt. Eigene Daten trainieren
-  die Teams zum Beispiel in Python.
+- **Phase 4, Modell:** Die einfache Regel ist Pflicht als Vergleich. Für
+  Durchlaufzeiten könnt ihr den n8n-Workflow 8 (LSTM) am Beamer zeigen: Station und
+  Quelle (`produktion` oder `team`) einstellen, ab 60 Durchläufen lernt er mit den
+  echten Daten. Er zeigt auch den Fehler einer einfachen Regel, die manchmal besser
+  ist als das Netz. Andere Verfahren trainieren die Teams zum Beispiel in Python.
 
 **Einzelne Kapitel als Baustein.** Jedes Kapitel funktioniert auch für sich,
 z. B. Kapitel D in einer Unterrichtsreihe zu industrieller Kommunikation oder

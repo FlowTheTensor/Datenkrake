@@ -27,6 +27,7 @@
   let spur = 'ton';
   let erledigt = {};
   let letztePhase = 0;
+  let ardAnleitung = '';   // steht auch in Kapitel D
   try {
     const z = JSON.parse(localStorage.getItem(SPEICHER) || '{}') || {};
     spur = z.spur || 'ton';
@@ -101,6 +102,10 @@
         <a class="pw-sim" ${aussen(d.simulation.link)}><img src="${d.simulation.bild}" alt="" loading="lazy" width="960" height="540">
           <span><b>${d.simulation.titel}</b>${d.simulation.text}<span class="pw-knopf">Lernsimulation öffnen ↗</span></span></a></div>` : ''}
 
+      ${d.app ? `<div class="pw-schritt"><h2><span>${++nr}</span>App auf den Arduino bringen</h2>
+        <div class="pw-app"><p><b>${d.app.titel}</b>${d.app.text}</p><a class="pw-knopf" href="${d.app.link}">${d.app.datei} herunterladen</a></div>
+        <details class="pw-anleitung"><summary>Kurzanleitung: So kommt die App auf den Arduino</summary>${ardAnleitung}</details></div>` : ''}
+
       <div class="pw-schritt pw-tun"><h2><span>${++nr}</span>Im Projekt umsetzen</h2>
         ${d.aufgaben.length ? `<ul>${d.aufgaben.map((t, i) => `<li><label><input type="checkbox" data-tun="${schluessel(p, i)}" ${erledigt[schluessel(p, i)] ? 'checked' : ''}><span>${t}</span></label></li>`).join('')}</ul>
         <p class="pw-fertig ${fertig(p) ? 'ja' : ''}"><b>${fertig(p) ? '✓ Geschafft.' : 'Fertig, wenn ihr das habt:'}</b> ${d.ergebnis}</p>` : '<p class="pw-fertig">Die Aufgaben für diesen Weg werden noch ergänzt.</p>'}</div>
@@ -158,12 +163,14 @@
     }
   });
 
-  fetch('content/projektweg.json')
-    .then((res) => {
-      if (!res.ok) { throw new Error(`content/projektweg.json: ${res.status}`); }
-      return res.json();
-    })
-    .then((daten) => {
+  const lade = (pfad) => fetch(pfad).then((res) => {
+    if (!res.ok) { throw new Error(`${pfad}: ${res.status}`); }
+    return res.text();
+  });
+  Promise.all([lade('content/projektweg.json'), lade('content/ard-anleitung.html')])
+    .then(([json, anleitung]) => {
+      const daten = JSON.parse(json);
+      ardAnleitung = anleitung;
       daten.spuren.forEach((s) => { SPUREN[s.id] = s; });
       PHASEN = daten.phasen;
       if (!SPUREN[spur]) { spur = daten.spuren[0].id; }

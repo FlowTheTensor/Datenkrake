@@ -656,7 +656,7 @@
       "begriff": "LSTM",
       "kategorie": "Machine Learning",
       "kurz": "Long Short-Term Memory: neuronales Netz mit Gedächtnis für Folgen. Es merkt sich, was in den letzten Schritten passiert ist.",
-      "datenkrake": "Workflow 8 sagt aus den letzten 10 Zykluszeiten die nächste voraus. Große Abweichungen deuten auf Verschleiß.",
+      "datenkrake": "Workflow 8 sagt aus den letzten 10 Durchlaufzeiten einer Station die nächste voraus. Große Abweichungen deuten auf Verschleiß.",
       "treffer": ["LSTM"],
       "kapitel": ["F"],
       "siehe": ["neuronales-netz"]

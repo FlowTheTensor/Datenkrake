@@ -70,7 +70,7 @@
       </div>
       <div class="ki-card">
         <div class="name">⏱️ LSTM für Durchlaufzeiten (Workflow 8)</div>
-        <div class="chart-note">Ein kleines neuronales Netz mit Gedächtnis sagt aus den letzten 10 Zykluszeiten die nächste voraus. Weicht die echte Zeit um mehr als 3 Standardabweichungen ab, deutet das auf Verschleiß. Ohne echte Zykluszeiten trainiert es auf Demo-Daten mit langsamer Drift. Modus <code>trainieren</code> zeigt den Lernverlauf, Modus <code>pruefen</code> bewertet eine eigene Zahlenfolge.</div>
+        <div class="chart-note">Ein kleines neuronales Netz mit Gedächtnis sagt aus den letzten 10 Durchlaufzeiten einer Station die nächste voraus. Der Workflow berechnet sie aus den Signalen in <code>plc_telemetry</code>: erstes Anlaufen bis letztes Anhalten des Bands. Weicht die echte Zeit um mehr als 3 Standardabweichungen ab, deutet das auf Verschleiß. Unter 60 echten Durchläufen trainiert es auf Demo-Daten mit langsamer Drift. Modus <code>trainieren</code> zeigt den Lernverlauf und zum Vergleich eine einfache Regel, Modus <code>pruefen</code> bewertet den neuesten Durchlauf oder eine eigene Zahlenfolge.</div>
       </div>
       <div class="ki-card">
         <div class="name">🔎 Selbst nachvollziehen</div>

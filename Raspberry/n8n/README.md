@@ -30,7 +30,7 @@ Laptop.
 | **5 Orchestrator-Agent** | alle 20 s: offene Anomalien einzeln abarbeiten, Wartungsgerät reservieren, Freigabe (automatisch oder Mensch per Formular), abschließen, per A2A melden. Dazu ein A2A-Server für den Wartungsstatus |
 | **6 Testsignal** | schickt simulierte Mikrofon-Messungen per MQTT, damit die Kette ohne Arduino läuft |
 | **7 ML: Isolation Forest trainieren** | lernt aus den `gut`-Messungen, wie normaler Betrieb klingt, prüft an den `schlecht`-Messungen und speichert das Modell in `ml_modelle` |
-| **8 ML: LSTM Durchlaufzeit** | kleines neuronales Netz sagt die nächste Zykluszeit voraus (trainieren oder eigene Folge prüfen). Ohne echte Daten mit Demo-Daten |
+| **8 ML: LSTM Durchlaufzeit** | berechnet aus `plc_telemetry` die Durchlaufzeiten einer Station, ein kleines neuronales Netz sagt die nächste voraus (trainieren, neuesten Durchlauf oder eigene Folge prüfen). Unter 60 echten Durchläufen mit Demo-Daten |
 
 Die Verfahren in 7 und 8 stehen vollständig im jeweiligen Code-Knoten, ohne
 Zusatzbibliothek: 200 Zufallsbäume wie `n_estimators=200` in scikit-learn
@@ -86,9 +86,16 @@ Format, siehe oben.
   Task-Lebenszyklus von A2A (Aufgaben, die erst später fertig werden) und
   Streaming gibt es nicht.
 - Das Wartungsgerät ist simuliert: Die „Messung“ ist ein Zufallswert.
-- Das LSTM nutzt echte Zykluszeiten aus einer Tabelle `raw_signals`, sobald es
-  sie gibt. Bis dahin trainiert es auf Demo-Daten mit langsamer
+- Das LSTM rechnet mit Durchlaufzeiten aus `plc_telemetry`: vom ersten Anlaufen
+  bis zum letzten Anhalten des Bands einer Station, während am Leitstand eine
+  Seriennummer steht. Node-RED fragt einmal pro Sekunde ab, die Zeiten sind also
+  auf etwa eine Sekunde genau.
+- Unter 60 echten Durchläufen trainiert es auf Demo-Daten mit langsamer
   Verschleiß-Drift und sagt das in der Ausgabe auch.
+- Spielt der OPC-UA-Demo-Server immer dieselbe Aufzeichnung ab, sind alle
+  Durchlaufzeiten fast gleich und es gibt nichts zu lernen. Für eine sinnvolle
+  Datenreihe `DEMO_MODUS: simulation` einstellen: Dort wird die Presse langsam
+  langsamer. 60 Durchläufe dauern dann gut zwei Stunden.
 - Der Orchestrator liest offene Anomalien direkt aus der Datenbank statt über
   den DB-Agent. Das spart einen Umweg in der Vorführung, der DB-Agent bleibt
   trotzdem für andere Agenten und Menschen erreichbar.
@@ -169,7 +176,7 @@ Sprachmodell.
    Der letzte Knoten zeigt, wie viele `schlecht`-Messungen das Modell erkennt.
    Dann im Poller `methode: isolation_forest` einstellen und Schritt 3
    wiederholen. **8 ML: LSTM** mit `modus: trainieren` ausführen und den
-   Lernverlauf zeigen, danach mit `modus: pruefen` eine eigene Zahlenfolge
+   Lernverlauf zeigen, danach mit `modus: pruefen` den neuesten Durchlauf oder eine eigene Zahlenfolge
    bewerten lassen.
 8. Zum Schluss Poller und Orchestrator mit *Unpublish* wieder anhalten.
 

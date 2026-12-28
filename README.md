@@ -327,6 +327,7 @@ DataLake/              eigenständiger Data-Lake-Stack (MinIO, Nessie, Spark/Jup
 - [`Raspberry/historian/README.md`](Raspberry/historian/README.md) — Operational Historian (InfluxDB)
 - [`Raspberry/web/README.md`](Raspberry/web/README.md) — Webseite anpassen: Projektweg, Glossar, Farben, Zwilling
 - [`ArduinoUnoQ/README.md`](ArduinoUnoQ/README.md) — Audio-Anomalieerkenner auf dem Arduino UNO Q
+- [Webcam Capture](https://github.com/FlowTheTensor/webcamcapture) — App für den Arduino UNO Q, nimmt Bilder für das Videoprojekt auf (eigenes Repo)
 - [`UAExpertExport/README.md`](UAExpertExport/README.md) — OPC-UA-Signale der Modellanlage
 - [`DataLake/README.md`](DataLake/README.md) — Lakehouse-Stack (MinIO/Nessie/Spark)
 - [`architektur-komponenten.md`](architektur-komponenten.md) — vollständige Komponenten- und Protokollübersicht

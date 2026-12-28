@@ -49,6 +49,13 @@ Arduino UNO Q.
 Aufnahmen und Modelle liegen auf dem Board in `data/`, Einstellungen in `config.json`. Beides kommt nicht
 ins Git-Repo.
 
+## Bilder aufnehmen für das Videoprojekt
+
+Für die Objekterkennung gibt es eine eigene App: [Webcam Capture](https://github.com/FlowTheTensor/webcamcapture).
+Sie zeigt das Bild der Webcam im Browser und nimmt einzelne Bilder oder Serien auf. In der App wählt man, ob die Bilder
+als nummerierte JPG-Dateien auf dem Rechner landen oder mit dem API-Key direkt in das Projekt bei Edge Impulse gehen.
+Zum Installieren liegt dort die Datei `WebcamCapture.ard`. Den Speicherordner kann man nur in Chrome oder Edge wählen, sonst landen die Bilder im Download-Ordner.
+
 ## Verbindung zur Datenkrake
 
 Die App arbeitet zurzeit eigenständig und sendet **noch keine Daten per MQTT** an den Raspberry. Der Stack

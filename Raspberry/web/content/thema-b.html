@@ -5,8 +5,8 @@
     <div class="eyebrow">ArduinoUnoQ/, Raspberry/nodered/, Raspberry/mosquitto/, UAExpertExport/</div></div>
   </div>
   <div class="info-box b">
-    In diesem Schritt entstehen die Rohdaten: Akustikwerte vom Arduino UNO Q, später optische Signale
-    (YOLO-System) sowie SPS-Tags aus der Modellanlage via OPC-UA. Diese Daten werden im Takt erfasst,
+    In diesem Schritt entstehen die Rohdaten: Akustikwerte vom Arduino UNO Q, Kamerabilder
+    für die Objekterkennung sowie SPS-Tags aus der Modellanlage via OPC-UA. Diese Daten werden im Takt erfasst,
     über MQTT/Node-RED zusammengeführt und als Grundlage für spätere Auswertung und Modelle abgelegt.
   </div>
   <a class="vertiefung-link" href="reise-eines-messwerts.html#sps">→ Vertiefung: Die Reise eines Messwerts – vom Bandsensor bis in den Zwilling</a>
@@ -17,6 +17,12 @@
         <div class="ki-card">
           <div class="name">🎤 Akustik-Sensorik</div>
           <div class="chart-note">FFT-/Pegelwerte vom Arduino UNO Q als Grundlage für den späteren Anomalie-Detektor.</div>
+          <a class="open-btn" href="#arduino-apps">App für den Arduino ↓</a>
+        </div>
+        <div class="ki-card">
+          <div class="name">🎥 Kamerabilder</div>
+          <div class="chart-note">Die App Webcam Capture auf dem Arduino UNO Q zeigt das Bild der Webcam im Browser. Die Bilder speichert man auf dem Rechner oder lädt sie direkt zu Edge Impulse hoch. Damit wird später die Objekterkennung trainiert.</div>
+          <a class="open-btn" href="#arduino-apps">App für den Arduino ↓</a>
         </div>
         <div class="ki-card">
           <div class="name">🏭 SPS-/Anlagen-Signale</div>
@@ -24,6 +30,24 @@
         </div>
     </div>
     <div class="chart-note">Die eigentliche Modellanwendung folgt im Abschnitt „Machine Learning" mit dem Übergang zum Anomalie-Poller und Agentensystem.</div>
+  </div>
+
+  <div class="panel" id="arduino-apps">
+    <div class="panel-head"><h2>Apps für den Arduino UNO Q</h2></div>
+    <div class="ki-links ki-links-grid">
+        <div class="ki-card">
+          <div class="name">🎤 AudioAnomalie</div>
+          <div class="chart-note">Geräusche aufnehmen, Anomalieerkenner trainieren und live prüfen. Größe: 62 MB.</div>
+          <a class="open-btn" href="https://github.com/FlowTheTensor/Datenkrake/raw/main/ArduinoUnoQ/AudioAnomalie/AudioAnomalie.ard">AudioAnomalie.ard herunterladen</a>
+        </div>
+        <div class="ki-card">
+          <div class="name">🎥 Webcam Capture</div>
+          <div class="chart-note">Bilder für die Objekterkennung aufnehmen. Größe: 0,5 MB. <a href="https://github.com/FlowTheTensor/webcamcapture" target="_blank" rel="noopener">Anleitung und Code auf GitHub ↗</a></div>
+          <a class="open-btn" href="https://github.com/FlowTheTensor/webcamcapture/raw/main/WebcamCapture.ard">WebcamCapture.ard herunterladen</a>
+        </div>
+    </div>
+    <h3 class="ard-titel">So kommt die App auf den Arduino</h3>
+    <div data-einfuegen="content/ard-anleitung.html"></div>
   </div>
 
   <div class="info-box d" id="kommunikation">

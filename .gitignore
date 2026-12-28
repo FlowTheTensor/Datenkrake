@@ -31,3 +31,6 @@ Raspberry/n8n/data/
 
 # Bei der Wiederherstellung beiseitegelegte Ordner (siehe Raspberry/backup/README.md)
 *.vor-wiederherstellung-*/
+
+# Eigenes Git-Repo, liegt nur lokal in diesem Ordner
+ArduinoUnoQ/webcamcapture/

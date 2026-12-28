@@ -130,6 +130,12 @@
             "link": "reise-eines-messwerts.html#akustik"
           }
         ],
+        "app": {
+          "titel": "🎤 AudioAnomalie",
+          "text": "Damit nehmt ihr Geräusche auf, trainiert später den Anomalieerkenner und prüft live. Größe: 62 MB.",
+          "link": "https://github.com/FlowTheTensor/Datenkrake/raw/main/ArduinoUnoQ/AudioAnomalie/AudioAnomalie.ard",
+          "datei": "AudioAnomalie.ard"
+        },
         "aufgaben": [
           "Nehmt mit dem Arduino UNO Q Motorgeräusche im Normalbetrieb auf und beschriftet sie.",
           "Nehmt ein paar Fehlerfälle auf, aber nur mit der Verwendung „Test“.",
@@ -145,6 +151,10 @@
             "text": "Datenquellen und Zwilling der Anlage"
           },
           {
+            "text": "App Webcam Capture: Anleitung und Code",
+            "link": "https://github.com/FlowTheTensor/webcamcapture"
+          },
+          {
             "text": "Arduino UNO Q in 3D kennenlernen",
             "link": "https://flowthetensor.github.io/ArduinoDigZwilling/#unoq"
           },
@@ -158,8 +168,14 @@
             "link": "anlage-zwilling.html"
           }
         ],
+        "app": {
+          "titel": "🎥 Webcam Capture",
+          "text": "Damit nehmt ihr Bilder auf und speichert sie auf dem Rechner oder ladet sie direkt zu Edge Impulse hoch. Größe: 0,5 MB.",
+          "link": "https://github.com/FlowTheTensor/webcamcapture/raw/main/WebcamCapture.ard",
+          "datei": "WebcamCapture.ard"
+        },
         "aufgaben": [
-          "Filmt leere und beladene Paletten auf dem Band, auch bei anderem Licht.",
+          "Nehmt mit der App Webcam Capture auf dem Arduino UNO Q Bilder von leeren und beladenen Paletten auf dem Band auf, auch bei anderem Licht.",
           "Zeichnet in Edge Impulse um jede Palette einen Rahmen.",
           "Legt einen Teil der Bilder nur zum Prüfen beiseite."
         ],

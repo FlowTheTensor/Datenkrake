@@ -847,6 +847,20 @@
   .pw-sim{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:20px; align-items:center; border:1px solid var(--line); border-radius:10px; background:var(--surface); padding:14px; color:var(--ink-soft); text-decoration:none; font-size:15px;}
   .pw-sim img{width:100%; height:auto; border-radius:6px; display:block;}
   .pw-sim b{display:block; font-family:"Quicksand",sans-serif; font-size:18px; color:var(--ink); margin-bottom:6px;}
+  .pw-app{display:flex; flex-wrap:wrap; gap:14px 24px; align-items:center; justify-content:space-between; border:1px solid var(--line); border-radius:10px; background:var(--surface); padding:14px 16px;}
+  .pw-app p{flex:1 1 300px; margin:0; color:var(--ink-soft); font-size:15px;}
+  .pw-app b{display:block; font-family:"Quicksand",sans-serif; font-size:18px; color:var(--ink);}
+  .pw-app .pw-knopf{padding:9px 14px; font-size:14.5px;}
+  .pw-app .pw-knopf:hover{background:var(--accent-bright);}
+  .pw-anleitung{margin-top:10px; border:1px solid var(--line); border-radius:10px; background:var(--surface); padding:0 16px;}
+  .pw-anleitung summary{cursor:pointer; padding:12px 0; font-weight:600; font-size:15px;}
+  .ard-titel{font-size:15px; margin:18px 0 8px;}
+  .ard-schritte{margin:0; padding-left:22px; font-size:14.5px; line-height:1.6;}
+  .ard-schritte li{margin-bottom:8px;}
+  .ard-schritte li::marker{color:var(--accent-text); font-weight:700;}
+  .ard-schritte a,#arduino-apps .chart-note a{color:var(--accent-text);}
+  .ard-schritte code{overflow-wrap:anywhere;}
+  .ard-hinweis{margin:4px 0 14px; font-size:14px; color:var(--ink-soft);}
   .pw-sim .pw-knopf{display:block; width:fit-content; margin-top:14px; padding:9px 14px; font-size:14.5px;}
   .pw-tun label{display:flex; gap:12px; align-items:flex-start; padding:9px 10px; border-radius:8px; font-size:15.5px; cursor:pointer;}
   .pw-tun label:hover{background:var(--surface-2);}
