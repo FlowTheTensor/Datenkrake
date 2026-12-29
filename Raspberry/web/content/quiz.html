@@ -10,6 +10,15 @@
       <button class="quiz-reset-btn" id="quizReset">↺ Quiz zurücksetzen</button>
     </div>
     <div class="quiz-list" id="quizList"></div>
+    <form class="quiz-druck" id="quizDruck" autocomplete="off">
+      <div class="quiz-druck-text">
+        <h3 id="quizDruckTitel">Fortschritt als PDF</h3>
+        <p id="quizDruckHinweis"></p>
+      </div>
+      <label>Name <input type="text" id="quizDruckName" maxlength="60" placeholder="freiwillig"></label>
+      <label>Klasse <input type="text" id="quizDruckKlasse" maxlength="20" placeholder="freiwillig"></label>
+      <button class="quiz-druck-btn" id="quizDruckBtn" type="submit">🖨 Drucken / als PDF speichern</button>
+    </form>
   </div>
 </section>
 
