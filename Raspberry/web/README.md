@@ -33,6 +33,8 @@ Die Hauptseite besteht aus sechs kleinen Seiten, die sich Kopf, Navigation, Stil
 - `index.css` enthaelt das komplette Layout und Styling.
 - `index.js` enthaelt Interaktionen, API-Aufrufe, Agent-Cards und Quizlogik. Der Quiz-Stand liegt im
   `sessionStorage` (Schluessel `datenkrake-quiz-v1`) und gilt, solange der Browser-Tab offen ist.
+  Unter dem Quiz oeffnet ein Knopf den Druckdialog mit einem Bericht (Punkte je Kapitel, falsche Antworten mit Loesung),
+  dort "Als PDF speichern" waehlen. Name und Klasse stehen nur im Ausdruck und werden nicht gespeichert.
 - `kapitel.js` baut die Seitenleiste und die Blaetterleiste und zeigt das Kapitel aus der Adresse:
   `kapitel.html#D` (Kapitel), `kapitel.html#twin-panel` (Stelle in einem Kapitel),
   `kapitel.html?oeffne=archOverlayBtn#C` (Kapitel zeigen und einen Knopf ausloesen).

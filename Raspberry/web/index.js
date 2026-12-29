@@ -493,6 +493,8 @@
     window.datenkrakeQuizStand = stand;
     document.dispatchEvent(new CustomEvent('quiz-stand', { detail: stand }));
 
+    zeigeDruckHinweis(answered, total);
+
     var floatScore = document.getElementById('quizFloatScore');
     var floatSub = document.getElementById('quizFloatSub');
     var floatLabel = document.getElementById('quizFloatLabel');
@@ -508,6 +510,123 @@
       floatLabel.textContent = 'Quiz-Punkte';
       floatSub.textContent = answered+' von '+total+' beantwortet';
     }
+  }
+
+  /* Fortschritt als PDF: Der Knopf baut einen Bericht und öffnet den Druckdialog des Browsers
+     (dort "Als PDF speichern"). Name und Klasse stehen nur im Ausdruck, sie werden nicht gespeichert. */
+  function zeigeDruckHinweis(beantwortet, gesamt){
+    var hinweis = document.getElementById('quizDruckHinweis');
+    if (!hinweis) return;
+    document.getElementById('quizDruckTitel').textContent =
+      beantwortet === gesamt ? 'Quiz fertig! Ergebnis als PDF' : 'Fortschritt als PDF';
+    hinweis.textContent = beantwortet
+      ? 'Punkte je Kapitel und alle falsch beantworteten Fragen mit Lösung. Im Druckfenster „Als PDF speichern“ wählen.'
+      : 'Beantworte mindestens eine Frage, dann kannst du deinen Stand hier ausdrucken.';
+    document.getElementById('quizDruckBtn').disabled = !beantwortet;
+  }
+
+  function baueQuizBericht(name, klasse){
+    function el(tag, cls, text){
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text;
+      return e;
+    }
+    function zeile(tag, werte){
+      var tr = el('tr');
+      werte.forEach(function(w){ tr.appendChild(el(tag, null, w)); });
+      return tr;
+    }
+    var stand = window.datenkrakeQuizStand;
+    var summe = { richtig: 0, beantwortet: 0, gesamt: 0 };
+    var bericht = el('div');
+    bericht.id = 'quizBericht';
+
+    var kopf = el('div', 'qb-kopf');
+    var titel = el('div');
+    titel.appendChild(el('h1', null, 'Datenkrake: Quiz-Fortschritt'));
+    var angaben = [];
+    if (name) angaben.push('Name: '+name);
+    if (klasse) angaben.push('Klasse: '+klasse);
+    angaben.push('Stand: '+new Date().toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'short' })+' Uhr');
+    titel.appendChild(el('p', null, angaben.join('  ·  ')));
+    kopf.appendChild(titel);
+    var logo = document.querySelector('header .schullogo');
+    if (logo){
+      logo = logo.cloneNode();
+      logo.className = 'qb-logo';
+      kopf.appendChild(logo);
+    }
+    bericht.appendChild(kopf);
+
+    var tabelle = el('table');
+    var thead = el('thead');
+    thead.appendChild(zeile('th', ['Kapitel', 'Richtig', 'Falsch', 'Offen', 'Fortschritt']));
+    var tbody = el('tbody');
+    Object.keys(QUIZ_TOPICS).forEach(function(cat){
+      var s = stand[cat];
+      Object.keys(summe).forEach(function(k){ summe[k] += s[k]; });
+      var tr = zeile('td', [cat+' · '+QUIZ_TOPICS[cat], s.richtig, s.beantwortet - s.richtig, s.gesamt - s.beantwortet, '']);
+      var balken = el('div', 'qb-balken');
+      [['qb-richtig', s.richtig], ['qb-falsch', s.beantwortet - s.richtig]].forEach(function(teil){
+        var b = el('span', teil[0]);
+        b.style.width = (teil[1] / s.gesamt * 100)+'%';
+        balken.appendChild(b);
+      });
+      tr.lastChild.appendChild(balken);
+      tbody.appendChild(tr);
+    });
+    tabelle.appendChild(thead);
+    tabelle.appendChild(tbody);
+
+    bericht.appendChild(el('p', 'qb-summe', summe.beantwortet+' von '+summe.gesamt+' Fragen beantwortet, davon '+
+      summe.richtig+' richtig ('+Math.round(summe.richtig / summe.beantwortet * 100)+' %)'));
+    bericht.appendChild(tabelle);
+
+    if (summe.richtig === summe.beantwortet){
+      bericht.appendChild(el('p', null, 'Alle beantworteten Fragen sind richtig.'));
+      return bericht;
+    }
+    bericht.appendChild(el('h2', null, 'Zum Wiederholen'));
+    Object.keys(QUIZ_TOPICS).forEach(function(cat){
+      var falsch = QUIZ.map(function(item, qi){ return qi; }).filter(function(qi){
+        return QUIZ[qi].cat === cat && quizState[qi] !== undefined && quizState[qi] !== QUIZ[qi].correct;
+      });
+      if (!falsch.length) return;
+      bericht.appendChild(el('h3', null, cat+' · '+QUIZ_TOPICS[cat]));
+      falsch.forEach(function(qi){
+        var item = QUIZ[qi];
+        var frage = el('div', 'qb-frage');
+        // Fragen und Antworten dürfen HTML enthalten, wie in renderQuiz
+        frage.innerHTML = '<b>'+item.q+'</b>'+
+          '<div class="qb-antwort-falsch">✗ Deine Antwort: '+item.options[quizState[qi]]+'</div>'+
+          '<div class="qb-antwort-richtig">✓ Richtig: '+item.options[item.correct]+'</div>';
+        frage.appendChild(el('div', 'qb-erklaerung', item.exp));
+        bericht.appendChild(frage);
+      });
+    });
+    return bericht;
+  }
+
+  var quizDruck = document.getElementById('quizDruck');
+  if (quizDruck){
+    var seitenTitel = document.title;
+    quizDruck.addEventListener('submit', function(e){
+      e.preventDefault();
+      var name = document.getElementById('quizDruckName').value.trim();
+      var klasse = document.getElementById('quizDruckKlasse').value.trim();
+      var alt = document.getElementById('quizBericht');
+      if (alt) alt.remove();
+      document.body.appendChild(baueQuizBericht(name, klasse));
+      document.body.classList.add('druckt-quizbericht');
+      document.title = ['Quiz-Fortschritt', klasse, name].filter(Boolean).join(' ');   // Vorschlag für den Dateinamen
+      window.print();
+    });
+    // Danach druckt Strg+P wieder die normale Seite
+    window.addEventListener('afterprint', function(){
+      document.body.classList.remove('druckt-quizbericht');
+      document.title = seitenTitel;
+    });
   }
 
   // Schwebende Punktzahl nur einblenden, während der Quiz-Bereich im
