@@ -170,7 +170,7 @@
      options:['MQTT','HTTP','OPC-UA','FTP'],
      correct:2, exp:'S7-1500/ET200SP & Co. sprechen typischerweise OPC-UA.'},
     {cat:'D', color:'#B87A1C', q:'Auf welchem MQTT-Topic-Namensraum landen die aus OPC-UA gelesenen SPS-Werte?',
-     options:['audio/spectrum','sensor/data','opcua/raw','plc/<station>/<tag>'],
+     options:['audio/spectrum','sensor/data','opcua/raw','plc/&lt;station&gt;/&lt;tag&gt;'],
      correct:3, exp:'Bewusst getrennt vom bestehenden audio/spectrum-Topic.'},
 
     {cat:'C', color:'#5B5852', q:'Warum laufen die Dienste dieses Projekts in Docker-Containern?',
@@ -362,7 +362,7 @@
       options:['Er schreibt den meisten Code','Er entscheidet, welche Issues wichtig sind','Er nimmt Ergebnisse ab','Er moderiert Stand-up und Retro, hält das Board aktuell und meldet Blockaden'],
       correct:3, exp:'Der Scrum Master sorgt dafür, dass der Prozess funktioniert. Die Priorität legt der Product Owner fest.'},
      {cat:'A', color:'#2B7A78', q:'Wie ist eine User Story aufgebaut?',
-      options:['„Als <Rolle> möchte ich <was>, damit <Nutzen>“ plus Akzeptanzkriterien','Nur eine Fehlermeldung mit Screenshot','Eine Liste von Node-IDs','Ein Commit mit Beschreibung'],
+      options:['„Als &lt;Rolle&gt; möchte ich &lt;was&gt;, damit &lt;Nutzen&gt;“ plus Akzeptanzkriterien','Nur eine Fehlermeldung mit Screenshot','Eine Liste von Node-IDs','Ein Commit mit Beschreibung'],
       correct:0, exp:'Die Story beschreibt den Nutzen aus Sicht einer Rolle, die Akzeptanzkriterien machen prüfbar, wann sie erfüllt ist.'},
      {cat:'A', color:'#2B7A78', q:'Was passiert in der Retrospektive am Ende eines Sprints?',
       options:['Die Ergebnisse werden an der Anlage vorgeführt','Das Team überlegt, wie es seine Zusammenarbeit verbessern kann (Start / Stop / Continue)','Alle Flows werden zurückgesetzt','Neue Schülerkonten werden angelegt'],
@@ -608,6 +608,43 @@
     return bericht;
   }
 
+  /* Verteilt den Bericht auf A4-Seiten, jede mit Kopf (Schullogo) und "Seite X von Y".
+     Das geschieht hier und nicht mit CSS, weil nicht alle Browser Seitenzahlen beim Drucken können. */
+  function teileInSeiten(bericht){
+    var kopf = bericht.firstChild;
+    var bloecke = Array.prototype.slice.call(bericht.children, 1);
+    var inhalt;
+    function neueSeite(){
+      var seite = document.createElement('div');
+      seite.className = 'qb-seite';
+      seite.appendChild(kopf.cloneNode(true));
+      inhalt = document.createElement('div');
+      inhalt.className = 'qb-inhalt';
+      seite.appendChild(inhalt);
+      var fuss = document.createElement('div');
+      fuss.className = 'qb-fuss';
+      fuss.textContent = 'Seite';   // Platzhalter, damit die Höhe beim Messen stimmt
+      seite.appendChild(fuss);
+      bericht.appendChild(seite);
+    }
+    bericht.textContent = '';
+    neueSeite();
+    bloecke.forEach(function(block){
+      inhalt.appendChild(block);
+      if (inhalt.scrollHeight <= inhalt.clientHeight) return;
+      // Überschriften direkt davor kommen mit auf die neue Seite
+      var mit = [block];
+      while (mit[0].previousElementSibling && /^H[23]$/.test(mit[0].previousElementSibling.tagName)){
+        mit.unshift(mit[0].previousElementSibling);
+      }
+      if (mit[0] === inhalt.firstChild) return;
+      neueSeite();
+      mit.forEach(function(b){ inhalt.appendChild(b); });
+    });
+    var fuesse = bericht.querySelectorAll('.qb-fuss');
+    fuesse.forEach(function(f, i){ f.textContent = 'Seite '+(i + 1)+' von '+fuesse.length; });
+  }
+
   var quizDruck = document.getElementById('quizDruck');
   if (quizDruck){
     var seitenTitel = document.title;
@@ -617,14 +654,29 @@
       var klasse = document.getElementById('quizDruckKlasse').value.trim();
       var alt = document.getElementById('quizBericht');
       if (alt) alt.remove();
-      document.body.appendChild(baueQuizBericht(name, klasse));
-      document.body.classList.add('druckt-quizbericht');
-      document.title = ['Quiz-Fortschritt', klasse, name].filter(Boolean).join(' ');   // Vorschlag für den Dateinamen
-      window.print();
+      var bericht = baueQuizBericht(name, klasse);
+      document.body.appendChild(bericht);
+      // Erst messen, wenn die Schriften da sind, sonst stimmen die Umbrüche nicht
+      bericht.getBoundingClientRect();
+      document.fonts.ready.then(function(){
+        if (!bericht.isConnected) return;   // inzwischen erneut geklickt
+        teileInSeiten(bericht);
+        document.body.classList.add('druckt-quizbericht');
+        if (!document.getElementById('quizDruckFormat')){
+          var format = document.createElement('style');
+          format.id = 'quizDruckFormat';
+          format.textContent = '@page{size:A4 portrait; margin:0;}';   // Ränder stecken in .qb-seite
+          document.head.appendChild(format);
+        }
+        document.title = ['Quiz-Fortschritt', klasse, name].filter(Boolean).join(' ');   // Vorschlag für den Dateinamen
+        window.print();
+      });
     });
     // Danach druckt Strg+P wieder die normale Seite
     window.addEventListener('afterprint', function(){
       document.body.classList.remove('druckt-quizbericht');
+      var format = document.getElementById('quizDruckFormat');
+      if (format) format.remove();
       document.title = seitenTitel;
     });
   }
